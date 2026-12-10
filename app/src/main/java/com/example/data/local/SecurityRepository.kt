@@ -1,10 +1,12 @@
 package com.example.data.local
 
 import com.example.data.academy.CyberAcademyEngine
+import com.example.data.academy.CyberCodingEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.domain.model.ApiProbeResult
+import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
 import com.example.domain.model.CyberTerm
@@ -17,6 +19,7 @@ import com.example.domain.model.PasswordAuditResult
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
+import com.example.domain.model.SandboxRunResult
 import com.example.domain.model.Severity
 import com.example.domain.model.WebAuditResult
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +32,7 @@ class SecurityRepository(
     private val reconScanner: NetworkReconScanner,
     private val cryptoLab: CryptoSecurityLab,
     private val academyEngine: CyberAcademyEngine,
+    private val codingEngine: CyberCodingEngine,
     private val auditReportDao: AuditReportDao,
     private val authPrefs: AuthorizationPreferences
 ) {
@@ -37,12 +41,14 @@ class SecurityRepository(
     val lastTarget: Flow<String> = authPrefs.lastTarget
     val customTargets: Flow<List<String>> = authPrefs.customTargets
     val solvedCtfIds: Flow<Set<String>> = authPrefs.solvedCtfIds
+    val solvedCodingIds: Flow<Set<String>> = authPrefs.solvedCodingIds
     val checkedHygieneIds: Flow<Set<String>> = authPrefs.checkedHygieneIds
 
     suspend fun confirmRoe(confirmed: Boolean) = authPrefs.setRoeConfirmed(confirmed)
     suspend fun addCustomTarget(target: String) = authPrefs.addCustomTarget(target)
     suspend fun removeCustomTarget(target: String) = authPrefs.removeCustomTarget(target)
     suspend fun markCtfSolved(id: String) = authPrefs.markCtfSolved(id)
+    suspend fun markCodingSolved(id: String) = authPrefs.markCodingSolved(id)
     suspend fun toggleHygieneItem(id: String) = authPrefs.toggleHygieneItem(id)
 
     suspend fun runWebAudit(
@@ -100,6 +106,9 @@ class SecurityRepository(
     fun getGlossaryTerms(): List<CyberTerm> = academyEngine.getGlossaryTerms()
     fun getHygieneChecklist(): List<Pair<String, String>> = academyEngine.getHygieneChecklist()
     fun getEducationModule(level: EducationLevel): EducationModule = academyEngine.getEducationModule(level)
+    fun getCodingLessons(): List<CodingLesson> = codingEngine.getLessons()
+    fun evaluateCodingSubmission(lesson: CodingLesson, code: String): SandboxRunResult =
+        codingEngine.evaluateCode(lesson, code)
     fun rankForXp(xp: Int): String = academyEngine.rankForXp(xp)
 
     suspend fun saveWebAuditToVault(result: WebAuditResult) {

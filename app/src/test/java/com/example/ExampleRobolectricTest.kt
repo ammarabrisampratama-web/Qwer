@@ -92,4 +92,42 @@ class ExampleRobolectricTest {
             assertTrue(analysis.riskScore >= 22)
         }
     }
+
+    @Test
+    fun `coding engine covers all education levels and grades SD loop plus ROT13`() {
+        val coding = com.example.data.academy.CyberCodingEngine()
+        val lessons = coding.getLessons()
+        assertEquals(7, lessons.size)
+        com.example.domain.model.EducationLevel.entries.forEach { level ->
+            assertTrue(lessons.any { it.level == level })
+        }
+        lessons.forEach { lesson ->
+            assertTrue("Starter should fail for ${lesson.id}", !coding.evaluateCode(lesson, lesson.starterCode).passed)
+            assertTrue("Demo should pass for ${lesson.id}", coding.evaluateCode(lesson, lesson.viralDemoCode).passed)
+        }
+
+        val sd2 = lessons.first { it.id == "CODE_SD_2" }
+        val failRes = coding.evaluateCode(sd2, sd2.starterCode)
+        assertTrue(!failRes.passed)
+
+        val passRes = coding.evaluateCode(sd2, sd2.viralDemoCode)
+        assertTrue(passRes.passed)
+        assertTrue(passRes.consoleLines.any { it.contains("QWER{ROT13_HACKER_ETIS}") })
+    }
+
+    @Test
+    fun `coding engine detects XSS innerHTML vulnerability and approves textContent fix`() {
+        val coding = com.example.data.academy.CyberCodingEngine()
+        val xssLesson = coding.getLessons().first { it.id == "CODE_SMP_1" }
+        assertTrue(!coding.evaluateCode(xssLesson, xssLesson.starterCode).passed)
+        assertTrue(coding.evaluateCode(xssLesson, xssLesson.viralDemoCode).passed)
+    }
+
+    @Test
+    fun `coding engine rejects SQL concatenation and approves parameterized query`() {
+        val coding = com.example.data.academy.CyberCodingEngine()
+        val sqliLesson = coding.getLessons().first { it.id == "CODE_KAMPUS_1" }
+        assertTrue(!coding.evaluateCode(sqliLesson, sqliLesson.starterCode).passed)
+        assertTrue(coding.evaluateCode(sqliLesson, sqliLesson.viralDemoCode).passed)
+    }
 }

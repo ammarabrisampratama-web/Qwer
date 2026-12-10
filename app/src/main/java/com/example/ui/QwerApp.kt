@@ -163,11 +163,16 @@ fun QwerApp(
     val codecInput by viewModel.codecInput.collectAsStateWithLifecycle()
     val codecOutput by viewModel.codecOutput.collectAsStateWithLifecycle()
 
+    val academySubTab by viewModel.academySubTab.collectAsStateWithLifecycle()
     val selectedEducationLevel by viewModel.selectedEducationLevel.collectAsStateWithLifecycle()
     val educationModule by viewModel.educationModule.collectAsStateWithLifecycle()
     val phishingUrlInput by viewModel.phishingUrlInput.collectAsStateWithLifecycle()
     val phishingAnalysis by viewModel.phishingAnalysis.collectAsStateWithLifecycle()
     val solvedCtfIds by viewModel.solvedCtfIds.collectAsStateWithLifecycle()
+    val solvedCodingIds by viewModel.solvedCodingIds.collectAsStateWithLifecycle()
+    val selectedCodingLesson by viewModel.selectedCodingLesson.collectAsStateWithLifecycle()
+    val codingEditorInput by viewModel.codingEditorInput.collectAsStateWithLifecycle()
+    val codingRunResult by viewModel.codingRunResult.collectAsStateWithLifecycle()
     val checkedHygieneIds by viewModel.checkedHygieneIds.collectAsStateWithLifecycle()
     val academyXp by viewModel.academyXp.collectAsStateWithLifecycle()
 
@@ -374,21 +379,32 @@ fun QwerApp(
                         }
                         composable(ROUTE_ACADEMY) {
                             CyberAcademyScreen(
+                                activeSubTab = academySubTab,
                                 selectedLevel = selectedEducationLevel,
                                 educationModule = educationModule,
                                 phishingUrlInput = phishingUrlInput,
                                 phishingAnalysis = phishingAnalysis,
                                 ctfMissions = viewModel.ctfMissions,
                                 solvedCtfIds = solvedCtfIds,
+                                codingLessons = viewModel.codingLessons,
+                                selectedCodingLesson = selectedCodingLesson,
+                                solvedCodingIds = solvedCodingIds,
+                                codingEditorInput = codingEditorInput,
+                                codingRunResult = codingRunResult,
                                 academyXp = academyXp,
                                 rankTitle = viewModel.rankForXp(academyXp),
                                 glossaryTerms = viewModel.glossaryTerms,
                                 hygieneChecklist = viewModel.hygieneChecklist,
                                 checkedHygieneIds = checkedHygieneIds,
+                                onSelectSubTab = viewModel::selectAcademySubTab,
                                 onSelectLevel = viewModel::selectEducationLevel,
                                 onPhishingUrlChanged = viewModel::updatePhishingUrlInput,
                                 onRunPhishingCheck = viewModel::runPhishingAnalysis,
                                 onSubmitCtf = viewModel::submitCtfAnswer,
+                                onSelectCodingLesson = viewModel::selectCodingLesson,
+                                onCodingInputChanged = viewModel::updateCodingEditorInput,
+                                onRunCodingSandbox = viewModel::runCodingSandbox,
+                                onLoadViralDemo = viewModel::loadViralDemoToEditor,
                                 onToggleHygiene = viewModel::toggleHygieneItem,
                                 onCopied = viewModel::notifyCopied
                             )

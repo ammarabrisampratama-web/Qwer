@@ -19,6 +19,7 @@ class AuthorizationPreferences(private val context: Context) {
     private val keyLastTarget = stringPreferencesKey("last_target")
     private val keyCustomTargets = stringSetPreferencesKey("custom_targets")
     private val keySolvedCtf = stringSetPreferencesKey("solved_ctf_ids")
+    private val keySolvedCoding = stringSetPreferencesKey("solved_coding_ids")
     private val keyCheckedHygiene = stringSetPreferencesKey("checked_hygiene_ids")
 
     val isRoeConfirmed: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
@@ -35,6 +36,10 @@ class AuthorizationPreferences(private val context: Context) {
 
     val solvedCtfIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
         prefs[keySolvedCtf] ?: emptySet()
+    }
+
+    val solvedCodingIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
+        prefs[keySolvedCoding] ?: emptySet()
     }
 
     val checkedHygieneIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
@@ -73,6 +78,13 @@ class AuthorizationPreferences(private val context: Context) {
         context.qwerDataStore.edit { prefs ->
             val current = prefs[keySolvedCtf] ?: emptySet()
             prefs[keySolvedCtf] = current + missionId
+        }
+    }
+
+    suspend fun markCodingSolved(lessonId: String) {
+        context.qwerDataStore.edit { prefs ->
+            val current = prefs[keySolvedCoding] ?: emptySet()
+            prefs[keySolvedCoding] = current + lessonId
         }
     }
 

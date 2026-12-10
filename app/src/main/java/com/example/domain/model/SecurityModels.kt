@@ -285,6 +285,32 @@ data class EducationModule(
     val samplePhishingUrl: String
 )
 
+enum class CodingLanguage(val label: String, val fileExt: String) {
+    PYTHON("Python", ".py"),
+    HTML_JS("HTML / JS", ".html"),
+    SQL_SEC("SQL Defense", ".sql")
+}
+
+data class CodingLesson(
+    val id: String,
+    val level: EducationLevel,
+    val language: CodingLanguage,
+    val title: String,
+    val simpleSummary: String,
+    val proSummary: String,
+    val starterCode: String,
+    val viralDemoCode: String,
+    val hint: String,
+    val xpReward: Int
+)
+
+data class SandboxRunResult(
+    val consoleLines: List<String>,
+    val passed: Boolean,
+    val feedbackSimple: String,
+    val feedbackPro: String
+)
+
 sealed interface ScanUiState<out T> {
     data object Idle : ScanUiState<Nothing>
     data object Loading : ScanUiState<Nothing>

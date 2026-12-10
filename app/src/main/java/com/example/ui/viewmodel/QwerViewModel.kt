@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.academy.CyberAcademyEngine
+import com.example.data.academy.CyberCodingEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.local.AuditReportEntity
 import com.example.data.local.AuthorizationPreferences
@@ -12,6 +13,7 @@ import com.example.data.local.SecurityRepository
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.domain.model.ApiProbeResult
+import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
 import com.example.domain.model.CyberTerm
@@ -24,6 +26,7 @@ import com.example.domain.model.PasswordAuditResult
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
+import com.example.domain.model.SandboxRunResult
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.WebAuditResult
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -46,6 +50,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         reconScanner = NetworkReconScanner(),
         cryptoLab = CryptoSecurityLab(),
         academyEngine = CyberAcademyEngine(),
+        codingEngine = CyberCodingEngine(),
         auditReportDao = QwerDatabase.getInstance(application).auditReportDao(),
         authPrefs = AuthorizationPreferences(application)
     )
@@ -150,12 +155,19 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     private val _codecOutput = MutableStateFlow("")
     val codecOutput: StateFlow<String> = _codecOutput.asStateFlow()
 
-    // Cyber Academy & Phishing Lab States
+    // Cyber Academy & Coding Lab States
     val ctfMissions: List<CtfMission> = repository.getCtfMissions()
+    val codingLessons: List<CodingLesson> = repository.getCodingLessons()
     val glossaryTerms: List<CyberTerm> = repository.getGlossaryTerms()
     val hygieneChecklist: List<Pair<String, String>> = repository.getHygieneChecklist()
 
     val solvedCtfIds: StateFlow<Set<String>> = repository.solvedCtfIds.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptySet()
+    )
+
+    val solvedCodingIds: StateFlow<Set<String>> = repository.solvedCodingIds.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptySet()
@@ -167,9 +179,16 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptySet()
     )
 
-    val academyXp: StateFlow<Int> = repository.solvedCtfIds.map { solved ->
-        ctfMissions.filter { it.id in solved }.sumOf { it.xpReward }
+    val academyXp: StateFlow<Int> = combine(
+        repository.solvedCtfIds,
+        repository.solvedCodingIds
+    ) { solvedCtf, solvedCoding ->
+        ctfMissions.filter { it.id in solvedCtf }.sumOf { it.xpReward } +
+            codingLessons.filter { it.id in solvedCoding }.sumOf { it.xpReward }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    private val _academySubTab = MutableStateFlow(0)
+    val academySubTab: StateFlow<Int> = _academySubTab.asStateFlow()
 
     private val _selectedEducationLevel = MutableStateFlow(EducationLevel.SMA_SMK)
     val selectedEducationLevel: StateFlow<EducationLevel> = _selectedEducationLevel.asStateFlow()
@@ -181,6 +200,17 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = repository.getEducationModule(EducationLevel.SMA_SMK)
     )
+
+    private val _selectedCodingLesson = MutableStateFlow(
+        codingLessons.first { it.level == EducationLevel.SMA_SMK }
+    )
+    val selectedCodingLesson: StateFlow<CodingLesson> = _selectedCodingLesson.asStateFlow()
+
+    private val _codingEditorInput = MutableStateFlow(_selectedCodingLesson.value.starterCode)
+    val codingEditorInput: StateFlow<String> = _codingEditorInput.asStateFlow()
+
+    private val _codingRunResult = MutableStateFlow<SandboxRunResult?>(null)
+    val codingRunResult: StateFlow<SandboxRunResult?> = _codingRunResult.asStateFlow()
 
     private val _phishingUrlInput = MutableStateFlow("http://login-dana-gratis.xyz/verify?kuota=1")
     val phishingUrlInput: StateFlow<String> = _phishingUrlInput.asStateFlow()
@@ -540,7 +570,48 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectEducationLevel(level: EducationLevel) {
         _selectedEducationLevel.value = level
+        val matching = codingLessons.firstOrNull { it.level == level }
+        if (matching != null) {
+            selectCodingLesson(matching)
+        }
         appendTelemetry("[ACADEMY_LVL] Mode pembelajaran disetel ke ${level.label}.")
+    }
+
+    fun selectAcademySubTab(tab: Int) {
+        _academySubTab.value = tab.coerceIn(0, 1)
+    }
+
+    fun selectCodingLesson(lesson: CodingLesson) {
+        _selectedCodingLesson.value = lesson
+        _codingEditorInput.value = lesson.starterCode
+        _codingRunResult.value = null
+    }
+
+    fun updateCodingEditorInput(code: String) {
+        _codingEditorInput.value = code
+    }
+
+    fun loadViralDemoToEditor() {
+        _codingEditorInput.value = _selectedCodingLesson.value.viralDemoCode
+        runCodingSandbox()
+    }
+
+    fun runCodingSandbox() {
+        val lesson = _selectedCodingLesson.value
+        val result = repository.evaluateCodingSubmission(lesson, _codingEditorInput.value)
+        _codingRunResult.value = result
+        if (result.passed) {
+            viewModelScope.launch {
+                val alreadySolved = lesson.id in solvedCodingIds.value
+                repository.markCodingSolved(lesson.id)
+                appendTelemetry("[CODE_PASS] ${lesson.title} terverifikasi (+${lesson.xpReward} XP)!")
+                if (!alreadySolved) {
+                    _snackbarEvents.tryEmit("Mantap! Kode aman lolos uji (+${lesson.xpReward} XP)")
+                } else {
+                    _snackbarEvents.tryEmit("Kode valid dan aman dijalankan!")
+                }
+            }
+        }
     }
 
     fun rankForXp(xp: Int): String = repository.rankForXp(xp)

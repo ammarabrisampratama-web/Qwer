@@ -450,6 +450,91 @@
     }
     .check-box.checked { background: var(--emerald); border-color: var(--emerald); }
 
+    /* Coding Lab & Viral Reel Studio */
+    .viral-terminal {
+      background: #050910;
+      border: 1px solid rgba(0, 229, 163, 0.45);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 163, 0.08);
+      margin-bottom: 14px;
+    }
+    .viral-titlebar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px;
+      background: rgba(15, 23, 38, 0.96);
+      border-bottom: 1px solid rgba(34, 49, 74, 0.85);
+      flex-wrap: wrap;
+    }
+    .mac-dots { display: inline-flex; gap: 6px; align-items: center; }
+    .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .mac-dot.r { background: #FF5F56; }
+    .mac-dot.y { background: #FFBD2E; }
+    .mac-dot.g { background: #27C93F; }
+    .code-stage {
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      min-height: 156px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #E2E8F0;
+      background: radial-gradient(circle at 85% 15%, rgba(56,189,248,0.06), transparent 45%), #050910;
+    }
+    .syn-cmt { color: #64748B; font-style: italic; }
+    .syn-kw { color: #38BDF8; font-weight: 700; }
+    .syn-fn { color: #F59E0B; font-weight: 600; }
+    .syn-str { color: #00E5A3; }
+    .syn-num { color: #FF7B54; }
+    .code-editor {
+      width: 100%;
+      min-height: 155px;
+      background: #050910;
+      color: #E2E8F0;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+    .sandbox-iframe {
+      width: 100%;
+      height: 112px;
+      border: 1px solid rgba(0, 229, 163, 0.35);
+      border-radius: 10px;
+      background: #0B1220;
+      margin-top: 8px;
+    }
+    .reel-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: radial-gradient(circle at 50% 18%, rgba(0,229,163,0.12), transparent 55%), #04070D;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+    .reel-overlay.open { display: flex; }
+    .reel-phone-frame {
+      width: 100%;
+      max-width: 440px;
+      background: #070C15;
+      border: 1.5px solid rgba(0, 229, 163, 0.65);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 0 50px rgba(0, 229, 163, 0.2), 0 0 90px rgba(56, 189, 248, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
     .safe-footer {
       max-width: 65%;
       margin-top: 18px;
@@ -497,6 +582,7 @@
         <button class="nav-tab" onclick="switchPage('recon', this)">🌐 Recon DNS</button>
         <button class="nav-tab" onclick="switchPage('crypto', this)">🔑 Lab Kripto</button>
         <button class="nav-tab" onclick="switchPage('academy', this)">🎓 Akademi</button>
+        <button class="nav-tab" onclick="switchPage('coding', this)">💻 Lab Coding</button>
         <button class="nav-tab" onclick="switchPage('vault', this)">
           📁 Brankas <span id="vaultBadge" class="vault-count" style="display:none;">0</span>
         </button>
@@ -526,7 +612,8 @@
         </div>
         <div class="btn-row" style="z-index:1;">
           <button class="btn btn-emerald" onclick="document.getElementById('auditTargetInput').focus()">Mulai Audit Website</button>
-          <button class="btn btn-cyan" onclick="goAcademyTab()">🎓 Masuk Akademi SD–Kampus</button>
+          <button class="btn btn-cyan" onclick="goCodingTab()">💻 Lab Coding Viral</button>
+          <button class="btn btn-outline" onclick="goAcademyTab()">🎓 Akademi SD–Kampus</button>
         </div>
       </div>
 
@@ -731,7 +818,80 @@
       </div>
     </section>
 
-    <!-- TAB 5: BRANKAS -->
+    <!-- TAB 5: LAB CODING VIRAL (SD/MI - KAMPUS) -->
+    <section id="page-coding" class="tab-page">
+      <div class="card highlight-emerald stagger-card" style="--stagger:0;">
+        <div class="card-title">
+          <span>💻 Lab Coding &amp; Cyber Studio</span>
+          <span id="codingXpBadge" class="badge sev-PASS">0 XP • CADET TRAINEE</span>
+        </div>
+        <div class="card-desc" id="codingProgressText" style="margin-bottom:8px;">
+          Belajar koding keamanan siber gaya video TikTok / IG / YouTube (SD/MI, SMP, SMA/SMK, Kampus). Tonton animasi kode berjalan, lalu praktik langsung di Sandbox!
+        </div>
+        <div class="bar-track" style="height:8px;"><div id="codingXpBar" class="bar-fill" style="width:0%;background:var(--emerald);"></div></div>
+      </div>
+
+      <!-- Lesson Picker -->
+      <div class="card highlight-cyan stagger-card" style="--stagger:1;">
+        <div class="card-title">
+          <span>Pilih Jenjang &amp; Misi Coding</span>
+          <span id="codingActiveLevelPill" class="mono" style="font-size:11px;color:var(--cyan);">SD/MI – KAMPUS</span>
+        </div>
+        <div class="chips-scroll" style="padding:4px 0 6px;">
+          <button class="chip selected code-lvl-filter" data-filter="ALL" onclick="setCodingFilter('ALL', this)">Semua (7)</button>
+          <button class="chip code-lvl-filter" data-filter="SD_MI" onclick="setCodingFilter('SD_MI', this)">SD / MI</button>
+          <button class="chip code-lvl-filter" data-filter="SMP" onclick="setCodingFilter('SMP', this)">SMP</button>
+          <button class="chip code-lvl-filter" data-filter="SMA_SMK" onclick="setCodingFilter('SMA_SMK', this)">SMA / SMK</button>
+          <button class="chip code-lvl-filter" data-filter="KAMPUS" onclick="setCodingFilter('KAMPUS', this)">Kuliah / Kampus</button>
+        </div>
+        <div id="codingLessonChips" class="chips-scroll" style="padding-top:2px;"></div>
+        <div id="codingLessonBrief"></div>
+      </div>
+
+      <!-- Viral Auto-Typing Terminal (TikTok / IG / FB / YouTube Style) -->
+      <div class="viral-terminal stagger-card" style="--stagger:2;">
+        <div class="viral-titlebar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mac-dots"><span class="mac-dot r"></span><span class="mac-dot y"></span><span class="mac-dot g"></span></span>
+            <span id="viralFileLabel" class="mono" style="font-size:11.5px;color:var(--cyan);font-weight:700;">qwer_studio.py</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="chip selected speed-chip" onclick="setTypingSpeed(26, this)">1x</button>
+            <button class="chip speed-chip" onclick="setTypingSpeed(13, this)">2x</button>
+            <button class="chip speed-chip" onclick="setTypingSpeed(5, this)">Cepat</button>
+            <button class="chip" style="color:var(--emerald);border-color:rgba(0,229,163,0.45);" onclick="startViralTyping()">▶ Putar</button>
+            <button class="chip" style="color:var(--amber);border-color:rgba(245,158,11,0.5);" onclick="openReelMode()">🎬 Mode Reel</button>
+          </div>
+        </div>
+        <div class="bar-track" style="height:4px;border-radius:0;"><div id="viralTypeProgress" class="bar-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),var(--cyan));transition:width .08s linear;"></div></div>
+        <div id="viralCodeStage" class="code-stage"></div>
+        <div id="viralConsoleLive" style="display:none;border-top:1px solid rgba(34,49,74,0.85);padding:10px 13px;background:#03060B;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--emerald);"></div>
+      </div>
+
+      <!-- Interactive Code Editor + Sandbox -->
+      <div class="card highlight-emerald stagger-card" style="--stagger:3;">
+        <div class="card-title">
+          <span>⚡ Editor Sandbox Interaktif</span>
+          <span id="codingSolvedBadge" class="badge sev-LOW">BELUM SELESAI</span>
+        </div>
+        <div class="card-desc" id="codingInstructionBox" style="margin-bottom:8px;"></div>
+        <textarea id="codingEditorInput" class="code-editor" spellcheck="false"></textarea>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn btn-emerald" onclick="runCodingSandbox()">▶ Jalankan &amp; Uji</button>
+          <button class="btn btn-cyan" onclick="loadViralDemoToEditor()">✨ Muat Solusi Viral</button>
+          <button class="btn btn-outline" style="flex:0.65;" onclick="resetCodingStarter()">↺ Reset</button>
+        </div>
+        <button class="copy-btn" style="margin-top:8px;color:var(--cyan);" onclick="toggleCodingHint()">💡 Lihat Petunjuk Jawaban</button>
+        <div id="codingHintText" style="display:none;font-size:12.5px;color:var(--cyan);margin-top:4px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);"></div>
+        <div id="codingSandboxOut"></div>
+        <div id="codingIframeWrap" style="display:none;">
+          <div class="mono" style="font-size:10.5px;color:var(--cyan);margin-top:10px;">PREVIEW SANDBOX TERISOLASI (DOM AMAN):</div>
+          <iframe id="codingSandboxIframe" class="sandbox-iframe" sandbox="allow-scripts" title="Preview Sandbox Aman"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: BRANKAS -->
     <section id="page-vault" class="tab-page">
       <div id="vaultContent"></div>
     </section>
@@ -752,6 +912,33 @@
       <div class="btn-row">
         <button class="btn btn-outline" onclick="closeRoeModal()">Batalkan</button>
         <button class="btn btn-emerald" onclick="confirmRoe()">Verifikasi &amp; Aktifkan Scope</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TikTok / IG / YouTube Reel Focus Theater Modal -->
+  <div id="reelOverlay" class="reel-overlay">
+    <div class="reel-phone-frame">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="soc-tag" style="color:var(--emerald);border-color:rgba(0,229,163,0.45);">🎬 QWER CODE REEL</span>
+        <button class="copy-btn" style="color:var(--crimson);font-weight:700;font-size:12px;" onclick="closeReelMode()">✕ TUTUP</button>
+      </div>
+      <div>
+        <div id="reelTitle" style="font-weight:700;font-size:15.5px;color:var(--text);"></div>
+        <div id="reelCaption" style="font-size:12px;color:var(--secondary);margin-top:2px;"></div>
+      </div>
+      <div class="viral-terminal" style="margin-bottom:0;">
+        <div class="viral-titlebar">
+          <span class="mac-dots"><span class="mac-dot r"></span><span class="mac-dot y"></span><span class="mac-dot g"></span></span>
+          <span id="reelFileLabel" class="mono" style="font-size:11px;color:var(--cyan);">qwer_studio.py</span>
+        </div>
+        <div class="bar-track" style="height:4px;border-radius:0;"><div id="reelTypeProgress" class="bar-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),var(--cyan));transition:width .08s linear;"></div></div>
+        <div id="reelCodeStage" class="code-stage" style="min-height:210px;font-size:12px;"></div>
+        <div id="reelConsoleLive" style="display:none;border-top:1px solid rgba(34,49,74,0.85);padding:10px 13px;background:#03060B;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--emerald);"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-emerald" onclick="startViralTyping()">↻ Putar Ulang Clip</button>
+        <button class="btn btn-cyan" onclick="closeReelMode(); loadViralDemoToEditor();">Coba di Editor</button>
       </div>
     </div>
   </div>
@@ -804,6 +991,7 @@
     let customTargets = JSON.parse(localStorage.getItem('qwer_custom_targets') || '[]');
     let vaultReports = JSON.parse(localStorage.getItem('qwer_vault_reports') || '[]');
     let solvedCtf = JSON.parse(localStorage.getItem('qwer_solved_ctf') || '[]');
+    let solvedCoding = JSON.parse(localStorage.getItem('qwer_solved_coding') || '[]');
     let checkedHygiene = JSON.parse(localStorage.getItem('qwer_hygiene') || '[]');
     let selectedEduLevel = localStorage.getItem('qwer_edu_level') || 'SMA_SMK';
     let apiMethod = 'GET';
@@ -969,6 +1157,7 @@
       if (btn) btn.classList.add('active');
       if (page === 'vault') renderVault();
       if (page === 'academy') renderAcademy();
+      if (page === 'coding') { renderCodingLab(); startViralTyping(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1705,12 +1894,14 @@
         </button>
       `;
 
-      const xp = CTF_MISSIONS.filter(m => solvedCtf.includes(m.id)).reduce((a,b) => a + b.xp, 0);
-      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0);
-      const rank = xp >= 450 ? 'CYBER SENTINEL' : xp >= 300 ? 'SOC OPERATOR' : xp >= 150 ? 'JUNIOR ANALYST' : 'CADET TRAINEE';
+      const ctfXp = CTF_MISSIONS.filter(m => solvedCtf.includes(m.id)).reduce((a,b) => a + b.xp, 0);
+      const codeXp = (typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.filter(c => solvedCoding.includes(c.id)).reduce((a,b) => a + b.xp, 0) : 0);
+      const xp = ctfXp + codeXp;
+      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + (typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.reduce((a,b) => a + b.xp, 0) : 0);
+      const rank = xp >= 500 ? 'CYBER SENTINEL' : xp >= 300 ? 'SOC OPERATOR' : xp >= 150 ? 'JUNIOR ANALYST' : 'CADET TRAINEE';
       document.getElementById('academyXpBadge').textContent = `${xp} XP • ${rank}`;
-      document.getElementById('academyProgressText').textContent = `${solvedCtf.length}/${CTF_MISSIONS.length} Misi CTF selesai — selesaikan misi untuk naik pangkat menjadi Cyber Sentinel!`;
-      document.getElementById('academyXpBar').style.width = `${Math.round((xp / maxXp) * 100)}%`;
+      document.getElementById('academyProgressText').textContent = `${solvedCtf.length}/${CTF_MISSIONS.length} CTF + ${solvedCoding.length}/${typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.length : 7} Lab Coding selesai!`;
+      document.getElementById('academyXpBar').style.width = `${Math.min(100, Math.round((xp / Math.max(1, maxXp)) * 100))}%`;
 
       document.getElementById('ctfList').innerHTML = CTF_MISSIONS.map((m, idx) => {
         const done = solvedCtf.includes(m.id);
@@ -1880,6 +2071,475 @@
       switchPage('academy', btn);
     }
 
+    function goCodingTab() {
+      const btn = document.querySelectorAll('.nav-tab')[4];
+      switchPage('coding', btn);
+    }
+
+    // ==================== LAB CODING VIRAL (SD/MI - KAMPUS) ====================
+    const CODING_LESSONS = [
+      {
+        id: 'CODE_SD_1', level: 'SD_MI', levelLabel: 'SD / MI', lang: 'PYTHON', ext: 'perisai_anak.py', xp: 80,
+        title: 'Misi Kode 1: Pesan Penjaga Internet (Print)',
+        simpleSummary: 'Perintah print() menyuruh komputer menulis pesan di layar terminal hacker! Ubah status menjadi "AMAN" lalu jalankan.',
+        proSummary: 'Dasar output stream Python (stdout) dengan variabel string untuk banner CLI diagnostik.',
+        starterCode: '# Ubah status menjadi "AMAN" lalu klik Jalankan!\nnama = "Penjaga Siber"\nstatus = "BELAJAR"\nprint("Halo " + nama + " - Status: " + status)',
+        viralDemoCode: '# === QWER CYBER STUDIO (SD/MI) ===\nnama = "Jagoan Siber SD"\nperisai = "AKTIF"\nprint("[BOOT] Mengaktifkan Perisai Anak Aman...")\nprint("Halo " + nama + " - Status: AMAN!")\nprint("[OK] Password rahasia aman terkunci!")',
+        hint: 'Ganti tulisan status = "BELAJAR" menjadi status = "AMAN" lalu klik Jalankan & Uji.'
+      },
+      {
+        id: 'CODE_SD_2', level: 'SD_MI', levelLabel: 'SD / MI', lang: 'PYTHON', ext: 'sandi_caesar.py', xp: 100,
+        title: 'Misi Kode 2: Loop & Sandi Rahasia Anak',
+        simpleSummary: 'Pakai perulangan (for) untuk memindai 3 lapis benteng, lalu ubah sandi rahasia memakai rot13("DJRE")!',
+        proSummary: 'Iterasi range() deterministik & transformasi substitusi karakter Caesar ROT-13.',
+        starterCode: '# Lengkapi rot13 dengan kode rahasia "DJRE"\nfor i in range(1, 4):\n    print("Cek benteng ke-" + i)\nprint(rot13("TODO"))',
+        viralDemoCode: '# === SCANNER MINI & SANDI CAESAR ===\nfor lapis in range(1, 4):\n    print("Memeriksa benteng lapis ke-" + lapis + " [OK]")\nrahasia = rot13("DJRE{EBG13_UNPXRE_RGVF}")\nprint("Pesan terbongkar: " + rahasia)',
+        hint: 'Ubah "TODO" menjadi "DJRE" atau "DJRE{EBG13}" di dalam fungsi rot13(...).'
+      },
+      {
+        id: 'CODE_SMP_1', level: 'SMP', levelLabel: 'SMP', lang: 'HTML_JS', ext: 'anti_xss.html', xp: 120,
+        title: 'Misi Kode 3: Tutup Celah XSS di Web Sosmed',
+        simpleSummary: 'Kode di bawah berbahaya karena memakai innerHTML, jadi penipu bisa menyelipkan skrip jahat! Ganti innerHTML menjadi textContent agar aman.',
+        proSummary: 'Mitigasi DOM-based Cross-Site Scripting (OWASP A03) dengan menghindari sink HTML mentah (innerHTML -> textContent).',
+        starterCode: '<div class="card">Halo <span id="nama"></span></div>\n<script>\n  const inputTeman = "<img src=x onerror=alert(\'XSS\')>";\n  // BAHAYA: innerHTML menjalankan skrip jahat!\n  document.getElementById("nama").innerHTML = inputTeman;\n<\/script>',
+        viralDemoCode: '<div class="card">Profil Aman: <span id="nama"></span></div>\n<script>\n  const inputTeman = "<script>curiCookie()<\/script>";\n  // AMAN: textContent memperlakukan input sebagai teks polos!\n  document.getElementById("nama").textContent = inputTeman;\n  console.log("[SHIELD] Serangan XSS berhasil dinetralkan!");\n<\/script>',
+        hint: 'Hapus kata "innerHTML" dan ganti dengan "textContent".'
+      },
+      {
+        id: 'CODE_SMA_1', level: 'SMA_SMK', levelLabel: 'SMA / SMK', lang: 'PYTHON', ext: 'nist_password.py', xp: 130,
+        title: 'Misi Kode 4: Benteng Validator Password Kuat',
+        simpleSummary: 'Aplikasi OSIS menolak password lemah. Naikkan batas panjang minimum dari 4 menjadi minimal 12 karakter agar tidak mudah ditebak hacker!',
+        proSummary: 'Kebijakan panjang kata sandi NIST SP 800-63B (>= 12 karakter) + verifikasi panjang string Python.',
+        starterCode: '# Perbaiki min_length menjadi >= 12 agar lolos audit!\npassword = "Qwer!2026#Cyber"\nmin_length = 4\nprint("Panjang sandi:", len(password))\nprint("Batas minimum:", min_length)',
+        viralDemoCode: '# === NIST PASSWORD POLICY AUDITOR ===\npassword = "Qwer!2026#Cyber"\nmin_length = 12\nprint("[AUDIT] Panjang sandi:", len(password))\nprint("[POLICY] Syarat minimal:", min_length)\nprint("[PASS] Password memenuhi standar keamanan SMA/SMK!")',
+        hint: 'Ubah angka pada baris min_length = 4 menjadi 12 atau lebih.'
+      },
+      {
+        id: 'CODE_SMA_2', level: 'SMA_SMK', levelLabel: 'SMA / SMK', lang: 'PYTHON', ext: 'sha256_hash.py', xp: 140,
+        title: 'Misi Kode 5: Mesin Hashing Integritas SHA-256',
+        simpleSummary: 'Jangan pernah simpan password sebagai teks biasa! Gunakan fungsi sha256(...) untuk membuat sidik jari acak satu arah.',
+        proSummary: 'Implementasi cryptographic digest SHA-256 untuk verifikasi integritas & proteksi kredensial.',
+        starterCode: '# Panggil sha256(rahasia) di dalam print(...)\nrahasia = "QwerCyber2026"\nprint("Teks asli:", rahasia)\nprint("Belum di-hash!")',
+        viralDemoCode: '# === SHA-256 CRYPTO ENGINE ===\nrahasia = "QwerCyber2026"\ndigest = sha256(rahasia)\nprint("[CRYPTO] Payload:", rahasia)\nprint("[SHA256]", digest)\nprint("[OK] Sidik jari kriptografi 256-bit terkunci!")',
+        hint: 'Panggil print(sha256(rahasia)) atau simpan digest = sha256(rahasia) lalu print(digest).'
+      },
+      {
+        id: 'CODE_KAMPUS_1', level: 'KAMPUS', levelLabel: 'Kuliah / Kampus', lang: 'SQL_SEC', ext: 'sql_prepared.sql', xp: 170,
+        title: 'Misi Kode 6: Patch Celah SQL Injection Login',
+        simpleSummary: 'Query SQL di bawah menggabungkan teks user secara langsung, jadi hacker bisa masuk pakai \' OR 1=1! Ubah menjadi Parameterized Query dengan tanda \'?\'.',
+        proSummary: 'Mitigasi OWASP A03 Injection: mengganti string concatenation SQL dinamis dengan PreparedStatement placeholder \'?\'.',
+        starterCode: '-- RENTAN SQL INJECTION! Ganti gabungan \'+\' dengan placeholder \'?\'\nconst query = "SELECT id, role FROM users WHERE email = \'" + emailInput + "\'";\ndb.execute(query);',
+        viralDemoCode: '-- AMAN: PARAMETERIZED PREPARED STATEMENT\nconst query = "SELECT id, role FROM users WHERE email = ?";\ndb.prepare(query).execute([emailInput]);\nconsole.log("[APPSEC] Payload \' OR 1=1 -- otomatis di-escape sebagai string!");',
+        hint: 'Hapus "+ emailInput +" dan gunakan tanda ? di dalam query.'
+      },
+      {
+        id: 'CODE_KAMPUS_2', level: 'KAMPUS', levelLabel: 'Kuliah / Kampus', lang: 'HTML_JS', ext: 'jwt_cors_guard.js', xp: 180,
+        title: 'Misi Kode 7: Blokir JWT alg=none & CORS Wildcard',
+        simpleSummary: 'Server kampus jangan pernah membiarkan "alg = none" atau CORS "*" terbuka ke semua website! Perbaiki aturan keamanannya.',
+        proSummary: 'Hardening Auth & CORS: tolak JWT unsigned (alg=none) dan wajibkan explicit HTTPS origin allowlist.',
+        starterCode: '// BAHAYA: alg=none lolos & CORS memakai wildcard \'*\'!\nconst allowAlgNone = true;\nconst corsOrigin = "*";\nconsole.log("CORS Origin:", corsOrigin);',
+        viralDemoCode: '// HARDENED SERVER SECURITY POLICY\nconst allowAlgNone = false;\nconst corsOrigin = "https://portal.kampus.ac.id";\nconsole.log("[JWT_GUARD] alg=none DITOLAK (allowAlgNone=false)");\nconsole.log("[CORS_GUARD] Origin dikunci ke:", corsOrigin);',
+        hint: 'Ubah allowAlgNone = false dan ganti corsOrigin dari "*" menjadi domain https:// spesifik.'
+      }
+    ];
+
+    let codingFilter = 'ALL';
+    let activeCodingId = localStorage.getItem('qwer_active_coding') || 'CODE_SD_1';
+    let viralTypingMs = 26;
+    let viralTimer = null;
+
+    function sha256HexSync(ascii) {
+      function rightRotate(v, amt) { return (v >>> amt) | (v << (32 - amt)); }
+      const maxWord = Math.pow(2, 32);
+      let result = '';
+      const words = [];
+      const utf8 = unescape(encodeURIComponent(ascii));
+      const asciiBitLength = utf8.length * 8;
+      let hash = sha256HexSync.h = sha256HexSync.h || [];
+      let k = sha256HexSync.k = sha256HexSync.k || [];
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      const padded = utf8 + '\x80' + '\x00'.repeat((64 - ((utf8.length + 9) % 64)) % 64);
+      const lenHi = Math.floor(asciiBitLength / maxWord);
+      const lenLo = asciiBitLength | 0;
+      const bytes = [];
+      for (let i = 0; i < padded.length; i++) bytes.push(padded.charCodeAt(i));
+      bytes.push((lenHi >>> 24) & 255, (lenHi >>> 16) & 255, (lenHi >>> 8) & 255, lenHi & 255);
+      bytes.push((lenLo >>> 24) & 255, (lenLo >>> 16) & 255, (lenLo >>> 8) & 255, lenLo & 255);
+      for (let i = 0; i < bytes.length; i += 4) {
+        words.push((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]);
+      }
+      const H = hash.slice(0, 8);
+      for (let j = 0; j < words.length; j += 16) {
+        const w = words.slice(j, j + 16);
+        const oldH = H.slice(0);
+        for (let i = 0; i < 64; i++) {
+          if (i >= 16) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
+            const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+          }
+          const a = H[0], e = H[4];
+          const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+          const ch = (e & H[5]) ^ (~e & H[6]);
+          const temp1 = (H[7] + S1 + ch + k[i] + w[i]) | 0;
+          const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+          const maj = (a & H[1]) ^ (a & H[2]) ^ (H[1] & H[2]);
+          const temp2 = (S0 + maj) | 0;
+          H.unshift((temp1 + temp2) | 0);
+          H[4] = (H[4] + temp1) | 0;
+          H.pop();
+        }
+        for (let i = 0; i < 8; i++) H[i] = (H[i] + oldH[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j >= 0; j--) {
+          result += ((H[i] >> (j * 8)) & 255).toString(16).padStart(2, '0');
+        }
+      }
+      return result;
+    }
+
+    function highlightSyntaxHtml(code) {
+      return code.split('\n').map(line => {
+        const trimmed = line.trimStart();
+        if (trimmed.startsWith('#') || trimmed.startsWith('//') || trimmed.startsWith('--')) {
+          return `<span class="syn-cmt">${escapeHtml(line)}</span>`;
+        }
+        let esc = escapeHtml(line);
+        esc = esc.replace(/(&quot;|"|')([^"'<]*?)\1/g, '<span class="syn-str">$1$2$1</span>');
+        esc = esc.replace(/\b(const|let|var|for|in|range|SELECT|FROM|WHERE|true|false|script|div|span)\b/g, '<span class="syn-kw">$1</span>');
+        esc = esc.replace(/\b(print|console\.log|rot13|sha256|len|prepare|execute|getElementById|textContent|innerHTML)\b/g, '<span class="syn-fn">$1</span>');
+        esc = esc.replace(/\b(\d+)\b/g, '<span class="syn-num">$1</span>');
+        return esc;
+      }).join('\n');
+    }
+
+    function getActiveCodingLesson() {
+      return CODING_LESSONS.find(c => c.id === activeCodingId) || CODING_LESSONS[0];
+    }
+
+    function setCodingFilter(filter, btn) {
+      codingFilter = filter;
+      document.querySelectorAll('.code-lvl-filter').forEach(b => b.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      const filtered = filter === 'ALL' ? CODING_LESSONS : CODING_LESSONS.filter(c => c.level === filter);
+      if (filtered.length && !filtered.some(c => c.id === activeCodingId)) {
+        activeCodingId = filtered[0].id;
+        localStorage.setItem('qwer_active_coding', activeCodingId);
+      }
+      renderCodingLab();
+      startViralTyping();
+    }
+
+    function selectCodingLesson(id) {
+      activeCodingId = id;
+      localStorage.setItem('qwer_active_coding', id);
+      document.getElementById('codingSandboxOut').innerHTML = '';
+      document.getElementById('codingIframeWrap').style.display = 'none';
+      document.getElementById('codingHintText').style.display = 'none';
+      renderCodingLab();
+      startViralTyping();
+    }
+
+    function setTypingSpeed(ms, btn) {
+      viralTypingMs = ms;
+      document.querySelectorAll('.speed-chip').forEach(b => b.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      startViralTyping();
+    }
+
+    function openReelMode() {
+      const lesson = getActiveCodingLesson();
+      document.getElementById('reelTitle').textContent = lesson.title;
+      document.getElementById('reelCaption').textContent = explainMode === 'simple' ? lesson.simpleSummary : lesson.proSummary;
+      document.getElementById('reelFileLabel').textContent = lesson.ext;
+      document.getElementById('reelOverlay').classList.add('open');
+      startViralTyping();
+    }
+
+    function closeReelMode() {
+      document.getElementById('reelOverlay').classList.remove('open');
+    }
+
+    function startViralTyping() {
+      clearInterval(viralTimer);
+      const lesson = getActiveCodingLesson();
+      const target = lesson.viralDemoCode;
+      let idx = 0;
+      const stage = document.getElementById('viralCodeStage');
+      const reelStage = document.getElementById('reelCodeStage');
+      const prog = document.getElementById('viralTypeProgress');
+      const reelProg = document.getElementById('reelTypeProgress');
+      const liveOut = document.getElementById('viralConsoleLive');
+      const reelOut = document.getElementById('reelConsoleLive');
+      if (liveOut) { liveOut.style.display = 'none'; liveOut.innerHTML = ''; }
+      if (reelOut) { reelOut.style.display = 'none'; reelOut.innerHTML = ''; }
+
+      viralTimer = setInterval(() => {
+        idx = Math.min(target.length, idx + 2);
+        const slice = target.slice(0, idx);
+        const pct = Math.round((idx / Math.max(1, target.length)) * 100);
+        const rendered = highlightSyntaxHtml(slice) + (idx < target.length ? '<span class="t-cursor"></span>' : '');
+        if (stage) stage.innerHTML = rendered;
+        if (reelStage) reelStage.innerHTML = rendered;
+        if (prog) prog.style.width = pct + '%';
+        if (reelProg) reelProg.style.width = pct + '%';
+
+        if (idx >= target.length) {
+          clearInterval(viralTimer);
+          const demoRes = evaluateCodingSandbox(lesson, target);
+          const outHtml = '<div style="color:var(--cyan);margin-bottom:3px;">// OUTPUT TERMINAL LIVE:</div>' +
+            demoRes.consoleLines.map(l => `<div>&gt; ${escapeHtml(l)}</div>`).join('');
+          if (liveOut) { liveOut.innerHTML = outHtml; liveOut.style.display = 'block'; }
+          if (reelOut) { reelOut.innerHTML = outHtml; reelOut.style.display = 'block'; }
+        }
+      }, viralTypingMs);
+    }
+
+    function renderCodingLab() {
+      const lesson = getActiveCodingLesson();
+      const filtered = codingFilter === 'ALL' ? CODING_LESSONS : CODING_LESSONS.filter(c => c.level === codingFilter);
+      const ctfXp = CTF_MISSIONS.filter(m => solvedCtf.includes(m.id)).reduce((a,b) => a + b.xp, 0);
+      const codeXp = CODING_LESSONS.filter(c => solvedCoding.includes(c.id)).reduce((a,b) => a + b.xp, 0);
+      const totalXp = ctfXp + codeXp;
+      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + CODING_LESSONS.reduce((a,b) => a + b.xp, 0);
+      const rank = totalXp >= 500 ? 'CYBER SENTINEL' : totalXp >= 300 ? 'SOC OPERATOR' : totalXp >= 150 ? 'JUNIOR ANALYST' : 'CADET TRAINEE';
+
+      document.getElementById('codingXpBadge').textContent = `${totalXp} XP • ${rank}`;
+      document.getElementById('codingXpBar').style.width = `${Math.min(100, Math.round((totalXp / Math.max(1, maxXp)) * 100))}%`;
+      document.getElementById('codingActiveLevelPill').textContent = `${lesson.levelLabel} • ${lesson.lang}`;
+
+      document.getElementById('codingLessonChips').innerHTML = filtered.map((c, idx) => {
+        const done = solvedCoding.includes(c.id);
+        const sel = c.id === lesson.id ? 'selected' : '';
+        return `<button class="chip ${sel}" onclick="selectCodingLesson('${c.id}')">${done ? '✅ ' : ''}Misi ${CODING_LESSONS.indexOf(c)+1}: ${c.levelLabel} (+${c.xp})</button>`;
+      }).join('');
+
+      document.getElementById('codingLessonBrief').innerHTML = `
+        <div style="margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);">
+          <div style="font-weight:700;font-size:14px;color:var(--text);">${lesson.title}</div>
+          <div style="font-size:12.5px;color:var(--secondary);margin-top:4px;">${explainMode === 'simple' ? lesson.simpleSummary : lesson.proSummary}</div>
+        </div>
+      `;
+
+      document.getElementById('viralFileLabel').textContent = lesson.ext;
+      document.getElementById('codingInstructionBox').textContent = lesson.simpleSummary;
+      document.getElementById('codingHintText').textContent = lesson.hint;
+      const done = solvedCoding.includes(lesson.id);
+      const badge = document.getElementById('codingSolvedBadge');
+      badge.className = 'badge ' + (done ? 'sev-PASS' : 'sev-LOW');
+      badge.textContent = done ? `LULUS +${lesson.xp} XP` : `+${lesson.xp} XP`;
+
+      const ed = document.getElementById('codingEditorInput');
+      if (ed.dataset.lessonId !== lesson.id) {
+        ed.value = lesson.starterCode;
+        ed.dataset.lessonId = lesson.id;
+      }
+    }
+
+    function loadViralDemoToEditor() {
+      const lesson = getActiveCodingLesson();
+      const ed = document.getElementById('codingEditorInput');
+      ed.value = lesson.viralDemoCode;
+      ed.dataset.lessonId = lesson.id;
+      showToast('Solusi viral dimuat! Tekan Jalankan & Uji.');
+    }
+
+    function resetCodingStarter() {
+      const lesson = getActiveCodingLesson();
+      const ed = document.getElementById('codingEditorInput');
+      ed.value = lesson.starterCode;
+      ed.dataset.lessonId = lesson.id;
+      document.getElementById('codingSandboxOut').innerHTML = '';
+      document.getElementById('codingIframeWrap').style.display = 'none';
+    }
+
+    function toggleCodingHint() {
+      const el = document.getElementById('codingHintText');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function simulateSafeConsoleWeb(code) {
+      const vars = {};
+      const outputs = [];
+      const lines = code.split('\n');
+
+      function splitTopCommas(s) {
+        const out = []; let cur = ''; let inQ = false; let q = '"'; let d = 0;
+        for (const ch of s) {
+          if ((ch === '"' || ch === "'") && !inQ) { inQ = true; q = ch; }
+          else if (inQ && ch === q) inQ = false;
+          else if (!inQ) {
+            if (ch === '(') d++;
+            else if (ch === ')' && d > 0) d--;
+            else if (ch === ',' && d === 0) { out.push(cur); cur = ''; continue; }
+          }
+          cur += ch;
+        }
+        if (cur) out.push(cur);
+        return out;
+      }
+
+      function splitPlusExpr(s) {
+        const out = []; let cur = ''; let inQ = false; let q = '"';
+        for (const ch of s) {
+          if ((ch === '"' || ch === "'") && !inQ) { inQ = true; q = ch; }
+          else if (inQ && ch === q) inQ = false;
+          else if (!inQ && ch === '+') { out.push(cur); cur = ''; continue; }
+          cur += ch;
+        }
+        if (cur) out.push(cur);
+        return out;
+      }
+
+      function evalExpr(expr) {
+        const rotM = expr.match(/^rot13\((.+)\)$/);
+        if (rotM) return rot13Str(evalExpr(rotM[1].trim()));
+        const lenM = expr.match(/^len\((.+)\)$/);
+        if (lenM) return String(evalExpr(lenM[1].trim()).length);
+        const shaM = expr.match(/^sha256\((.+)\)$/);
+        if (shaM) return sha256HexSync(evalExpr(shaM[1].trim()));
+        if (expr.includes('+') && !expr.startsWith('"SELECT')) {
+          const ps = splitPlusExpr(expr);
+          if (ps.length > 1) return ps.map(p => evalExpr(p.trim())).join('');
+        }
+        if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) {
+          return expr.slice(1, -1);
+        }
+        return vars[expr] !== undefined ? vars[expr] : expr;
+      }
+
+      function execLine(trimmed) {
+        const assignM = trimmed.match(/^(?:const|let|var)?\s*(\w+)\s*=\s*(.+?);?$/);
+        if (assignM && !trimmed.startsWith('print(') && !trimmed.startsWith('console.log(')) {
+          if (assignM[1].toLowerCase() !== 'document') vars[assignM[1]] = evalExpr(assignM[2].trim());
+          return;
+        }
+        const printM = trimmed.match(/^(?:print|console\.log)\((.*)\);?$/);
+        if (printM) {
+          outputs.push(splitTopCommas(printM[1].trim()).map(p => evalExpr(p.trim())).join(' '));
+        }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//') || trimmed.startsWith('--')) continue;
+        const loopM = trimmed.match(/^for\s+(\w+)\s+in\s+range\((\d+)\s*,\s*(\d+)\)\s*:$/);
+        if (loopM && i + 1 < lines.length) {
+          const lv = loopM[1], st = parseInt(loopM[2], 10), en = Math.min(st + 10, parseInt(loopM[3], 10));
+          const body = []; let j = i + 1;
+          while (j < lines.length && (lines[j].startsWith('    ') || lines[j].startsWith('\t'))) { body.push(lines[j].trim()); j++; }
+          for (let n = st; n < en; n++) { vars[lv] = String(n); body.forEach(execLine); }
+          i = j - 1; continue;
+        }
+        execLine(trimmed);
+      }
+      if (!outputs.length) outputs.push(`[SANDBOX] Kode diproses (${lines.length} baris).`);
+      return outputs;
+    }
+
+    function evaluateCodingSandbox(lesson, rawCode) {
+      const code = rawCode.trim();
+      if (!code) {
+        return { passed: false, consoleLines: ['[ERROR] Editor kosong.'], feedbackSimple: 'Tulis kode dulu ya!', feedbackPro: 'Empty code buffer.' };
+      }
+      const consoleLines = simulateSafeConsoleWeb(code);
+      if (lesson.id === 'CODE_SD_1') {
+        const ok = code.includes('print(') && consoleLines.some(l => (/AMAN/i.test(l) || !l.includes('BELAJAR')) && l.trim() && !l.startsWith('[SANDBOX]')) && !code.includes('print("")');
+        return { passed: ok, consoleLines, feedbackSimple: ok ? 'Keren! Kamu berhasil membuat komputer mencetak pesan aman!' : 'Coba ubah status menjadi "AMAN" lalu jalankan lagi.', feedbackPro: ok ? 'Output stream terverifikasi.' : 'Pastikan pesan status diubah dari BELAJAR.' };
+      }
+      if (lesson.id === 'CODE_SD_2') {
+        const ok = code.includes('for ') && code.includes('range(') && code.includes('rot13(') && !code.includes('rot13("TODO")');
+        return { passed: ok, consoleLines, feedbackSimple: ok ? 'Hebat! Loop benteng dan sandi rahasia ROT-13 berhasil terbuka!' : 'Pastikan ada perulangan for ... range(...) dan ganti "TODO" di rot13(...).', feedbackPro: ok ? 'Iterasi & dekripsi ROT-13 terverifikasi.' : 'Ganti argumen "TODO" pada rot13(...).' };
+      }
+      if (lesson.id === 'CODE_SMP_1') {
+        const ok = !code.includes('innerHTML') && (code.includes('textContent') || code.includes('innerText') || code.includes('escapeHtml'));
+        const extra = ok ? consoleLines.concat(['[DOM_SANDBOX] Output aman dirender sebagai teks polos (skrip XSS tidak dieksekusi!).']) : consoleLines.concat(['[XSS_ALERT] BAHAYA! Sink .innerHTML masih aktif!']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Mantap! Sekarang skrip nakal penipu cuma tampil jadi teks biasa!' : 'Awas! Ganti "innerHTML" menjadi "textContent" agar aman.', feedbackPro: ok ? 'Celah DOM XSS (CWE-79) dimitigasi dengan .textContent.' : 'Sink .innerHTML masih terdeteksi.' };
+      }
+      if (lesson.id === 'CODE_SMA_1') {
+        const m = code.match(/min_length\s*=\s*(\d+)/);
+        const minLen = m ? parseInt(m[1], 10) : 0;
+        const ok = minLen >= 12;
+        const extra = consoleLines.concat([ok ? `[POLICY_PASS] min_length=${minLen} memenuhi standar NIST (>= 12).` : `[POLICY_FAIL] min_length=${minLen} terlalu pendek!`]);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? `Bagus! Dengan minimal ${minLen} huruf, password jadi sangat kuat.` : `Masih terlalu pendek (${minLen})! Naikkan min_length >= 12.`, feedbackPro: ok ? `NIST SP 800-63B tervalidasi (min_length=${minLen}).` : 'Naikkan min_length >= 12.' };
+      }
+      if (lesson.id === 'CODE_SMA_2') {
+        const digest = sha256HexSync('QwerCyber2026');
+        const activeCode = code.split('\n').filter(l => { const t = l.trim(); return t && !t.startsWith('#') && !t.startsWith('//'); }).join('\n');
+        const callsSha = activeCode.includes('sha256(');
+        const extra = (callsSha && !consoleLines.some(l => l.includes(digest.slice(0, 12)))) ? consoleLines.concat(['[SHA256] ' + digest]) : consoleLines;
+        const ok = callsSha && extra.some(l => l.includes(digest.slice(0, 12)));
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Sukses! Password berubah menjadi kode acak SHA-256!' : 'Panggil print(sha256(rahasia)) agar sidik jari tercetak.', feedbackPro: ok ? 'Digest SHA-256 tervalidasi.' : 'Panggil sha256(rahasia).' };
+      }
+      if (lesson.id === 'CODE_KAMPUS_1') {
+        const noConcat = !code.includes('+ emailInput') && !code.includes('${emailInput}');
+        const hasQ = code.includes('?') || code.includes('@email') || code.includes(':email');
+        const ok = noConcat && hasQ;
+        const extra = consoleLines.concat([ok ? '[SQL_SAFE] PreparedStatement aktif. Input berbahaya aman!' : '[SQLI_VULN] KRITIS! Penggabungan string SQL masih ada!']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Hebat! Pintu login sekarang aman memakai tanda "?".' : 'Hapus "+ emailInput +" dan pakai tanda "?" di query.', feedbackPro: ok ? 'OWASP A03 SQLi dimitigasi dengan parameterized query.' : 'Hilangkan string concatenation (+ emailInput).' };
+      }
+      if (lesson.id === 'CODE_KAMPUS_2') {
+        const blocked = /allowAlgNone\s*=\s*false/.test(code);
+        const strictCors = !code.includes('"*"') && code.includes('https://');
+        const ok = blocked && strictCors;
+        const extra = consoleLines.concat([ok ? '[APPSEC_PASS] alg=none ditolak & CORS dikunci.' : '[APPSEC_FAIL] Set allowAlgNone=false & corsOrigin ke https:// resmi.']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Mantap! Kunci JWT dan izin CORS sudah aman.' : 'Set allowAlgNone = false dan ganti "*" ke alamat https:// resmi.', feedbackPro: ok ? 'Hardening JWT & CORS allowlist tervalidasi.' : 'Perbaiki allowAlgNone dan corsOrigin.' };
+      }
+      return { passed: true, consoleLines, feedbackSimple: 'Kode dijalankan.', feedbackPro: 'Selesai.' };
+    }
+
+    function runCodingSandbox() {
+      const lesson = getActiveCodingLesson();
+      const code = document.getElementById('codingEditorInput').value;
+      const res = evaluateCodingSandbox(lesson, code);
+
+      if (res.passed) {
+        if (!solvedCoding.includes(lesson.id)) {
+          solvedCoding.push(lesson.id);
+          localStorage.setItem('qwer_solved_coding', JSON.stringify(solvedCoding));
+          pushTelemetry(`[CODE_PASS] ${lesson.id} lulus (+${lesson.xp} XP)!`);
+        }
+        showToast('Misi Coding Lulus! +' + lesson.xp + ' XP');
+        renderCodingLab();
+        renderAcademy();
+      } else {
+        pushTelemetry(`[CODE_CHECK] ${lesson.id} perlu perbaikan.`);
+      }
+
+      const out = document.getElementById('codingSandboxOut');
+      const color = res.passed ? 'var(--emerald)' : 'var(--amber)';
+      out.innerHTML = `<div class="mono-block stagger-card" style="--stagger:0;margin-top:12px;border-color:${color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="color:${color};font-size:12.5px;">${res.passed ? '✅ MISI CODING BERHASIL' : '⚠️ PERLU PERBAIKAN KODE'}</strong>
+          <span class="badge ${res.passed ? 'sev-PASS' : 'sev-MEDIUM'}">${res.passed ? 'PASS' : 'CEK ULANG'}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text);margin-bottom:8px;">${explainMode === 'simple' ? res.feedbackSimple : res.feedbackPro}</div>
+        <div style="background:#03060B;border:1px solid rgba(34,49,74,0.85);border-radius:10px;padding:9px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--emerald);">
+          ${res.consoleLines.map(l => `<div>&gt; ${escapeHtml(l)}</div>`).join('')}
+        </div>
+      </div>`;
+
+      const wrap = document.getElementById('codingIframeWrap');
+      const iframe = document.getElementById('codingSandboxIframe');
+      if (lesson.lang === 'HTML_JS' && lesson.id === 'CODE_SMP_1') {
+        wrap.style.display = 'block';
+        const safeCss = `<style>body{margin:0;padding:12px;font-family:sans-serif;background:#0B1220;color:#F1F5F9;font-size:13px;}.card{padding:8px 12px;border-radius:8px;border:1px solid #22314A;background:#141E30;}</style>`;
+        iframe.srcdoc = `<!DOCTYPE html><html><head>${safeCss}</head><body>${code}</body></html>`;
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1918,6 +2578,7 @@
     analyzePhishing();
     setExplainMode(explainMode);
     renderAcademy();
+    renderCodingLab();
   </script>
 </body>
 </html>
