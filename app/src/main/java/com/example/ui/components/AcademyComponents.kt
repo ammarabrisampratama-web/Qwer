@@ -53,7 +53,8 @@ import com.example.ui.theme.TextSecondary
 fun AcademyQuickLaunchBanner(
     academyXp: Int,
     rankTitle: String,
-    onOpenAcademy: () -> Unit
+    onOpenAcademy: () -> Unit,
+    onOpenServer: () -> Unit = onOpenAcademy
 ) {
     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
         Row(
@@ -69,19 +70,28 @@ fun AcademyQuickLaunchBanner(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
-                        text = "Akademi Siber: SD/MI – Kampus",
+                        text = "Akademi Siber & Pusat IT Server",
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Detektor Phishing, 5 Misi CTF & Kamus Hacker • $academyXp XP ($rankTitle)",
+                        text = "Peta Serangan Dunia, Lab Coding & Phishing • $academyXp XP ($rankTitle)",
                         style = MaterialTheme.typography.labelSmall,
                         color = CyberCyan
                     )
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = onOpenServer,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("open_server_quick_button")
+            ) {
+                Text("IT Server", color = CyberCyan, fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.width(6.dp))
             Button(
                 onClick = onOpenAcademy,
                 colors = ButtonDefaults.buttonColors(

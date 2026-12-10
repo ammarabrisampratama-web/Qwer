@@ -288,7 +288,8 @@ data class EducationModule(
 enum class CodingLanguage(val label: String, val fileExt: String) {
     PYTHON("Python", ".py"),
     HTML_JS("HTML / JS", ".html"),
-    SQL_SEC("SQL Defense", ".sql")
+    SQL_SEC("SQL Defense", ".sql"),
+    SERVER_SEC("Server / Docker", ".conf")
 }
 
 data class CodingLesson(
@@ -309,6 +310,83 @@ data class SandboxRunResult(
     val passed: Boolean,
     val feedbackSimple: String,
     val feedbackPro: String
+)
+
+enum class ThreatVectorCategory(val label: String) {
+    ALL("Semua"),
+    DDOS("DDoS Flood"),
+    SSH_BRUTE("SSH Brute-Force"),
+    WEB_SQLI("Web / SQLi"),
+    PHISHING("Phishing")
+}
+
+data class GlobalCityNode(
+    val id: String,
+    val name: String,
+    val country: String,
+    val xRatio: Float,
+    val yRatio: Float
+)
+
+data class GlobalThreatArc(
+    val id: String,
+    val source: GlobalCityNode,
+    val target: GlobalCityNode,
+    val category: ThreatVectorCategory,
+    val protocolPort: String,
+    val severity: Severity,
+    val simpleNote: String,
+    val proNote: String
+)
+
+data class LiveCveFeedItem(
+    val cveId: String,
+    val vendorProduct: String,
+    val title: String,
+    val dateAdded: String,
+    val shortSummary: String,
+    val mitigation: String,
+    val isLiveFromFeed: Boolean
+)
+
+data class ServerEduModule(
+    val level: EducationLevel,
+    val headline: String,
+    val analogySimple: String,
+    val points: List<String>,
+    val keyPorts: List<String>,
+    val sampleCommand: String
+)
+
+data class VirtualServerDefenseState(
+    val ufwActive: Boolean = false,
+    val telnetBlocked: Boolean = false,
+    val envProtected: Boolean = false,
+    val nginxHidden: Boolean = false,
+    val hardeningCompleted: Boolean = false,
+    val terminalHistory: List<String> = listOf(
+        "QWER Linux Server 24.04 LTS (Kernel 6.8.0-sec) // Virtual SysAdmin Sandbox",
+        "Ketik 'help' atau ketuk chip perintah cepat untuk mengamankan server.",
+        "Misi: Aktifkan UFW, blokir port Telnet 23, kunci izin .env (chmod 600), & sembunyikan versi Nginx."
+    )
+)
+
+data class ServerHealthReport(
+    val host: String,
+    val finalUrl: String,
+    val httpStatus: Int,
+    val latencyMs: Long,
+    val serverBanner: String?,
+    val poweredByBanner: String?,
+    val tlsProtocol: String?,
+    val hasSpf: Boolean,
+    val hasDmarc: Boolean,
+    val hasCaa: Boolean,
+    val openPorts: List<PortScanResult>,
+    val score: Int,
+    val simpleVerdict: String,
+    val proNotes: List<String>,
+    val checkedAtMillis: Long = System.currentTimeMillis()
 )
 
 sealed interface ScanUiState<out T> {

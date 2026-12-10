@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,13 +53,25 @@ import com.example.domain.model.CtfMission
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
+import com.example.domain.model.GlobalCityNode
+import com.example.domain.model.GlobalThreatArc
+import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.SandboxRunResult
+import com.example.domain.model.ScanUiState
+import com.example.domain.model.ServerEduModule
+import com.example.domain.model.ServerHealthReport
+import com.example.domain.model.ThreatVectorCategory
+import com.example.domain.model.VirtualServerDefenseState
 import com.example.ui.components.CtfMissionCard
 import com.example.ui.components.CyberCard
 import com.example.ui.components.EducationLevelCard
+import com.example.ui.components.GlobalThreatCommandMapCard
 import com.example.ui.components.InteractiveCodingSandboxCard
+import com.example.ui.components.LinuxFirewallTerminalCard
 import com.example.ui.components.PulsingTelemetryDot
+import com.example.ui.components.RealServerHealthMonitorCard
+import com.example.ui.components.ServerEduGuideCard
 import com.example.ui.components.SeverityBadge
 import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.components.ViralAutoTypingTerminalCard
@@ -92,6 +105,15 @@ fun CyberAcademyScreen(
     glossaryTerms: List<CyberTerm>,
     hygieneChecklist: List<Pair<String, String>>,
     checkedHygieneIds: Set<String>,
+    globalCities: List<GlobalCityNode>,
+    globalThreatArcs: List<GlobalThreatArc>,
+    threatCategoryFilter: ThreatVectorCategory,
+    liveCveFeed: List<LiveCveFeedItem>,
+    isFeedLoading: Boolean,
+    serverEduModule: ServerEduModule,
+    serverHealthTarget: String,
+    serverHealthState: ScanUiState<ServerHealthReport>,
+    virtualServerState: VirtualServerDefenseState,
     onSelectSubTab: (Int) -> Unit,
     onSelectLevel: (EducationLevel) -> Unit,
     onPhishingUrlChanged: (String) -> Unit,
@@ -102,11 +124,16 @@ fun CyberAcademyScreen(
     onRunCodingSandbox: () -> Unit,
     onLoadViralDemo: () -> Unit,
     onToggleHygiene: (String) -> Unit,
+    onSelectThreatCategory: (ThreatVectorCategory) -> Unit,
+    onRefreshCveFeed: () -> Unit,
+    onServerHealthHostChanged: (String) -> Unit,
+    onRunServerHealthCheck: (String?) -> Unit,
+    onRunServerCommand: (String) -> Unit,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val maxXp = remember(ctfMissions, codingLessons) {
-        (ctfMissions.sumOf { it.xpReward } + codingLessons.sumOf { it.xpReward }).coerceAtLeast(1)
+        (ctfMissions.sumOf { it.xpReward } + codingLessons.sumOf { it.xpReward } + 150).coerceAtLeast(1)
     }
     val sampleUrls = listOf(
         "http://login-dana-gratis.xyz/verify?kuota=1",
@@ -167,41 +194,92 @@ fun CyberAcademyScreen(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilterChip(
                             selected = activeSubTab == 0,
                             onClick = { onSelectSubTab(0) },
                             leadingIcon = { Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                            label = { Text("Akademi & Phishing", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text("Akademi", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
                                 selectedLabelColor = CyberCyan
                             ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("academy_subtab_general")
+                            modifier = Modifier.testTag("academy_subtab_general")
                         )
                         FilterChip(
                             selected = activeSubTab == 1,
                             onClick = { onSelectSubTab(1) },
                             leadingIcon = { Icon(Icons.Filled.Code, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                            label = { Text("Lab Coding Viral", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text("Lab Coding", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
                                 selectedLabelColor = CyberEmerald
                             ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("academy_subtab_coding")
+                            modifier = Modifier.testTag("academy_subtab_coding")
+                        )
+                        FilterChip(
+                            selected = activeSubTab == 2,
+                            onClick = { onSelectSubTab(2) },
+                            leadingIcon = { Icon(Icons.Filled.Storage, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            label = { Text("IT Server & Peta", style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CyberCyan.copy(alpha = 0.24f),
+                                selectedLabelColor = CyberCyan
+                            ),
+                            modifier = Modifier.testTag("academy_subtab_server")
                         )
                     }
                 }
             }
         }
 
-        if (activeSubTab == 1) {
+        if (activeSubTab == 2) {
+            item {
+                StaggeredCyberReveal(index = 1) {
+                    GlobalThreatCommandMapCard(
+                        cities = globalCities,
+                        arcs = globalThreatArcs,
+                        selectedCategory = threatCategoryFilter,
+                        liveCveFeed = liveCveFeed,
+                        isFeedLoading = isFeedLoading,
+                        onSelectCategory = onSelectThreatCategory,
+                        onRefreshFeed = onRefreshCveFeed
+                    )
+                }
+            }
+            item {
+                StaggeredCyberReveal(index = 2) {
+                    ServerEduGuideCard(
+                        selectedLevel = selectedLevel,
+                        module = serverEduModule,
+                        onSelectLevel = onSelectLevel,
+                        onRunSampleCommand = onRunServerCommand
+                    )
+                }
+            }
+            item {
+                StaggeredCyberReveal(index = 3) {
+                    RealServerHealthMonitorCard(
+                        targetHost = serverHealthTarget,
+                        healthState = serverHealthState,
+                        onHostChanged = onServerHealthHostChanged,
+                        onCheckHealth = onRunServerHealthCheck
+                    )
+                }
+            }
+            item {
+                StaggeredCyberReveal(index = 4) {
+                    LinuxFirewallTerminalCard(
+                        serverState = virtualServerState,
+                        onExecuteCommand = onRunServerCommand
+                    )
+                }
+            }
+        } else if (activeSubTab == 1) {
             item {
                 ViralAutoTypingTerminalCard(lesson = selectedCodingLesson)
             }

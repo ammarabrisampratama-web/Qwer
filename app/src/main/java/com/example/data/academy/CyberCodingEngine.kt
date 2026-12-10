@@ -176,6 +176,102 @@ class CyberCodingEngine {
             """.trimIndent(),
             hint = "Ubah 'allowAlgNone = false' dan ganti 'corsOrigin' dari \"*\" ke domain HTTPS spesifik.",
             xpReward = 180
+        ),
+        CodingLesson(
+            id = "SRV_SD_1",
+            level = EducationLevel.SD_MI,
+            language = CodingLanguage.SERVER_SEC,
+            title = "IT Server 1: Nyalakan Web Server Sekolah",
+            simpleSummary = "Komputer server sekolah sedang berhenti! Ganti 'stop' menjadi 'start' agar website sekolah bisa dibuka teman-teman.",
+            proSummary = "Dasar manajemen service daemon Linux menggunakan systemd (systemctl start nginx).",
+            starterCode = """
+                # Ubah perintah 'stop' menjadi 'start' agar server menyala!
+                systemctl stop nginx
+                print("Status Server: MATI")
+            """.trimIndent(),
+            viralDemoCode = """
+                # === MENYALAKAN WEB SERVER SEKOLAH ===
+                systemctl start nginx
+                print("[SERVER] Web Nginx menyala di port 443 HTTPS!")
+            """.trimIndent(),
+            hint = "Ubah baris 'systemctl stop nginx' menjadi 'systemctl start nginx'.",
+            xpReward = 90
+        ),
+        CodingLesson(
+            id = "SRV_SMP_1",
+            level = EducationLevel.SMP,
+            language = CodingLanguage.SERVER_SEC,
+            title = "IT Server 2: Pasang Firewall UFW & Tutup Telnet",
+            simpleSummary = "Server masih membuka pintu Telnet (23) dan firewall mati! Tambahkan aturan 'ufw deny 23' dan nyalakan firewall dengan 'ufw enable'.",
+            proSummary = "Konfigurasi host firewall Linux (Uncomplicated Firewall) dengan prinsip least privilege port exposure.",
+            starterCode = """
+                # Lengkapi aturan firewall agar Telnet 23 diblokir & UFW aktif!
+                ufw default deny incoming
+                ufw allow 443/tcp
+                # Tambahkan ufw deny 23 dan ufw enable di bawah
+            """.trimIndent(),
+            viralDemoCode = """
+                # === HARDENING FIREWALL LINUX (UFW) ===
+                ufw default deny incoming
+                ufw allow 443/tcp
+                ufw deny 23/tcp
+                ufw enable
+                print("[UFW] Firewall aktif! Port 23 diblokir, HTTPS 443 aman.")
+            """.trimIndent(),
+            hint = "Tambahkan 'ufw deny 23/tcp' dan 'ufw enable' pada baris baru.",
+            xpReward = 120
+        ),
+        CodingLesson(
+            id = "SRV_SMA_1",
+            level = EducationLevel.SMA_SMK,
+            language = CodingLanguage.SERVER_SEC,
+            title = "IT Server 3: Konfigurasi Nginx Reverse Proxy Aman",
+            simpleSummary = "Nginx masih membocorkan nomor versinya ke hacker! Ubah 'server_tokens on;' menjadi 'server_tokens off;' dan tambahkan HSTS.",
+            proSummary = "Hardening Nginx reverse proxy: menonaktifkan server version banner (server_tokens off) dan mengaktifkan Strict-Transport-Security.",
+            starterCode = """
+                server {
+                    listen 443 ssl;
+                    server_tokens on;
+                    proxy_pass http://127.0.0.1:8080;
+                }
+            """.trimIndent(),
+            viralDemoCode = """
+                server {
+                    listen 443 ssl;
+                    server_tokens off;
+                    add_header Strict-Transport-Security "max-age=31536000" always;
+                    proxy_pass http://127.0.0.1:8080;
+                }
+            """.trimIndent(),
+            hint = "Ganti 'server_tokens on;' menjadi 'server_tokens off;' dan tambahkan 'Strict-Transport-Security'.",
+            xpReward = 150
+        ),
+        CodingLesson(
+            id = "SRV_KAMPUS_1",
+            level = EducationLevel.KAMPUS,
+            language = CodingLanguage.SERVER_SEC,
+            title = "IT Server 4: Dockerfile Non-Root & SSH Hardening",
+            simpleSummary = "Menjalankan container sebagai root berbahaya jika aplikasi jebol! Tambahkan 'USER appuser' dan kunci SSH dengan 'PermitRootLogin no'.",
+            proSummary = "Container least-privilege (non-root UID) dan hardening daemon OpenSSH melawan login root langsung.",
+            starterCode = """
+                FROM node:22-alpine
+                WORKDIR /app
+                COPY . .
+                # BAHAYA: Masih berjalan sebagai root & SSH root aktif!
+                USER root
+                PermitRootLogin yes
+            """.trimIndent(),
+            viralDemoCode = """
+                FROM node:22-alpine
+                WORKDIR /app
+                COPY . .
+                RUN adduser -D appuser
+                USER appuser
+                PermitRootLogin no
+                print("[DOCKER_SEC] Container non-root & SSH root login dinonaktifkan!")
+            """.trimIndent(),
+            hint = "Ubah 'USER root' menjadi 'USER appuser' (bukan root) dan set 'PermitRootLogin no'.",
+            xpReward = 190
         )
     )
 
@@ -299,9 +395,78 @@ class CyberCodingEngine {
                     feedbackPro = if (passed) "Kebijakan anti alg=none & strict CORS allowlist tervalidasi." else "Pastikan allowAlgNone = false serta corsOrigin bukan wildcard '*'."
                 )
             }
+            "SRV_SD_1" -> {
+                val active = nonCommentLines(code)
+                val passed = Regex("systemctl\\s+start\\s+nginx").containsMatchIn(active) &&
+                    !Regex("systemctl\\s+stop\\s+nginx").containsMatchIn(active)
+                val extra = console + listOf(
+                    if (passed) "[SYSTEMD] nginx.service -> active (running) di port 443!"
+                    else "[SYSTEMD] nginx.service masih berhenti — ubah 'stop' menjadi 'start'."
+                )
+                SandboxRunResult(
+                    consoleLines = extra,
+                    passed = passed,
+                    feedbackSimple = if (passed) "Hore! Web server sekolah berhasil dinyalakan dan siap diakses!" else "Ganti tulisan 'stop' menjadi 'start' pada perintah systemctl.",
+                    feedbackPro = if (passed) "Daemon Nginx aktif via systemd." else "Gunakan 'systemctl start nginx'."
+                )
+            }
+            "SRV_SMP_1" -> {
+                val active = nonCommentLines(code)
+                val hasDeny23 = Regex("ufw\\s+deny\\s+23").containsMatchIn(active)
+                val hasEnable = Regex("ufw\\s+enable").containsMatchIn(active)
+                val passed = hasDeny23 && hasEnable
+                val extra = console + listOf(
+                    if (passed) "[UFW] Firewall aktif! Port Telnet 23 diblokir dan HTTPS 443 dibuka."
+                    else "[UFW_WARN] Tambahkan 'ufw deny 23/tcp' dan 'ufw enable' agar server aman."
+                )
+                SandboxRunResult(
+                    consoleLines = extra,
+                    passed = passed,
+                    feedbackSimple = if (passed) "Mantap! Pintu Telnet berbahaya sudah ditutup dan satpam UFW aktif!" else "Tambahkan baris 'ufw deny 23/tcp' dan 'ufw enable' di bawah.",
+                    feedbackPro = if (passed) "Host firewall UFW aktif dengan penolakan Telnet port 23." else "Pastikan terdapat 'ufw deny 23' dan 'ufw enable'."
+                )
+            }
+            "SRV_SMA_1" -> {
+                val active = nonCommentLines(code)
+                val tokensOff = Regex("server_tokens\\s+off\\s*;").containsMatchIn(active)
+                val hasHsts = active.contains("Strict-Transport-Security")
+                val passed = tokensOff && hasHsts
+                val extra = console + listOf(
+                    if (passed) "[NGINX_PASS] Banner versi disembunyikan (server_tokens off) & HSTS aktif!"
+                    else "[NGINX_WARN] Pastikan 'server_tokens off;' terpasang dan tambahkan header Strict-Transport-Security."
+                )
+                SandboxRunResult(
+                    consoleLines = extra,
+                    passed = passed,
+                    feedbackSimple = if (passed) "Hebat! Server Nginx tidak lagi membocorkan versinya ke penyerang!" else "Ganti 'server_tokens on;' menjadi 'server_tokens off;' dan tambahkan HSTS.",
+                    feedbackPro = if (passed) "Konfigurasi Nginx reverse proxy memenuhi standar hardening." else "Set server_tokens off; serta add_header Strict-Transport-Security."
+                )
+            }
+            "SRV_KAMPUS_1" -> {
+                val active = nonCommentLines(code)
+                val nonRootUser = Regex("USER\\s+(?!root\\b)\\w+").containsMatchIn(active) &&
+                    !Regex("USER\\s+root\\b").containsMatchIn(active)
+                val noRootSsh = Regex("PermitRootLogin\\s+no").containsMatchIn(active)
+                val passed = nonRootUser && noRootSsh
+                val extra = console + listOf(
+                    if (passed) "[HARDENING_PASS] Kontainer berjalan sebagai user non-root & SSH root diblokir!"
+                    else "[HARDENING_FAIL] Masih berjalan sebagai USER root atau PermitRootLogin masih yes!"
+                )
+                SandboxRunResult(
+                    consoleLines = extra,
+                    passed = passed,
+                    feedbackSimple = if (passed) "Sempurna! Kontainer Docker dan akses SSH server kampus sudah terkunci aman." else "Ubah 'USER root' jadi 'USER appuser' dan ubah 'PermitRootLogin yes' menjadi 'no'.",
+                    feedbackPro = if (passed) "Least-privilege container user & OpenSSH root-lock tervalidasi." else "Gunakan USER non-root dan PermitRootLogin no."
+                )
+            }
             else -> SandboxRunResult(console, true, "Kode dijalankan.", "Eksekusi selesai.")
         }
     }
+
+    private fun nonCommentLines(code: String): String = code.lines().filter {
+        val t = it.trim()
+        t.isNotEmpty() && !t.startsWith("#") && !t.startsWith("//") && !t.startsWith("--")
+    }.joinToString("\n")
 
     private fun simulateSafeConsole(code: String): List<String> {
         val vars = mutableMapOf<String, String>()

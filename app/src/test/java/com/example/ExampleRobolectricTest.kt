@@ -97,7 +97,7 @@ class ExampleRobolectricTest {
     fun `coding engine covers all education levels and grades SD loop plus ROT13`() {
         val coding = com.example.data.academy.CyberCodingEngine()
         val lessons = coding.getLessons()
-        assertEquals(7, lessons.size)
+        assertEquals(11, lessons.size)
         com.example.domain.model.EducationLevel.entries.forEach { level ->
             assertTrue(lessons.any { it.level == level })
         }
@@ -129,5 +129,28 @@ class ExampleRobolectricTest {
         val sqliLesson = coding.getLessons().first { it.id == "CODE_KAMPUS_1" }
         assertTrue(!coding.evaluateCode(sqliLesson, sqliLesson.starterCode).passed)
         assertTrue(coding.evaluateCode(sqliLesson, sqliLesson.viralDemoCode).passed)
+    }
+
+    @Test
+    fun `it server threat engine provides global map arcs edu modules and linux hardening`() {
+        val srv = com.example.data.server.ItServerThreatEngine()
+        assertTrue(srv.globalCities.size >= 8)
+        val arcs = srv.getAllThreatArcs()
+        assertTrue(arcs.size >= 6)
+        com.example.domain.model.EducationLevel.entries.forEach { level ->
+            val mod = srv.getServerEduModule(level)
+            assertEquals(level, mod.level)
+            assertTrue(mod.points.size >= 3)
+        }
+
+        var state = com.example.domain.model.VirtualServerDefenseState()
+        assertTrue(!state.hardeningCompleted)
+        state = srv.executeTerminalCommand("ufw deny 23/tcp", state)
+        state = srv.executeTerminalCommand("ufw enable", state)
+        state = srv.executeTerminalCommand("chmod 600 .env", state)
+        assertTrue(!state.hardeningCompleted)
+        state = srv.executeTerminalCommand("server_tokens off", state)
+        assertTrue(state.ufwActive && state.telnetBlocked && state.envProtected && state.nginxHidden)
+        assertTrue(state.hardeningCompleted)
     }
 }

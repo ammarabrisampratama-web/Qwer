@@ -425,7 +425,13 @@ fun InteractiveCodingSandboxCard(
 }
 
 private fun highlightCyberCode(code: String): AnnotatedString = buildAnnotatedString {
-    val keywords = setOf("for", "in", "range", "const", "let", "var", "print", "console", "log", "document", "true", "false", "SELECT", "FROM", "WHERE")
+    val keywords = setOf(
+        "for", "in", "range", "const", "let", "var", "print", "console", "log",
+        "document", "true", "false", "SELECT", "FROM", "WHERE",
+        "systemctl", "start", "stop", "ufw", "default", "deny", "allow", "enable", "incoming",
+        "server", "listen", "server_tokens", "off", "on", "add_header", "proxy_pass", "always",
+        "WORKDIR", "COPY", "RUN", "USER", "PermitRootLogin", "no", "yes", "chmod"
+    )
     code.lines().forEachIndexed { idx, line ->
         if (idx > 0) append('\n')
         val trimmed = line.trimStart()

@@ -120,6 +120,7 @@ fun AuditScreen(
     academyXp: Int,
     rankTitle: String,
     onOpenAcademy: () -> Unit,
+    onOpenItServer: () -> Unit = onOpenAcademy,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -141,7 +142,8 @@ fun AuditScreen(
             AcademyQuickLaunchBanner(
                 academyXp = academyXp,
                 rankTitle = rankTitle,
-                onOpenAcademy = onOpenAcademy
+                onOpenAcademy = onOpenAcademy,
+                onOpenServer = onOpenItServer
             )
         }
 

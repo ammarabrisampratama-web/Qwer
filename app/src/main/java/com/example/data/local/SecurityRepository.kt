@@ -5,6 +5,7 @@ import com.example.data.academy.CyberCodingEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
+import com.example.data.server.ItServerThreatEngine
 import com.example.domain.model.ApiProbeResult
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
@@ -13,14 +14,20 @@ import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
+import com.example.domain.model.GlobalCityNode
+import com.example.domain.model.GlobalThreatArc
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
+import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PasswordAuditResult
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.SandboxRunResult
+import com.example.domain.model.ServerEduModule
+import com.example.domain.model.ServerHealthReport
 import com.example.domain.model.Severity
+import com.example.domain.model.VirtualServerDefenseState
 import com.example.domain.model.WebAuditResult
 import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
@@ -33,6 +40,7 @@ class SecurityRepository(
     private val cryptoLab: CryptoSecurityLab,
     private val academyEngine: CyberAcademyEngine,
     private val codingEngine: CyberCodingEngine,
+    private val serverEngine: ItServerThreatEngine,
     private val auditReportDao: AuditReportDao,
     private val authPrefs: AuthorizationPreferences
 ) {
@@ -43,12 +51,14 @@ class SecurityRepository(
     val solvedCtfIds: Flow<Set<String>> = authPrefs.solvedCtfIds
     val solvedCodingIds: Flow<Set<String>> = authPrefs.solvedCodingIds
     val checkedHygieneIds: Flow<Set<String>> = authPrefs.checkedHygieneIds
+    val isServerHardened: Flow<Boolean> = authPrefs.isServerHardened
 
     suspend fun confirmRoe(confirmed: Boolean) = authPrefs.setRoeConfirmed(confirmed)
     suspend fun addCustomTarget(target: String) = authPrefs.addCustomTarget(target)
     suspend fun removeCustomTarget(target: String) = authPrefs.removeCustomTarget(target)
     suspend fun markCtfSolved(id: String) = authPrefs.markCtfSolved(id)
     suspend fun markCodingSolved(id: String) = authPrefs.markCodingSolved(id)
+    suspend fun markServerHardened() = authPrefs.markServerHardened()
     suspend fun toggleHygieneItem(id: String) = authPrefs.toggleHygieneItem(id)
 
     suspend fun runWebAudit(
@@ -110,6 +120,17 @@ class SecurityRepository(
     fun evaluateCodingSubmission(lesson: CodingLesson, code: String): SandboxRunResult =
         codingEngine.evaluateCode(lesson, code)
     fun rankForXp(xp: Int): String = academyEngine.rankForXp(xp)
+
+    fun getGlobalCities(): List<GlobalCityNode> = serverEngine.globalCities
+    fun getAllThreatArcs(): List<GlobalThreatArc> = serverEngine.getAllThreatArcs()
+    suspend fun fetchLiveGlobalThreatFeed(): List<LiveCveFeedItem> = serverEngine.fetchLiveGlobalThreatFeed()
+    suspend fun probeRealServerHealth(
+        domainOrUrl: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<ServerHealthReport> = serverEngine.probeRealServerHealth(domainOrUrl, webScanner, reconScanner, onTelemetry)
+    fun getServerEduModule(level: EducationLevel): ServerEduModule = serverEngine.getServerEduModule(level)
+    fun executeTerminalCommand(command: String, state: VirtualServerDefenseState): VirtualServerDefenseState =
+        serverEngine.executeTerminalCommand(command, state)
 
     suspend fun saveWebAuditToVault(result: WebAuditResult) {
         val issuesCount = result.headerChecks.count { it.severity != Severity.PASS }

@@ -175,6 +175,13 @@ fun QwerApp(
     val codingRunResult by viewModel.codingRunResult.collectAsStateWithLifecycle()
     val checkedHygieneIds by viewModel.checkedHygieneIds.collectAsStateWithLifecycle()
     val academyXp by viewModel.academyXp.collectAsStateWithLifecycle()
+    val threatCategoryFilter by viewModel.threatCategoryFilter.collectAsStateWithLifecycle()
+    val liveCveFeed by viewModel.liveCveFeed.collectAsStateWithLifecycle()
+    val isFeedLoading by viewModel.isFeedLoading.collectAsStateWithLifecycle()
+    val serverEduModule by viewModel.serverEduModule.collectAsStateWithLifecycle()
+    val serverHealthTarget by viewModel.serverHealthTarget.collectAsStateWithLifecycle()
+    val serverHealthState by viewModel.serverHealthState.collectAsStateWithLifecycle()
+    val virtualServerState by viewModel.virtualServerState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { msg ->
@@ -331,7 +338,14 @@ fun QwerApp(
                                 onRunApiProbe = viewModel::runApiProbe,
                                 academyXp = academyXp,
                                 rankTitle = viewModel.rankForXp(academyXp),
-                                onOpenAcademy = { navigateTo(ROUTE_ACADEMY) },
+                                onOpenAcademy = {
+                                    viewModel.selectAcademySubTab(0)
+                                    navigateTo(ROUTE_ACADEMY)
+                                },
+                                onOpenItServer = {
+                                    viewModel.selectAcademySubTab(2)
+                                    navigateTo(ROUTE_ACADEMY)
+                                },
                                 onCopied = viewModel::notifyCopied
                             )
                         }
@@ -396,6 +410,15 @@ fun QwerApp(
                                 glossaryTerms = viewModel.glossaryTerms,
                                 hygieneChecklist = viewModel.hygieneChecklist,
                                 checkedHygieneIds = checkedHygieneIds,
+                                globalCities = viewModel.globalCities,
+                                globalThreatArcs = viewModel.globalThreatArcs,
+                                threatCategoryFilter = threatCategoryFilter,
+                                liveCveFeed = liveCveFeed,
+                                isFeedLoading = isFeedLoading,
+                                serverEduModule = serverEduModule,
+                                serverHealthTarget = serverHealthTarget,
+                                serverHealthState = serverHealthState,
+                                virtualServerState = virtualServerState,
                                 onSelectSubTab = viewModel::selectAcademySubTab,
                                 onSelectLevel = viewModel::selectEducationLevel,
                                 onPhishingUrlChanged = viewModel::updatePhishingUrlInput,
@@ -406,6 +429,11 @@ fun QwerApp(
                                 onRunCodingSandbox = viewModel::runCodingSandbox,
                                 onLoadViralDemo = viewModel::loadViralDemoToEditor,
                                 onToggleHygiene = viewModel::toggleHygieneItem,
+                                onSelectThreatCategory = viewModel::selectThreatCategory,
+                                onRefreshCveFeed = viewModel::refreshGlobalCveFeed,
+                                onServerHealthHostChanged = viewModel::updateServerHealthTarget,
+                                onRunServerHealthCheck = viewModel::runServerHealthCheck,
+                                onRunServerCommand = viewModel::runServerTerminalCommand,
                                 onCopied = viewModel::notifyCopied
                             )
                         }

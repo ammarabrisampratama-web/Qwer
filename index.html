@@ -535,6 +535,93 @@
       overflow-y: auto;
     }
 
+    .threat-map-stage {
+      position: relative;
+      width: 100%;
+      height: 255px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      background: #040812;
+      box-shadow: 0 0 28px rgba(0, 229, 163, 0.12), inset 0 0 28px rgba(56, 189, 248, 0.08);
+    }
+    .threat-map-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.78;
+      filter: saturate(1.18) contrast(1.08);
+    }
+    .threat-map-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .threat-hud-top {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .threat-hud-pill {
+      background: rgba(5, 9, 17, 0.82);
+      border: 1px solid rgba(0, 229, 163, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+    }
+    .threat-hud-bottom {
+      position: absolute;
+      bottom: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .linux-term-screen {
+      background: #03060B;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.8px;
+      line-height: 1.55;
+      max-height: 220px;
+      overflow-y: auto;
+      color: #E2E8F0;
+    }
+    .theater-frame {
+      width: 100%;
+      max-width: 920px;
+      background: #060B14;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.24), 0 0 90px rgba(0, 229, 163, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
     .safe-footer {
       max-width: 65%;
       margin-top: 18px;
@@ -578,12 +665,13 @@
         <span id="modeHintText" class="mono" style="font-size:10px;color:var(--emerald);">Menampilkan arti sederhana + teknis</span>
       </div>
       <nav class="top-tabs" aria-label="Navigasi Konsol Keamanan Qwer">
-        <button class="nav-tab active" onclick="switchPage('audit', this)">🛡️ Audit Web</button>
-        <button class="nav-tab" onclick="switchPage('recon', this)">🌐 Recon DNS</button>
-        <button class="nav-tab" onclick="switchPage('crypto', this)">🔑 Lab Kripto</button>
-        <button class="nav-tab" onclick="switchPage('academy', this)">🎓 Akademi</button>
-        <button class="nav-tab" onclick="switchPage('coding', this)">💻 Lab Coding</button>
-        <button class="nav-tab" onclick="switchPage('vault', this)">
+        <button class="nav-tab active" data-nav="audit" onclick="switchPage('audit', this)">🛡️ Audit Web</button>
+        <button class="nav-tab" data-nav="recon" onclick="switchPage('recon', this)">🌐 Recon DNS</button>
+        <button class="nav-tab" data-nav="crypto" onclick="switchPage('crypto', this)">🔑 Lab Kripto</button>
+        <button class="nav-tab" data-nav="academy" onclick="switchPage('academy', this)">🎓 Akademi</button>
+        <button class="nav-tab" data-nav="coding" onclick="switchPage('coding', this)">💻 Lab Coding</button>
+        <button class="nav-tab" data-nav="server" onclick="switchPage('server', this)">🖥️ IT Server &amp; Peta</button>
+        <button class="nav-tab" data-nav="vault" onclick="switchPage('vault', this)">
           📁 Brankas <span id="vaultBadge" class="vault-count" style="display:none;">0</span>
         </button>
       </nav>
@@ -595,25 +683,26 @@
     <section id="page-audit" class="tab-page active">
       <div class="hero-banner">
         <div class="hero-top">
-          <span class="soc-tag">NATIONAL ETHICAL CYBER PORTAL • v3.0</span>
+          <span class="soc-tag">NATIONAL ETHICAL CYBER PORTAL • v3.5 GLOBAL SOC</span>
           <span class="mono" style="font-size:10.5px;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;">
             <span class="pulse-dot emerald"></span> ZERO-EXPLOIT DIAGNOSTIC
           </span>
         </div>
         <div>
-          <div class="hero-title">Pusat Audit Keamanan Web &amp; Akademi Hacker Etis</div>
-          <div class="hero-sub" id="heroDynamicSub">Cek keamanan situs seperti ahli keamanan siber profesional — lengkap dengan penjelasan super mudah untuk siswa SD/MI, SMP, SMA/SMK, Kuliah hingga masyarakat umum.</div>
+          <div class="hero-title">Pusat Audit Keamanan Web, Peta Siber Dunia &amp; IT Server</div>
+          <div class="hero-sub" id="heroDynamicSub">Cek keamanan situs &amp; kesehatan server nyata seperti ahli SOC profesional — lengkap dengan Peta Serangan Siber Dunia, Lab Coding, dan penjelasan mudah untuk SD/MI, SMP, SMA/SMK, hingga Kampus.</div>
         </div>
         <div class="trust-grid">
-          <div class="trust-stat"><div class="trust-val">SD – Kampus</div><div class="trust-lbl">4 Jenjang Belajar</div></div>
-          <div class="trust-stat"><div class="trust-val">OWASP &amp; PTES</div><div class="trust-lbl">Standar Resmi</div></div>
-          <div class="trust-stat"><div class="trust-val">Detektor Link</div><div class="trust-lbl">Anti-Phishing</div></div>
+          <div class="trust-stat"><div class="trust-val">Global SOC</div><div class="trust-lbl">Peta Siber + CVE</div></div>
+          <div class="trust-stat"><div class="trust-val">IT Server</div><div class="trust-lbl">Linux, UFW &amp; HTTP</div></div>
+          <div class="trust-stat"><div class="trust-val">SD – Kampus</div><div class="trust-lbl">11 Misi Coding</div></div>
           <div class="trust-stat"><div class="trust-val">PWA Ready</div><div class="trust-lbl">Bisa Diinstal di HP</div></div>
         </div>
         <div class="btn-row" style="z-index:1;">
           <button class="btn btn-emerald" onclick="document.getElementById('auditTargetInput').focus()">Mulai Audit Website</button>
-          <button class="btn btn-cyan" onclick="goCodingTab()">💻 Lab Coding Viral</button>
-          <button class="btn btn-outline" onclick="goAcademyTab()">🎓 Akademi SD–Kampus</button>
+          <button class="btn btn-cyan" onclick="goServerTab()">🌍 Peta Siber &amp; Server</button>
+          <button class="btn btn-outline" onclick="goCodingTab()">💻 Lab Coding</button>
+          <button class="btn btn-outline" onclick="goAcademyTab()">🎓 Akademi</button>
         </div>
       </div>
 
@@ -838,7 +927,7 @@
           <span id="codingActiveLevelPill" class="mono" style="font-size:11px;color:var(--cyan);">SD/MI – KAMPUS</span>
         </div>
         <div class="chips-scroll" style="padding:4px 0 6px;">
-          <button class="chip selected code-lvl-filter" data-filter="ALL" onclick="setCodingFilter('ALL', this)">Semua (7)</button>
+          <button class="chip selected code-lvl-filter" data-filter="ALL" onclick="setCodingFilter('ALL', this)">Semua (11)</button>
           <button class="chip code-lvl-filter" data-filter="SD_MI" onclick="setCodingFilter('SD_MI', this)">SD / MI</button>
           <button class="chip code-lvl-filter" data-filter="SMP" onclick="setCodingFilter('SMP', this)">SMP</button>
           <button class="chip code-lvl-filter" data-filter="SMA_SMK" onclick="setCodingFilter('SMA_SMK', this)">SMA / SMK</button>
@@ -891,7 +980,122 @@
       </div>
     </section>
 
-    <!-- TAB 6: BRANKAS -->
+    <!-- TAB 6: IT SERVER & PETA SERANGAN SIBER DUNIA -->
+    <section id="page-server" class="tab-page">
+      <!-- 1. Global Cyber Command Threat Map -->
+      <div class="card highlight-emerald stagger-card" style="--stagger:0;">
+        <div class="card-title">
+          <span>🌍 Peta Serangan Siber Dunia (SOC Command)</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="pulse-dot red"></span>
+            <span id="threatDefconLabel" class="mono" style="font-size:11px;color:var(--crimson);">GUARDED • LIVE</span>
+          </span>
+        </div>
+        <div class="card-desc" style="margin-bottom:8px;">
+          Visualisasi radar vektor serangan global secara real-time + katalog kerentanan dunia (CVE) yang aman dan edukatif untuk semua jenjang.
+        </div>
+
+        <div class="threat-map-stage">
+          <img src="/threat-command-map.jpg" alt="Peta Komando Serangan Siber Dunia Qwer" />
+          <canvas id="threatMapCanvas"></canvas>
+          <div class="threat-hud-top">
+            <span class="threat-hud-pill"><span class="pulse-dot emerald"></span> SOC GLOBAL RADAR</span>
+            <span class="threat-hud-pill" style="border-color:rgba(255,77,109,0.5);color:var(--crimson);" id="threatCounterPill">TELEMETRI: 14,280 EVENT</span>
+          </div>
+          <div class="threat-hud-bottom">
+            <span class="threat-hud-pill" style="border-color:rgba(56,189,248,0.45);color:var(--cyan);" id="threatActiveRoutePill">IAD → JKT • DDoS Mitigated</span>
+            <span class="threat-hud-pill" style="border-color:rgba(245,158,11,0.45);color:var(--amber);">SIMULASI VISUAL + CVE ASLI</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <div class="chips-scroll" style="padding:2px 0;flex:1;">
+            <button class="chip selected threat-cat-chip" data-cat="ALL" onclick="setThreatCategory('ALL', this)">Semua</button>
+            <button class="chip threat-cat-chip" data-cat="DDOS" onclick="setThreatCategory('DDOS', this)">DDoS Flood</button>
+            <button class="chip threat-cat-chip" data-cat="SSH_BRUTE" onclick="setThreatCategory('SSH_BRUTE', this)">SSH Brute-Force</button>
+            <button class="chip threat-cat-chip" data-cat="WEB_SQLI" onclick="setThreatCategory('WEB_SQLI', this)">Web / SQLi</button>
+            <button class="chip threat-cat-chip" data-cat="PHISHING" onclick="setThreatCategory('PHISHING', this)">Phishing</button>
+          </div>
+          <button class="chip" style="color:var(--amber);border-color:rgba(245,158,11,0.5);" onclick="openThreatTheater()">🎬 Layar Komando</button>
+        </div>
+
+        <div id="threatArcChips" class="chips-scroll" style="padding-top:4px;"></div>
+        <div id="threatArcInspector"></div>
+      </div>
+
+      <!-- 2. Live Vulnerability Intelligence Feed -->
+      <div class="card highlight-cyan stagger-card" style="--stagger:1;">
+        <div class="card-title">
+          <span>🚨 Katalog Kerentanan Dunia (Live CVE Feed)</span>
+          <button class="copy-btn" style="color:var(--cyan);" onclick="refreshGlobalCveFeed()">↻ Segarkan Feed</button>
+        </div>
+        <div class="card-desc" style="margin-bottom:8px;">
+          Mengambil daftar kerentanan siber publik nyata (NVD / CISA KEV) beserta langkah tambalan untuk menjaga keamanan server dan aplikasi.
+        </div>
+        <div id="liveCveFeedOut"></div>
+      </div>
+
+      <!-- 3. Materi IT Server SD - Kampus -->
+      <div class="card highlight-cyan stagger-card" style="--stagger:2;">
+        <div class="card-title">
+          <span>🖥️ Materi IT Server (SD/MI – Kuliah/Kampus)</span>
+          <span id="serverEduBadge" class="mono" style="font-size:11px;color:var(--emerald);">SMA / SMK</span>
+        </div>
+        <div class="chips-scroll" style="padding:4px 0 8px;">
+          <button class="chip srv-edu-lvl" data-lvl="SD_MI" onclick="selectEduLevel('SD_MI')">SD / MI</button>
+          <button class="chip srv-edu-lvl" data-lvl="SMP" onclick="selectEduLevel('SMP')">SMP</button>
+          <button class="chip srv-edu-lvl selected" data-lvl="SMA_SMK" onclick="selectEduLevel('SMA_SMK')">SMA / SMK</button>
+          <button class="chip srv-edu-lvl" data-lvl="KAMPUS" onclick="selectEduLevel('KAMPUS')">Kuliah / Kampus</button>
+        </div>
+        <div id="serverEduOut"></div>
+      </div>
+
+      <!-- 4. Real Server Health & HTTP Status Monitor -->
+      <div class="card highlight-emerald stagger-card" style="--stagger:3;">
+        <div class="card-title">
+          <span>📡 Cek Kesehatan &amp; Status Server Asli</span>
+          <span class="mono" style="font-size:10.5px;color:var(--emerald);">HTTP • DoH • RDAP</span>
+        </div>
+        <div class="card-desc">Menguji waktu respons HTTP/TLS nyata, resolusi IPv4/IPv6 (Cloudflare DoH), keamanan email SPF/DMARC, dan DNSSEC domain server berizin.</div>
+        <input id="serverHealthHostInput" type="text" value="qwer.dev" placeholder="Masukkan domain server (cth: qwer.dev)" />
+        <div class="chips-scroll">
+          <button class="chip" onclick="quickHealthCheck('qwer.dev')">qwer.dev</button>
+          <button class="chip" onclick="quickHealthCheck('cloudflare.com')">cloudflare.com</button>
+          <button class="chip" onclick="quickHealthCheck('github.com')">github.com</button>
+        </div>
+        <button id="runServerHealthBtn" class="btn btn-emerald" style="width:100%;" onclick="runRealServerHealth()">Cek Kesehatan Server Sekarang</button>
+        <div id="serverHealthOut"></div>
+      </div>
+
+      <!-- 5. Stateful Linux & Firewall Sandbox Terminal -->
+      <div class="card highlight-cyan stagger-card" style="--stagger:4;">
+        <div class="card-title">
+          <span>⌨️ Simulasi Terminal Linux &amp; Firewall Server</span>
+          <span id="serverHardenedBadge" class="badge sev-MEDIUM">0/4 LAPIS AMAN</span>
+        </div>
+        <div class="card-desc" style="margin-bottom:8px;">
+          Latihan perintah asli SysAdmin (<code>root@qwer-server:~#</code>). Aktifkan 4 lapis benteng server di bawah untuk meraih bonus <strong>+150 XP</strong>!
+        </div>
+        <div id="serverDefenseFlags" class="chips-scroll" style="padding:2px 0 8px;"></div>
+        <div class="chips-scroll" style="padding:0 0 8px;">
+          <button class="chip" onclick="runWebServerCmd('help')">help</button>
+          <button class="chip" onclick="runWebServerCmd('ss -tulpn')">ss -tulpn</button>
+          <button class="chip" onclick="runWebServerCmd('ufw deny 23/tcp')">ufw deny 23/tcp</button>
+          <button class="chip" onclick="runWebServerCmd('ufw enable')">ufw enable</button>
+          <button class="chip" onclick="runWebServerCmd('chmod 600 .env')">chmod 600 .env</button>
+          <button class="chip" onclick="runWebServerCmd('server_tokens off')">server_tokens off</button>
+          <button class="chip" onclick="runWebServerCmd('fail2ban-client status')">fail2ban-client status</button>
+          <button class="chip" onclick="runWebServerCmd('clear')">clear</button>
+        </div>
+        <div id="linuxTermOut" class="linux-term-screen"></div>
+        <div class="input-row" style="margin-top:10px;">
+          <input id="linuxTermInput" type="text" placeholder="Ketik perintah Linux (cth: ufw enable)" onkeydown="if(event.key==='Enter'){submitWebServerCmd();}" />
+          <button class="btn btn-cyan" style="flex:0 0 110px;" onclick="submitWebServerCmd()">Jalankan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: BRANKAS -->
     <section id="page-vault" class="tab-page">
       <div id="vaultContent"></div>
     </section>
@@ -940,6 +1144,25 @@
         <button class="btn btn-emerald" onclick="startViralTyping()">↻ Putar Ulang Clip</button>
         <button class="btn btn-cyan" onclick="closeReelMode(); loadViralDemoToEditor();">Coba di Editor</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Global Cyber Threat Map Full-Screen Command Theater -->
+  <div id="threatTheaterOverlay" class="reel-overlay">
+    <div class="theater-frame">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="soc-tag" style="color:var(--cyan);border-color:rgba(56,189,248,0.5);">🌍 QWER GLOBAL CYBER COMMAND // THEATER</span>
+        <button class="copy-btn" style="color:var(--crimson);font-weight:700;font-size:12px;" onclick="closeThreatTheater()">✕ TUTUP LAYAR</button>
+      </div>
+      <div class="threat-map-stage" style="height:330px;">
+        <img src="/threat-command-map.jpg" alt="Peta Komando Serangan Siber Dunia Layar Penuh" />
+        <canvas id="threatTheaterCanvas"></canvas>
+        <div class="threat-hud-top">
+          <span class="threat-hud-pill"><span class="pulse-dot red"></span> GLOBAL ATTACK MATRIX</span>
+          <span id="theaterCounterPill" class="threat-hud-pill" style="border-color:rgba(255,77,109,0.5);color:var(--crimson);">GUARDED • LIVE</span>
+        </div>
+      </div>
+      <div id="theaterInspectorBox" class="mono-block"></div>
     </div>
   </div>
 
@@ -1155,9 +1378,20 @@
       document.querySelectorAll('.nav-tab').forEach(n => n.classList.remove('active'));
       document.getElementById('page-' + page).classList.add('active');
       if (btn) btn.classList.add('active');
+      else {
+        const matched = document.querySelector(`.nav-tab[data-nav="${page}"]`);
+        if (matched) matched.classList.add('active');
+      }
       if (page === 'vault') renderVault();
       if (page === 'academy') renderAcademy();
       if (page === 'coding') { renderCodingLab(); startViralTyping(); }
+      if (page === 'server') {
+        renderServerEdu();
+        renderServerTerminal();
+        renderThreatInspector();
+        ensureThreatCanvasLoop();
+        if (!cachedCveFeed.length) refreshGlobalCveFeed();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1878,6 +2112,7 @@
       localStorage.setItem('qwer_edu_level', lvl);
       pushTelemetry(`[ACADEMY_LVL] Mode pembelajaran disetel ke ${EDU_MODULES[lvl].label}.`);
       renderAcademy();
+      if (typeof renderServerEdu === 'function') renderServerEdu();
     }
 
     function renderAcademy() {
@@ -1896,11 +2131,12 @@
 
       const ctfXp = CTF_MISSIONS.filter(m => solvedCtf.includes(m.id)).reduce((a,b) => a + b.xp, 0);
       const codeXp = (typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.filter(c => solvedCoding.includes(c.id)).reduce((a,b) => a + b.xp, 0) : 0);
-      const xp = ctfXp + codeXp;
-      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + (typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.reduce((a,b) => a + b.xp, 0) : 0);
+      const srvXp = (typeof isServerHardened !== 'undefined' && isServerHardened) ? 150 : 0;
+      const xp = ctfXp + codeXp + srvXp;
+      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + (typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.reduce((a,b) => a + b.xp, 0) : 0) + 150;
       const rank = xp >= 500 ? 'CYBER SENTINEL' : xp >= 300 ? 'SOC OPERATOR' : xp >= 150 ? 'JUNIOR ANALYST' : 'CADET TRAINEE';
       document.getElementById('academyXpBadge').textContent = `${xp} XP • ${rank}`;
-      document.getElementById('academyProgressText').textContent = `${solvedCtf.length}/${CTF_MISSIONS.length} CTF + ${solvedCoding.length}/${typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.length : 7} Lab Coding selesai!`;
+      document.getElementById('academyProgressText').textContent = `${solvedCtf.length}/${CTF_MISSIONS.length} CTF • ${solvedCoding.length}/${typeof CODING_LESSONS !== 'undefined' ? CODING_LESSONS.length : 11} Coding${srvXp ? ' • Server AMAN (+150 XP)' : ''}`;
       document.getElementById('academyXpBar').style.width = `${Math.min(100, Math.round((xp / Math.max(1, maxXp)) * 100))}%`;
 
       document.getElementById('ctfList').innerHTML = CTF_MISSIONS.map((m, idx) => {
@@ -2064,19 +2300,22 @@
       if (explainMode === 'simple') {
         selectEduLevel(localStorage.getItem('qwer_edu_level') || 'SD_MI');
       }
+      if (typeof renderThreatInspector === 'function') renderThreatInspector();
     }
 
     function goAcademyTab() {
-      const btn = document.querySelectorAll('.nav-tab')[3];
-      switchPage('academy', btn);
+      switchPage('academy');
     }
 
     function goCodingTab() {
-      const btn = document.querySelectorAll('.nav-tab')[4];
-      switchPage('coding', btn);
+      switchPage('coding');
     }
 
-    // ==================== LAB CODING VIRAL (SD/MI - KAMPUS) ====================
+    function goServerTab() {
+      switchPage('server');
+    }
+
+    // ==================== LAB CODING VIRAL (SD/MI - KAMPUS + IT SERVER) ====================
     const CODING_LESSONS = [
       {
         id: 'CODE_SD_1', level: 'SD_MI', levelLabel: 'SD / MI', lang: 'PYTHON', ext: 'perisai_anak.py', xp: 80,
@@ -2140,6 +2379,42 @@
         starterCode: '// BAHAYA: alg=none lolos & CORS memakai wildcard \'*\'!\nconst allowAlgNone = true;\nconst corsOrigin = "*";\nconsole.log("CORS Origin:", corsOrigin);',
         viralDemoCode: '// HARDENED SERVER SECURITY POLICY\nconst allowAlgNone = false;\nconst corsOrigin = "https://portal.kampus.ac.id";\nconsole.log("[JWT_GUARD] alg=none DITOLAK (allowAlgNone=false)");\nconsole.log("[CORS_GUARD] Origin dikunci ke:", corsOrigin);',
         hint: 'Ubah allowAlgNone = false dan ganti corsOrigin dari "*" menjadi domain https:// spesifik.'
+      },
+      {
+        id: 'SRV_SD_1', level: 'SD_MI', levelLabel: 'SD / MI', lang: 'SERVER_SEC', ext: 'start_server.sh', xp: 90,
+        title: 'IT Server 1: Nyalakan Web Server Sekolah',
+        simpleSummary: 'Komputer server sekolah sedang berhenti! Ganti "stop" menjadi "start" agar website sekolah bisa dibuka teman-teman.',
+        proSummary: 'Dasar manajemen service daemon Linux menggunakan systemd (systemctl start nginx).',
+        starterCode: '# Ubah perintah "stop" menjadi "start" agar server menyala!\nsystemctl stop nginx\nprint("Status Server: MATI")',
+        viralDemoCode: '# === MENYALAKAN WEB SERVER SEKOLAH ===\nsystemctl start nginx\nprint("[SERVER] Web Nginx menyala di port 443 HTTPS!")',
+        hint: 'Ubah baris "systemctl stop nginx" menjadi "systemctl start nginx".'
+      },
+      {
+        id: 'SRV_SMP_1', level: 'SMP', levelLabel: 'SMP', lang: 'SERVER_SEC', ext: 'ufw_firewall.sh', xp: 120,
+        title: 'IT Server 2: Pasang Firewall UFW & Tutup Telnet',
+        simpleSummary: 'Server masih membuka pintu Telnet (23) dan firewall mati! Tambahkan aturan "ufw deny 23/tcp" dan nyalakan firewall dengan "ufw enable".',
+        proSummary: 'Konfigurasi host firewall Linux (Uncomplicated Firewall) dengan prinsip least privilege port exposure.',
+        starterCode: '# Lengkapi aturan firewall agar Telnet 23 diblokir & UFW aktif!\nufw default deny incoming\nufw allow 443/tcp\n# Tambahkan ufw deny 23/tcp dan ufw enable di bawah',
+        viralDemoCode: '# === HARDENING FIREWALL LINUX (UFW) ===\nufw default deny incoming\nufw allow 443/tcp\nufw deny 23/tcp\nufw enable\nprint("[UFW] Firewall aktif! Port 23 diblokir, HTTPS 443 aman.")',
+        hint: 'Tambahkan "ufw deny 23/tcp" dan "ufw enable" pada baris baru.'
+      },
+      {
+        id: 'SRV_SMA_1', level: 'SMA_SMK', levelLabel: 'SMA / SMK', lang: 'SERVER_SEC', ext: 'nginx_hardening.conf', xp: 150,
+        title: 'IT Server 3: Konfigurasi Nginx Reverse Proxy Aman',
+        simpleSummary: 'Nginx masih membocorkan nomor versinya ke hacker! Ubah "server_tokens on;" menjadi "server_tokens off;" dan tambahkan HSTS.',
+        proSummary: 'Hardening Nginx reverse proxy: menonaktifkan server version banner (server_tokens off) dan mengaktifkan Strict-Transport-Security.',
+        starterCode: 'server {\n    listen 443 ssl;\n    server_tokens on;\n    proxy_pass http://127.0.0.1:8080;\n}',
+        viralDemoCode: 'server {\n    listen 443 ssl;\n    server_tokens off;\n    add_header Strict-Transport-Security "max-age=31536000" always;\n    proxy_pass http://127.0.0.1:8080;\n}',
+        hint: 'Ganti "server_tokens on;" menjadi "server_tokens off;" dan tambahkan "Strict-Transport-Security".'
+      },
+      {
+        id: 'SRV_KAMPUS_1', level: 'KAMPUS', levelLabel: 'Kuliah / Kampus', lang: 'SERVER_SEC', ext: 'Dockerfile.sec', xp: 190,
+        title: 'IT Server 4: Dockerfile Non-Root & SSH Hardening',
+        simpleSummary: 'Menjalankan container sebagai root berbahaya jika aplikasi jebol! Tambahkan "USER appuser" dan kunci SSH dengan "PermitRootLogin no".',
+        proSummary: 'Container least-privilege (non-root UID) dan hardening daemon OpenSSH melawan login root langsung.',
+        starterCode: 'FROM node:22-alpine\nWORKDIR /app\nCOPY . .\n# BAHAYA: Masih berjalan sebagai root & SSH root aktif!\nUSER root\nPermitRootLogin yes',
+        viralDemoCode: 'FROM node:22-alpine\nWORKDIR /app\nCOPY . .\nRUN adduser -D appuser\nUSER appuser\nPermitRootLogin no\nprint("[DOCKER_SEC] Container non-root & SSH root login dinonaktifkan!")',
+        hint: 'Ubah "USER root" menjadi "USER appuser" dan set "PermitRootLogin no".'
       }
     ];
 
@@ -2216,8 +2491,8 @@
         }
         let esc = escapeHtml(line);
         esc = esc.replace(/(&quot;|"|')([^"'<]*?)\1/g, '<span class="syn-str">$1$2$1</span>');
-        esc = esc.replace(/\b(const|let|var|for|in|range|SELECT|FROM|WHERE|true|false|script|div|span)\b/g, '<span class="syn-kw">$1</span>');
-        esc = esc.replace(/\b(print|console\.log|rot13|sha256|len|prepare|execute|getElementById|textContent|innerHTML)\b/g, '<span class="syn-fn">$1</span>');
+        esc = esc.replace(/\b(const|let|var|for|in|range|SELECT|FROM|WHERE|true|false|script|div|span|systemctl|ufw|server|listen|FROM|WORKDIR|COPY|RUN|USER|PermitRootLogin|add_header|proxy_pass|server_tokens|chmod)\b/g, '<span class="syn-kw">$1</span>');
+        esc = esc.replace(/\b(print|console\.log|rot13|sha256|len|prepare|execute|getElementById|textContent|innerHTML|start|stop|deny|allow|enable|off|on|no|yes)\b/g, '<span class="syn-fn">$1</span>');
         esc = esc.replace(/\b(\d+)\b/g, '<span class="syn-num">$1</span>');
         return esc;
       }).join('\n');
@@ -2310,8 +2585,9 @@
       const filtered = codingFilter === 'ALL' ? CODING_LESSONS : CODING_LESSONS.filter(c => c.level === codingFilter);
       const ctfXp = CTF_MISSIONS.filter(m => solvedCtf.includes(m.id)).reduce((a,b) => a + b.xp, 0);
       const codeXp = CODING_LESSONS.filter(c => solvedCoding.includes(c.id)).reduce((a,b) => a + b.xp, 0);
-      const totalXp = ctfXp + codeXp;
-      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + CODING_LESSONS.reduce((a,b) => a + b.xp, 0);
+      const srvXp = (typeof isServerHardened !== 'undefined' && isServerHardened) ? 150 : 0;
+      const totalXp = ctfXp + codeXp + srvXp;
+      const maxXp = CTF_MISSIONS.reduce((a,b) => a + b.xp, 0) + CODING_LESSONS.reduce((a,b) => a + b.xp, 0) + 150;
       const rank = totalXp >= 500 ? 'CYBER SENTINEL' : totalXp >= 300 ? 'SOC OPERATOR' : totalXp >= 150 ? 'JUNIOR ANALYST' : 'CADET TRAINEE';
 
       document.getElementById('codingXpBadge').textContent = `${totalXp} XP • ${rank}`;
@@ -2495,6 +2771,29 @@
         const extra = consoleLines.concat([ok ? '[APPSEC_PASS] alg=none ditolak & CORS dikunci.' : '[APPSEC_FAIL] Set allowAlgNone=false & corsOrigin ke https:// resmi.']);
         return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Mantap! Kunci JWT dan izin CORS sudah aman.' : 'Set allowAlgNone = false dan ganti "*" ke alamat https:// resmi.', feedbackPro: ok ? 'Hardening JWT & CORS allowlist tervalidasi.' : 'Perbaiki allowAlgNone dan corsOrigin.' };
       }
+      const nonComment = code.split('\n').filter(l => {
+        const t = l.trim(); return t && !t.startsWith('#') && !t.startsWith('//') && !t.startsWith('--');
+      }).join('\n');
+      if (lesson.id === 'SRV_SD_1') {
+        const ok = /systemctl\s+start\s+nginx/.test(nonComment) && !/systemctl\s+stop\s+nginx/.test(nonComment);
+        const extra = consoleLines.concat([ok ? '[SYSTEMD] nginx.service -> active (running) di port 443!' : '[SYSTEMD] nginx.service masih berhenti — ubah stop menjadi start.']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Hore! Web server sekolah berhasil dinyalakan!' : 'Ganti "stop" menjadi "start" pada perintah systemctl.', feedbackPro: ok ? 'Daemon Nginx aktif via systemd.' : 'Gunakan systemctl start nginx.' };
+      }
+      if (lesson.id === 'SRV_SMP_1') {
+        const ok = /ufw\s+deny\s+23/.test(nonComment) && /ufw\s+enable/.test(nonComment);
+        const extra = consoleLines.concat([ok ? '[UFW] Firewall aktif! Port Telnet 23 diblokir dan HTTPS 443 dibuka.' : '[UFW_WARN] Tambahkan ufw deny 23/tcp dan ufw enable agar aman.']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Mantap! Pintu Telnet berbahaya sudah ditutup dan UFW aktif!' : 'Tambahkan baris "ufw deny 23/tcp" dan "ufw enable".', feedbackPro: ok ? 'Host firewall UFW aktif & Telnet ditolak.' : 'Tambahkan ufw deny 23 dan ufw enable.' };
+      }
+      if (lesson.id === 'SRV_SMA_1') {
+        const ok = /server_tokens\s+off\s*;/.test(nonComment) && nonComment.includes('Strict-Transport-Security');
+        const extra = consoleLines.concat([ok ? '[NGINX_PASS] Banner versi disembunyikan (server_tokens off) & HSTS aktif!' : '[NGINX_WARN] Pastikan server_tokens off; & header Strict-Transport-Security ada.']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Hebat! Server Nginx tidak lagi membocorkan versinya!' : 'Ganti "server_tokens on;" jadi "server_tokens off;" dan tambah HSTS.', feedbackPro: ok ? 'Hardening Nginx reverse proxy tervalidasi.' : 'Set server_tokens off; & Strict-Transport-Security.' };
+      }
+      if (lesson.id === 'SRV_KAMPUS_1') {
+        const ok = /USER\s+(?!root\b)\w+/.test(nonComment) && !/USER\s+root\b/.test(nonComment) && /PermitRootLogin\s+no/.test(nonComment);
+        const extra = consoleLines.concat([ok ? '[HARDENING_PASS] Kontainer non-root & SSH root diblokir!' : '[HARDENING_FAIL] Masih memakai USER root atau PermitRootLogin yes!']);
+        return { passed: ok, consoleLines: extra, feedbackSimple: ok ? 'Sempurna! Kontainer Docker dan SSH kampus sudah terkunci aman.' : 'Ubah USER root jadi USER appuser & PermitRootLogin no.', feedbackPro: ok ? 'Container non-root & OpenSSH hardening tervalidasi.' : 'Set USER appuser & PermitRootLogin no.' };
+      }
       return { passed: true, consoleLines, feedbackSimple: 'Kode dijalankan.', feedbackPro: 'Selesai.' };
     }
 
@@ -2566,6 +2865,584 @@
       });
     }
 
+    // ==================== GLOBAL THREAT MAP + LIVE CVE + IT SERVER ENGINE ====================
+    const GLOBAL_CITIES = [
+      { id: 'jkt', name: 'Jakarta', code: 'ID', x: 0.755, y: 0.595 },
+      { id: 'sgp', name: 'Singapura', code: 'SG', x: 0.742, y: 0.562 },
+      { id: 'tyo', name: 'Tokyo', code: 'JP', x: 0.838, y: 0.365 },
+      { id: 'fra', name: 'Frankfurt', code: 'DE', x: 0.525, y: 0.285 },
+      { id: 'lon', name: 'London', code: 'UK', x: 0.482, y: 0.268 },
+      { id: 'iad', name: 'Virginia', code: 'US', x: 0.278, y: 0.352 },
+      { id: 'sjc', name: 'Silicon Valley', code: 'US', x: 0.165, y: 0.362 },
+      { id: 'gru', name: 'São Paulo', code: 'BR', x: 0.345, y: 0.675 },
+      { id: 'syd', name: 'Sydney', code: 'AU', x: 0.865, y: 0.725 }
+    ];
+
+    const THREAT_ARCS = [
+      {
+        id: 'ARC_1', src: 'iad', dst: 'jkt', cat: 'DDOS', port: 'UDP/443 • SYN Flood', sev: 'CRITICAL',
+        simple: 'Ribuan komputer robot mencoba membanjiri pintu server Jakarta agar situs lambat — dicegat oleh Cloudflare/WAF!',
+        pro: 'L7 HTTPS & SYN Flood menuju edge Jakarta; mitigasi aktif via Anycast scrubbing & rate limiting.'
+      },
+      {
+        id: 'ARC_2', src: 'fra', dst: 'sgp', cat: 'SSH_BRUTE', port: 'TCP/22 • SSH Bot', sev: 'HIGH',
+        simple: 'Robot penebak password mencoba menebak kunci admin server Singapura — otomatis diblokir Fail2Ban.',
+        pro: 'Automated credential stuffing ke OpenSSH port 22/tcp; IP penyerang dikarantina di jail Fail2Ban.'
+      },
+      {
+        id: 'ARC_3', src: 'lon', dst: 'tyo', cat: 'WEB_SQLI', port: 'HTTPS/443 • SQLi Probe', sev: 'HIGH',
+        simple: 'Penyerang menyelipkan kode SQL nakal ke form login web Tokyo — ditolak oleh Parameterized Query.',
+        pro: 'Payload OWASP A03 UNION SELECT dipindai pada /login; PreparedStatement & WAF memblokir.'
+      },
+      {
+        id: 'ARC_4', src: 'gru', dst: 'jkt', cat: 'PHISHING', port: 'SMTP/HTTPS • Spoof', sev: 'MEDIUM',
+        simple: 'Email & tautan hadiah palsu mengatasnamakan sekolah/bank dikirim ke pengguna — dicegat SPF & DMARC!',
+        pro: 'Domain spoofing gagal verifikasi SPF/DMARC (p=reject) dan ditandai oleh engine anti-phishing QWER.'
+      },
+      {
+        id: 'ARC_5', src: 'sjc', dst: 'fra', cat: 'DDOS', port: 'UDP/53 • DNS Amp', sev: 'HIGH',
+        simple: 'Lalu lintas DNS raksasa diarahkan ke pusat data Eropa, namun ditahan oleh DNSSEC & firewall.',
+        pro: 'Upaya refleksi DNS ANY ke node Frankfurt; Response Rate Limiting (RRL) memotong amplifikasi.'
+      },
+      {
+        id: 'ARC_6', src: 'tyo', dst: 'syd', cat: 'SSH_BRUTE', port: 'TCP/22 & 23 • Telnet', sev: 'CRITICAL',
+        simple: 'Pemindai internet mencari server yang lupa mengunci Telnet/SSH lama — wajib ditutup pakai UFW!',
+        pro: 'Port-sweep otomatis mencari port 23/tcp (Telnet tak terenkripsi) & SSH tanpa key-auth.'
+      },
+      {
+        id: 'ARC_7', src: 'sgp', dst: 'iad', cat: 'WEB_SQLI', port: 'HTTPS/443 • XSS', sev: 'MEDIUM',
+        simple: 'Percobaan menyisipkan tag script berbahaya ke kolom komentar web — aman karena memakai textContent.',
+        pro: 'Reflected XSS vector pada query parameter; Content-Security-Policy & DOM text encoding aktif.'
+      }
+    ];
+
+    const CURATED_CVE_FALLBACK = [
+      {
+        cveId: 'CVE-2024-6387', vendor: 'OpenSSH • Linux Server',
+        title: 'regreSSHion OpenSSH Server RCE Risk', date: 'CISA KEV',
+        summary: 'Celah pada layanan OpenSSH port 22 di server Linux yang memungkinkan pengambilalihan akses root jarak jauh.',
+        mitigation: 'Update OpenSSH terbaru & batasi port 22 dengan UFW + Fail2Ban.', live: false
+      },
+      {
+        cveId: 'CVE-2024-3094', vendor: 'XZ Utils • Supply Chain',
+        title: 'Backdoor Pustaka Kompresi pada SSHD', date: 'CISA KEV',
+        summary: 'Sisipan kode berbahaya pada dependensi sistem yang dapat membajak proses autentikasi SSH server.',
+        mitigation: 'Audit dependensi container/OS & gunakan base image Docker resmi yang bersih.', live: false
+      },
+      {
+        cveId: 'CVE-2023-44487', vendor: 'HTTP/2 • Web & Reverse Proxy',
+        title: 'HTTP/2 Rapid Reset DDoS Flood', date: 'CISA KEV',
+        summary: 'Serangan DDoS global berkecepatan tinggi yang membanjiri Nginx/CDN dengan pembatalan stream HTTP/2.',
+        mitigation: 'Update Nginx/Reverse Proxy, pasang rate-limit, dan aktifkan proteksi WAF.', live: false
+      },
+      {
+        cveId: 'CVE-2021-44228', vendor: 'Apache Log4j2 • Enterprise',
+        title: 'Log4Shell Remote Code Execution', date: 'CISA KEV',
+        summary: 'Celah kritis di mana server mengeksekusi teks berbahaya yang tercatat di dalam file log.',
+        mitigation: 'Upgrade pustaka logging & terapkan egress firewall ketat pada server.', live: false
+      }
+    ];
+
+    const SERVER_EDU_MODULES = {
+      SD_MI: {
+        headline: 'Apa Itu Komputer Server & Pintu Port? (SD / MI)',
+        analogy: 'Bayangkan Server seperti perpustakaan raksasa yang buka 24 jam! Kalau temanmu mengetuk pintu yang benar (HTTPS 443), mereka dapat melihat web sekolah dengan aman.',
+        points: [
+          'Server tidak boleh dimatikan sembarangan — kalau mati, web dan game belajar tidak bisa dibuka.',
+          'Pintu Aman = 443 (HTTPS digembok hijau). Pintu Berbahaya = 23 (Telnet polos tanpa gembok).',
+          'Password server tidak boleh disebar atau ditulis di file yang bisa dibaca semua orang.'
+        ],
+        ports: ['443 HTTPS (Aman)', '80 HTTP', '23 Telnet (Bahaya)'],
+        cmd: 'systemctl status nginx'
+      },
+      SMP: {
+        headline: 'Satpam Firewall (UFW) & Terminal Linux Dasar (SMP)',
+        analogy: 'Firewall UFW bekerja seperti satpam sekolah: hanya tamu dengan izin (HTTPS 443) yang boleh masuk, tamu mencurigakan langsung ditolak.',
+        points: [
+          'Gunakan perintah "ss -tulpn" untuk memeriksa pintu (port) mana saja yang sedang terbuka di server.',
+          'Blokir port lama Telnet dengan "ufw deny 23/tcp", lalu nyalakan satpam memakai "ufw enable".',
+          'Kunci file rahasia database (.env) memakai "chmod 600 .env" agar cuma pemilik yang bisa membaca.'
+        ],
+        ports: ['22 SSH', '443 HTTPS', '23 Telnet (Diblokir)'],
+        cmd: 'ufw status'
+      },
+      SMA_SMK: {
+        headline: 'Administrasi Nginx, Fail2Ban & Log Auth Server (SMA / SMK)',
+        analogy: 'Jangan pasang papan nama merek & versi software di depan gedung server (server_tokens off), supaya penyerang tidak tahu celah spesifik versimu.',
+        points: [
+          'Sembunyikan versi server di Nginx memakai "server_tokens off;" dan pasang HTTPS HSTS.',
+          'Pantau percobaan tebak password SSH di /var/log/auth.log serta blokir otomatis pakai Fail2Ban.',
+          'Gunakan Monitor Kesehatan Server untuk mengecek latency, SSL/TLS, dan SPF/DMARC domain sekolah.'
+        ],
+        ports: ['443 TLS', '22 SSH Key-Only', '8080 App Internal'],
+        cmd: 'fail2ban-client status'
+      },
+      KAMPUS: {
+        headline: 'Production Server Hardening, Docker & Zero-Trust (Kampus)',
+        analogy: 'Di produksi, isolasi setiap layanan dalam kontainer non-root dan asumsikan jaringan publik selalu bermusuhan.',
+        points: [
+          'Wajibkan SSH Key Authentication ("PermitRootLogin no") + reverse proxy TLS 1.3.',
+          'Container Docker/Kubernetes harus berjalan sebagai non-root (USER appuser), bukan UID 0 (root).',
+          'Selalu pantau feed CVE aktif (CISA KEV / NVD) agar patch kernel & OpenSSH segera diterapkan.'
+        ],
+        ports: ['443 Proxy', '5432 Postgres Internal', '6379 Redis Private'],
+        cmd: 'chmod 600 .env'
+      }
+    };
+
+    let threatCategory = 'ALL';
+    let selectedArcId = 'ARC_1';
+    let cachedCveFeed = [];
+    let isServerHardened = localStorage.getItem('qwer_server_hardened') === '1';
+    let threatRafStarted = false;
+    let threatCounterVal = 14280;
+
+    let serverState = {
+      ufwActive: isServerHardened,
+      telnetBlocked: isServerHardened,
+      envProtected: isServerHardened,
+      nginxHidden: isServerHardened,
+      history: [
+        'QWER Cloud Linux 6.8.0-cyber (qwer-server-01)',
+        'Selamat datang, Operator! Ketik "help" untuk daftar perintah.',
+        'Misi Server: (1) ufw deny 23/tcp  (2) ufw enable  (3) chmod 600 .env  (4) server_tokens off'
+      ]
+    };
+
+    function filteredThreatArcs() {
+      return threatCategory === 'ALL' ? THREAT_ARCS : THREAT_ARCS.filter(a => a.cat === threatCategory);
+    }
+
+    function setThreatCategory(cat, btn) {
+      threatCategory = cat;
+      document.querySelectorAll('.threat-cat-chip').forEach(b => b.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      const list = filteredThreatArcs();
+      if (list.length && !list.some(a => a.id === selectedArcId)) selectedArcId = list[0].id;
+      renderThreatInspector();
+    }
+
+    function selectThreatArc(id) {
+      selectedArcId = id;
+      renderThreatInspector();
+    }
+
+    function renderThreatInspector() {
+      const list = filteredThreatArcs();
+      const arc = list.find(a => a.id === selectedArcId) || list[0] || THREAT_ARCS[0];
+      selectedArcId = arc.id;
+      const srcC = GLOBAL_CITIES.find(c => c.id === arc.src);
+      const dstC = GLOBAL_CITIES.find(c => c.id === arc.dst);
+
+      const pill = document.getElementById('threatActiveRoutePill');
+      if (pill) pill.textContent = `${srcC.code} → ${dstC.code} • ${arc.port}`;
+
+      const chipsEl = document.getElementById('threatArcChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = list.map(a => {
+          const s = GLOBAL_CITIES.find(c => c.id === a.src);
+          const d = GLOBAL_CITIES.find(c => c.id === a.dst);
+          return `<button class="chip ${a.id === arc.id ? 'selected' : ''}" onclick="selectThreatArc('${a.id}')">${s.code}→${d.code} (${a.cat.replace('_',' ')})</button>`;
+        }).join('');
+      }
+
+      const boxHtml = `<div class="mono-block" style="margin-top:8px;border-color:rgba(56,189,248,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+          <strong style="color:var(--cyan);font-size:12.5px;">${srcC.name} (${srcC.code}) ➔ ${dstC.name} (${dstC.code}) • ${arc.port}</strong>
+          <span class="badge sev-${arc.sev}">${arc.sev}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text);margin-bottom:4px;">🐣 <strong>Penjelasan Mudah:</strong> ${arc.simple}</div>
+        <div style="font-size:11.8px;color:var(--secondary);">⚡ <strong>Detail SOC Pro:</strong> ${arc.pro}</div>
+      </div>`;
+
+      const ins = document.getElementById('threatArcInspector');
+      if (ins) ins.innerHTML = boxHtml;
+      const thIns = document.getElementById('theaterInspectorBox');
+      if (thIns) thIns.innerHTML = boxHtml;
+    }
+
+    function openThreatTheater() {
+      document.getElementById('threatTheaterOverlay').classList.add('open');
+      renderThreatInspector();
+      ensureThreatCanvasLoop();
+    }
+
+    function closeThreatTheater() {
+      document.getElementById('threatTheaterOverlay').classList.remove('open');
+    }
+
+    function drawThreatCanvasFrame(canvas, phase, pulse) {
+      if (!canvas || !canvas.offsetParent) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle tactical grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 48; gx < w; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let gy = 48; gy < h; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      const arcColorMap = { DDOS: '#FF4D6D', SSH_BRUTE: '#F59E0B', WEB_SQLI: '#38BDF8', PHISHING: '#C084FC' };
+      const arcs = filteredThreatArcs();
+
+      arcs.forEach((a, idx) => {
+        const s = GLOBAL_CITIES.find(c => c.id === a.src);
+        const d = GLOBAL_CITIES.find(c => c.id === a.dst);
+        if (!s || !d) return;
+        const x0 = s.x * w, y0 = s.y * h;
+        const x2 = d.x * w, y2 = d.y * h;
+        const mx = (x0 + x2) / 2;
+        const lift = Math.max(26, Math.abs(x2 - x0) * 0.28);
+        const my = Math.min(y0, y2) - lift;
+        const clr = arcColorMap[a.cat] || '#00E5A3';
+        const isSel = a.id === selectedArcId;
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(mx, my, x2, y2);
+        ctx.strokeStyle = clr + (isSel ? 'EE' : '88');
+        ctx.lineWidth = isSel ? 2.8 : 1.7;
+        ctx.stroke();
+
+        const t = (phase + idx * 0.17) % 1;
+        const px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x2;
+        const py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y2;
+
+        ctx.beginPath();
+        ctx.arc(px, py, isSel ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = clr;
+        ctx.shadowColor = clr;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+      });
+
+      GLOBAL_CITIES.forEach(c => {
+        const cx = c.x * w, cy = c.y * h;
+        const isJkt = c.id === 'jkt';
+        const nodeClr = isJkt ? '#00E5A3' : '#38BDF8';
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4 + pulse * 8, 0, Math.PI * 2);
+        ctx.strokeStyle = isJkt ? `rgba(0, 229, 163, ${0.65 * (1 - pulse)})` : `rgba(56, 189, 248, ${0.45 * (1 - pulse)})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, isJkt ? 4.4 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = nodeClr;
+        ctx.fill();
+
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+        ctx.fillText(c.code, cx + 7, cy + 3);
+      });
+    }
+
+    function ensureThreatCanvasLoop() {
+      if (threatRafStarted) return;
+      threatRafStarted = true;
+      let start = performance.now();
+      let lastTick = 0;
+      function frame(now) {
+        const elapsed = now - start;
+        const phase = (elapsed % 2800) / 2800;
+        const pulse = (elapsed % 1600) / 1600;
+        drawThreatCanvasFrame(document.getElementById('threatMapCanvas'), phase, pulse);
+        drawThreatCanvasFrame(document.getElementById('threatTheaterCanvas'), phase, pulse);
+        if (now - lastTick > 2200) {
+          lastTick = now;
+          threatCounterVal += Math.floor(Math.random() * 5) + 1;
+          const cp = document.getElementById('threatCounterPill');
+          if (cp) cp.textContent = `TELEMETRI: ${threatCounterVal.toLocaleString('id-ID')} EVENT`;
+          const thp = document.getElementById('theaterCounterPill');
+          if (thp) thp.textContent = `GUARDED • ${threatCounterVal.toLocaleString('id-ID')} EVENT`;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    async function refreshGlobalCveFeed() {
+      const out = document.getElementById('liveCveFeedOut');
+      if (out) out.innerHTML = `<div class="mono" style="font-size:12px;color:var(--cyan);">Memuat feed kerentanan siber publik (NVD / CISA KEV)...</div>`;
+      let items = [];
+      try {
+        const res = await fetch('https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=4', {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const vulns = data.vulnerabilities || [];
+          items = vulns.map(v => {
+            const c = v.cve || {};
+            const desc = ((c.descriptions || []).find(d => d.lang === 'en') || (c.descriptions || [])[0] || {}).value || 'Kerentanan aplikasi/server publik terverifikasi NVD.';
+            return {
+              cveId: c.id || 'CVE-NVD',
+              vendor: (c.sourceIdentifier || 'NIST NVD').split('@')[0],
+              title: 'NVD Live Advisory',
+              date: (c.published || '').slice(0, 10) || 'Live',
+              summary: desc.slice(0, 175) + (desc.length > 175 ? '...' : ''),
+              mitigation: 'Terapkan patch keamanan resmi vendor & aktifkan aturan WAF/Firewall yang sesuai.',
+              live: true
+            };
+          });
+        }
+      } catch (_) {}
+
+      cachedCveFeed = items.length ? items : CURATED_CVE_FALLBACK;
+      renderCveFeed();
+    }
+
+    function renderCveFeed() {
+      const out = document.getElementById('liveCveFeedOut');
+      if (!out) return;
+      out.innerHTML = cachedCveFeed.map(item => `
+        <div class="mono-block" style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong style="color:var(--crimson);font-size:12.5px;">${escapeHtml(item.cveId)}</strong>
+            <span class="badge ${item.live ? 'sev-PASS' : 'sev-LOW'}">${item.live ? 'LIVE NVD API' : 'KATALOG CISA KEV'} • ${escapeHtml(item.date)}</span>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:3px;">${escapeHtml(item.vendor)} — ${escapeHtml(item.title)}</div>
+          <div style="font-size:12px;color:var(--secondary);">${escapeHtml(item.summary)}</div>
+          <div style="font-size:11.5px;color:var(--emerald);margin-top:4px;">🛡️ Mitigasi: ${escapeHtml(item.mitigation)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderServerEdu() {
+      const mod = SERVER_EDU_MODULES[selectedEduLevel] || SERVER_EDU_MODULES.SMA_SMK;
+      document.querySelectorAll('.srv-edu-lvl').forEach(b => b.classList.toggle('selected', b.dataset.lvl === selectedEduLevel));
+      const badge = document.getElementById('serverEduBadge');
+      if (badge) badge.textContent = (EDU_MODULES[selectedEduLevel] || EDU_MODULES.SMA_SMK).label;
+      const out = document.getElementById('serverEduOut');
+      if (!out) return;
+      out.innerHTML = `
+        <div style="font-weight:700;font-size:13.5px;color:var(--cyan);margin-bottom:4px;">${mod.headline}</div>
+        <div style="font-size:12.5px;color:var(--text);margin-bottom:8px;">🐣 ${mod.analogy}</div>
+        ${mod.points.map((p, i) => `<div style="font-size:12.3px;color:var(--secondary);padding:2px 0;">${i+1}. ${p}</div>`).join('')}
+        <div class="chips-scroll" style="padding:8px 0;">
+          ${mod.ports.map(p => `<span class="chip" style="color:var(--emerald);border-color:rgba(0,229,163,0.4);">${p}</span>`).join('')}
+        </div>
+        <button class="btn btn-cyan" style="width:100%;" onclick="runWebServerCmd('${mod.cmd}')">▶ Coba Perintah '${mod.cmd}' di Terminal</button>
+      `;
+    }
+
+    function quickHealthCheck(host) {
+      document.getElementById('serverHealthHostInput').value = host;
+      runRealServerHealth();
+    }
+
+    function runRealServerHealth() {
+      const host = cleanHost(document.getElementById('serverHealthHostInput').value);
+      if (!host || !host.includes('.')) { showToast('Masukkan domain server yang valid (cth: qwer.dev)'); return; }
+      requireRoe(async () => {
+        const out = document.getElementById('serverHealthOut');
+        const btn = document.getElementById('runServerHealthBtn');
+        btn.disabled = true;
+        out.innerHTML = radarSweepCardHtml(`Memeriksa Kesehatan Server (${host})`, 'Mengukur HTTP/TLS latency, Cloudflare DoH & DNSSEC…');
+        pushTelemetry(`[SRV_HEALTH] Diagnosa server ${host}...`);
+        try {
+          const t0 = performance.now();
+          let httpReachable = false;
+          try {
+            await fetch(`https://${host}/`, { method: 'HEAD', mode: 'no-cors' });
+            httpReachable = true;
+          } catch (_) {
+            try { await fetch(`https://${host}/`, { mode: 'no-cors' }); httpReachable = true; } catch (_) {}
+          }
+          const latencyMs = Math.max(12, Math.round(performance.now() - t0));
+
+          const [aR, aaaaR, mxR, txtR, dmarcR, caaR, rdapR] = await Promise.all([
+            queryDoh(host, 'A').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'AAAA').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'MX').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'TXT').catch(() => ({ Answer: [] })),
+            queryDoh('_dmarc.' + host, 'TXT').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'CAA').catch(() => ({ Answer: [] })),
+            fetch(`https://rdap.org/domain/${encodeURIComponent(host)}`).then(r => r.ok ? r.json() : null).catch(() => null)
+          ]);
+
+          const ipv4 = (aR.Answer || []).filter(a => a.type === 1).map(a => a.data);
+          const ipv6 = (aaaaR.Answer || []).filter(a => a.type === 28).map(a => a.data);
+          const spf = (txtR.Answer || []).some(a => /v=spf1/i.test(a.data));
+          const dmarc = (dmarcR.Answer || []).some(a => /v=DMARC1/i.test(a.data));
+          const caa = (caaR.Answer || []).length > 0;
+          const dnssec = !!(rdapR && rdapR.secureDNS && rdapR.secureDNS.delegationSigned);
+
+          let score = 45;
+          if (httpReachable) score += 25;
+          if (ipv4.length) score += 10;
+          if (spf) score += 8;
+          if (dmarc) score += 7;
+          if (caa) score += 5;
+          score = Math.min(100, score);
+
+          const color = score >= 85 ? 'var(--emerald)' : score >= 65 ? 'var(--amber)' : 'var(--crimson)';
+          const kidVerdict = score >= 85
+            ? `Server ${host} SEHAT & CEPAT! Merespons HTTPS dalam ${latencyMs} ms dengan pertahanan DNS lengkap.`
+            : score >= 65
+            ? `Server ${host} CUKUP SEHAT (${latencyMs} ms), tapi masih ada pengaman email/sertifikat yang perlu dirapikan.`
+            : `Server ${host} PERLU PERHATIAN! Beberapa layanan penting belum terkonfigurasi lengkap.`;
+
+          pushTelemetry(`[SRV_HEALTH_OK] ${host} skor ${score}/100 (${latencyMs}ms)`);
+          out.innerHTML = `<div class="mono-block stagger-card" style="--stagger:0;margin-top:12px;border-color:${color};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong style="color:var(--text);font-size:13.5px;">${escapeHtml(host)} • ${httpReachable ? 'HTTPS ONLINE' : 'NO HTTP RESP'}</strong>
+              <span class="mono" style="color:${color};font-weight:700;">${score}/100 (${latencyMs} ms)</span>
+            </div>
+            <div style="font-size:12.5px;color:${color};margin-bottom:8px;">🐣 ${kidVerdict}</div>
+            <div style="font-size:11.8px;color:var(--secondary);line-height:1.55;">
+              <div>• IPv4 Server: ${escapeHtml(ipv4.slice(0,3).join(', ') || 'Tidak ditemukan')}</div>
+              <div>• IPv6 Dual-Stack: ${ipv6.length ? 'Aktif (' + ipv6.length + ' record)' : 'Tidak terpasang'}</div>
+              <div>• Proteksi Email SPF/DMARC: SPF=${spf ? 'ADA' : 'TIDAK'} | DMARC=${dmarc ? 'ADA' : 'TIDAK'}</div>
+              <div>• CAA Sertifikat SSL &amp; DNSSEC: CAA=${caa ? 'AKTIF' : 'TIDAK'} | DNSSEC=${dnssec ? 'SIGNED' : 'UNSIGNED'}</div>
+            </div>
+          </div>`;
+        } catch (err) {
+          out.innerHTML = `<div class="card highlight-red" style="margin-top:12px;color:var(--crimson);">Gagal cek server: ${escapeHtml(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function executeTerminalWeb(rawCmd, stateObj) {
+      const cmd = rawCmd.trim();
+      if (!cmd) return stateObj;
+      if (cmd.toLowerCase() === 'clear') {
+        return { ...stateObj, history: ['[TERMINAL] Layar dibersihkan. Ketik "help" untuk bantuan.'] };
+      }
+      const low = cmd.toLowerCase();
+      let next = { ...stateObj };
+      let out = [];
+
+      if (low === 'help') {
+        out = [
+          'Perintah yang tersedia:',
+          '  ss -tulpn           -> Cek port server terbuka',
+          '  ufw status          -> Cek status firewall UFW',
+          '  ufw deny 23/tcp     -> Tutup port berbahaya Telnet 23',
+          '  ufw enable          -> Aktifkan firewall UFW',
+          '  chmod 600 .env      -> Kunci izin file rahasia .env',
+          '  server_tokens off   -> Sembunyikan versi Nginx',
+          '  fail2ban-client status -> Cek blokir brute-force SSH'
+        ];
+      } else if (low === 'whoami') {
+        out = ['operator@qwer-server (Role: Ethical SysAdmin)'];
+      } else if (low === 'uname -a') {
+        out = ['Linux qwer-server-01 6.8.0-qwer-hardened #1 SMP x86_64 GNU/Linux'];
+      } else if (low === 'uptime') {
+        out = ['up 48 days, 12:04, 1 user, load average: 0.14, 0.18, 0.12 [SEHAT]'];
+      } else if (low === 'systemctl status nginx' || low === 'systemctl start nginx') {
+        out = ['● nginx.service - High Performance Web Server -> active (running) di :443'];
+      } else if (low === 'ss -tulpn') {
+        out = [
+          'tcp LISTEN 0.0.0.0:443  (nginx HTTPS)      [AMAN]',
+          'tcp LISTEN 0.0.0.0:22   (sshd + Fail2Ban)  [TERLINDUNGI]',
+          next.telnetBlocked
+            ? 'tcp BLOCKED :23         (telnetd ditutup UFW) [AMAN]'
+            : 'tcp LISTEN 0.0.0.0:23   (telnetd)          [BAHAYA! Jalankan: ufw deny 23/tcp]'
+        ];
+      } else if (low === 'ufw status') {
+        out = [
+          'Status: ' + (next.ufwActive ? 'active [AMAN]' : 'inactive [PERINGATAN! Jalankan: ufw enable]'),
+          '443/tcp  ALLOW  Anywhere',
+          '23/tcp   ' + (next.telnetBlocked ? 'DENY   Anywhere [AMAN]' : 'OPEN   [BAHAYA! Jalankan: ufw deny 23/tcp]')
+        ];
+      } else if (low.startsWith('ufw deny 23')) {
+        next.telnetBlocked = true;
+        out = ['Rule added: 23/tcp (Telnet) DENY IN', '[OK] Pintu berbahaya Telnet port 23 berhasil ditutup!'];
+      } else if (low === 'ufw enable') {
+        next.ufwActive = true;
+        out = ['Firewall is active and enabled on system startup [OK]'];
+      } else if (low.includes('chmod 600') && low.includes('.env')) {
+        next.envProtected = true;
+        out = ['-rw------- 1 root root 1024 .env', '[OK] File rahasia .env kini hanya bisa dibaca pemilik server!'];
+      } else if (low.includes('server_tokens off') || low === 'nginx -t') {
+        next.nginxHidden = true;
+        out = ['nginx: configuration syntax ok', '[OK] Versi server Nginx disembunyikan dari penyerang!'];
+      } else if (low.startsWith('fail2ban')) {
+        out = ['Status jail: sshd | Currently banned: 14 IP brute-force asing [TERPROTEKSI]'];
+      } else {
+        out = [`bash: ${cmd}: perintah belum dikenali di sandbox. Ketik "help" untuk daftar perintah.`];
+      }
+
+      const newlyCompleted = next.ufwActive && next.telnetBlocked && next.envProtected && next.nginxHidden;
+      if (newlyCompleted && !(stateObj.ufwActive && stateObj.telnetBlocked && stateObj.envProtected && stateObj.nginxHidden)) {
+        out.push('[MISSION_COMPLETE] 4 LAPIS PERTAHANAN SERVER LINUX AKTIF! (+150 XP)');
+      }
+      next.history = [...next.history, `root@qwer-server:~# ${cmd}`, ...out].slice(-18);
+      return next;
+    }
+
+    function runWebServerCmd(cmd) {
+      const wasDone = isServerHardened;
+      serverState = executeTerminalWeb(cmd, serverState);
+      const nowDone = serverState.ufwActive && serverState.telnetBlocked && serverState.envProtected && serverState.nginxHidden;
+      if (nowDone && !wasDone) {
+        isServerHardened = true;
+        localStorage.setItem('qwer_server_hardened', '1');
+        pushTelemetry('[SRV_HARDENED] 4 lapis server Linux aktif (+150 XP)!');
+        showToast('Mantap! 4 lapis benteng server aktif (+150 XP)!');
+        renderAcademy();
+        renderCodingLab();
+      }
+      renderServerTerminal();
+    }
+
+    function submitWebServerCmd() {
+      const inp = document.getElementById('linuxTermInput');
+      if (!inp || !inp.value.trim()) return;
+      const val = inp.value;
+      inp.value = '';
+      runWebServerCmd(val);
+    }
+
+    function renderServerTerminal() {
+      const count = [serverState.ufwActive, serverState.telnetBlocked, serverState.envProtected, serverState.nginxHidden].filter(Boolean).length;
+      const badge = document.getElementById('serverHardenedBadge');
+      if (badge) {
+        badge.className = 'badge ' + (count === 4 ? 'sev-PASS' : 'sev-MEDIUM');
+        badge.textContent = count === 4 ? '4/4 AMAN (+150 XP)' : `${count}/4 LAPIS AMAN`;
+      }
+      const flags = document.getElementById('serverDefenseFlags');
+      if (flags) {
+        const items = [
+          ['UFW Firewall', serverState.ufwActive],
+          ['Blokir Telnet 23', serverState.telnetBlocked],
+          ['chmod 600 .env', serverState.envProtected],
+          ['Nginx Tokens Off', serverState.nginxHidden]
+        ];
+        flags.innerHTML = items.map(([lbl, on]) =>
+          `<span class="chip" style="border-color:${on ? 'rgba(0,229,163,0.55)' : 'rgba(245,158,11,0.45)'};color:${on ? 'var(--emerald)' : 'var(--amber)'};background:${on ? 'rgba(0,229,163,0.12)' : 'rgba(245,158,11,0.08)'};">${on ? '✓ ' : '• '}${lbl}</span>`
+        ).join('');
+      }
+      const term = document.getElementById('linuxTermOut');
+      if (term) {
+        term.innerHTML = serverState.history.map(line => {
+          let clr = '#E2E8F0';
+          if (line.includes('[OK]') || line.includes('[MISSION_COMPLETE]')) clr = 'var(--emerald)';
+          else if (line.includes('BAHAYA') || line.includes('PERINGATAN')) clr = 'var(--crimson)';
+          else if (line.startsWith('root@qwer-server')) clr = 'var(--cyan)';
+          return `<div style="color:${clr};">${escapeHtml(line)}</div>`;
+        }).join('');
+        term.scrollTop = term.scrollHeight;
+      }
+    }
+
     // Init
     updateRoeUi();
     renderPresets();
@@ -2579,6 +3456,10 @@
     setExplainMode(explainMode);
     renderAcademy();
     renderCodingLab();
+    renderServerEdu();
+    renderServerTerminal();
+    renderThreatInspector();
+    refreshGlobalCveFeed();
   </script>
 </body>
 </html>

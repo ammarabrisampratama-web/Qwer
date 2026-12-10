@@ -1,11 +1,12 @@
-const CACHE_NAME = 'qwer-cyber-v4';
+const CACHE_NAME = 'qwer-cyber-v5';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
-  '/favicon.png'
+  '/favicon.png',
+  '/threat-command-map.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -21,6 +21,7 @@ class AuthorizationPreferences(private val context: Context) {
     private val keySolvedCtf = stringSetPreferencesKey("solved_ctf_ids")
     private val keySolvedCoding = stringSetPreferencesKey("solved_coding_ids")
     private val keyCheckedHygiene = stringSetPreferencesKey("checked_hygiene_ids")
+    private val keyServerHardened = booleanPreferencesKey("server_hardening_completed")
 
     val isRoeConfirmed: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
         prefs[keyRoeConfirmed] ?: false
@@ -44,6 +45,10 @@ class AuthorizationPreferences(private val context: Context) {
 
     val checkedHygieneIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
         prefs[keyCheckedHygiene] ?: emptySet()
+    }
+
+    val isServerHardened: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
+        prefs[keyServerHardened] ?: false
     }
 
     suspend fun setRoeConfirmed(confirmed: Boolean) {
@@ -85,6 +90,12 @@ class AuthorizationPreferences(private val context: Context) {
         context.qwerDataStore.edit { prefs ->
             val current = prefs[keySolvedCoding] ?: emptySet()
             prefs[keySolvedCoding] = current + lessonId
+        }
+    }
+
+    suspend fun markServerHardened() {
+        context.qwerDataStore.edit { prefs ->
+            prefs[keyServerHardened] = true
         }
     }
 

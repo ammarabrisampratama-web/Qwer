@@ -12,6 +12,7 @@ import com.example.data.local.QwerDatabase
 import com.example.data.local.SecurityRepository
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
+import com.example.data.server.ItServerThreatEngine
 import com.example.domain.model.ApiProbeResult
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
@@ -20,14 +21,21 @@ import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
+import com.example.domain.model.GlobalCityNode
+import com.example.domain.model.GlobalThreatArc
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
+import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PasswordAuditResult
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.SandboxRunResult
 import com.example.domain.model.ScanUiState
+import com.example.domain.model.ServerEduModule
+import com.example.domain.model.ServerHealthReport
+import com.example.domain.model.ThreatVectorCategory
+import com.example.domain.model.VirtualServerDefenseState
 import com.example.domain.model.WebAuditResult
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +59,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         cryptoLab = CryptoSecurityLab(),
         academyEngine = CyberAcademyEngine(),
         codingEngine = CyberCodingEngine(),
+        serverEngine = ItServerThreatEngine(),
         auditReportDao = QwerDatabase.getInstance(application).auditReportDao(),
         authPrefs = AuthorizationPreferences(application)
     )
@@ -179,12 +188,20 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptySet()
     )
 
+    val isServerHardened: StateFlow<Boolean> = repository.isServerHardened.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
     val academyXp: StateFlow<Int> = combine(
         repository.solvedCtfIds,
-        repository.solvedCodingIds
-    ) { solvedCtf, solvedCoding ->
+        repository.solvedCodingIds,
+        repository.isServerHardened
+    ) { solvedCtf, solvedCoding, hardened ->
         ctfMissions.filter { it.id in solvedCtf }.sumOf { it.xpReward } +
-            codingLessons.filter { it.id in solvedCoding }.sumOf { it.xpReward }
+            codingLessons.filter { it.id in solvedCoding }.sumOf { it.xpReward } +
+            if (hardened) 150 else 0
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private val _academySubTab = MutableStateFlow(0)
@@ -200,6 +217,36 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = repository.getEducationModule(EducationLevel.SMA_SMK)
     )
+
+    val serverEduModule: StateFlow<ServerEduModule> = _selectedEducationLevel.map { level ->
+        repository.getServerEduModule(level)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = repository.getServerEduModule(EducationLevel.SMA_SMK)
+    )
+
+    // Global Threat Map & IT Server States
+    val globalCities: List<GlobalCityNode> = repository.getGlobalCities()
+    val globalThreatArcs: List<GlobalThreatArc> = repository.getAllThreatArcs()
+
+    private val _threatCategoryFilter = MutableStateFlow(ThreatVectorCategory.ALL)
+    val threatCategoryFilter: StateFlow<ThreatVectorCategory> = _threatCategoryFilter.asStateFlow()
+
+    private val _liveCveFeed = MutableStateFlow<List<LiveCveFeedItem>>(emptyList())
+    val liveCveFeed: StateFlow<List<LiveCveFeedItem>> = _liveCveFeed.asStateFlow()
+
+    private val _isFeedLoading = MutableStateFlow(false)
+    val isFeedLoading: StateFlow<Boolean> = _isFeedLoading.asStateFlow()
+
+    private val _serverHealthTarget = MutableStateFlow("qwer.dev")
+    val serverHealthTarget: StateFlow<String> = _serverHealthTarget.asStateFlow()
+
+    private val _serverHealthState = MutableStateFlow<ScanUiState<ServerHealthReport>>(ScanUiState.Idle)
+    val serverHealthState: StateFlow<ScanUiState<ServerHealthReport>> = _serverHealthState.asStateFlow()
+
+    private val _virtualServerState = MutableStateFlow(VirtualServerDefenseState())
+    val virtualServerState: StateFlow<VirtualServerDefenseState> = _virtualServerState.asStateFlow()
 
     private val _selectedCodingLesson = MutableStateFlow(
         codingLessons.first { it.level == EducationLevel.SMA_SMK }
@@ -233,12 +280,15 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
             repository.lastTarget.collect { saved ->
                 if (saved.isNotBlank() && _webAuditState.value is ScanUiState.Idle) {
                     _targetInput.value = saved
-                    _reconDomainInput.value = saved.removePrefix("https://").removePrefix("http://").substringBefore("/")
+                    val clean = saved.removePrefix("https://").removePrefix("http://").substringBefore("/")
+                    _reconDomainInput.value = clean
+                    _serverHealthTarget.value = clean
                 }
             }
         }
         _jwtAuditResult.value = repository.auditJwt(_jwtInput.value)
         _codecOutput.value = repository.encodeBase64(_codecInput.value)
+        refreshGlobalCveFeed()
     }
 
     fun updateTargetInput(value: String) {
@@ -578,7 +628,59 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAcademySubTab(tab: Int) {
-        _academySubTab.value = tab.coerceIn(0, 1)
+        _academySubTab.value = tab.coerceIn(0, 2)
+    }
+
+    fun selectThreatCategory(cat: ThreatVectorCategory) {
+        _threatCategoryFilter.value = cat
+    }
+
+    fun refreshGlobalCveFeed() {
+        viewModelScope.launch {
+            _isFeedLoading.value = true
+            _liveCveFeed.value = repository.fetchLiveGlobalThreatFeed()
+            _isFeedLoading.value = false
+        }
+    }
+
+    fun updateServerHealthTarget(host: String) {
+        _serverHealthTarget.value = host
+    }
+
+    fun runServerHealthCheck(overrideHost: String? = null) {
+        if (overrideHost != null) {
+            _serverHealthTarget.value = overrideHost
+        }
+        val host = _serverHealthTarget.value.trim()
+        if (host.isEmpty()) {
+            _snackbarEvents.tryEmit("Masukkan domain server terlebih dahulu.")
+            return
+        }
+        requireAuthorized {
+            viewModelScope.launch {
+                _serverHealthState.value = ScanUiState.Loading
+                repository.probeRealServerHealth(host, onTelemetry = ::appendTelemetry)
+                    .onSuccess { _serverHealthState.value = ScanUiState.Success(it) }
+                    .onFailure { err ->
+                        _serverHealthState.value = ScanUiState.Error(
+                            err.message ?: "Gagal memeriksa kesehatan server."
+                        )
+                    }
+            }
+        }
+    }
+
+    fun runServerTerminalCommand(command: String) {
+        val prev = _virtualServerState.value
+        val next = repository.executeTerminalCommand(command, prev)
+        _virtualServerState.value = next
+        if (!prev.hardeningCompleted && next.hardeningCompleted) {
+            viewModelScope.launch {
+                repository.markServerHardened()
+                appendTelemetry("[SRV_HARDENED] 4 lapis pertahanan Linux server aktif (+150 XP)!")
+                _snackbarEvents.tryEmit("Mantap! 4 lapis keamanan Server Linux aktif (+150 XP)!")
+            }
+        }
     }
 
     fun selectCodingLesson(lesson: CodingLesson) {
