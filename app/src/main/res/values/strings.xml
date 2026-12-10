@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Qwer</string>
+    <string name="nav_audit">Audit Web</string>
+    <string name="nav_recon">Recon DNS</string>
+    <string name="nav_crypto">Lab Kripto</string>
+    <string name="nav_academy">Akademi</string>
+    <string name="nav_vault">Brankas</string>
+    <string name="brand_header">QWER // TACTICAL SOC</string>
+    <string name="brand_subtitle">Konsol &amp; Akademi Keamanan Siber (SD–Kampus • OWASP)</string>
+    <string name="roe_badge_authorized">ROE VERIFIED • OPERATIONAL</string>
+    <string name="roe_badge_locked">OTORISASI ROE DIPERLUKAN</string>
+    <string name="roe_dialog_title">Otorisasi Rules of Engagement (RoE)</string>
+    <string name="roe_dialog_body">Konsol Qwer hanya dioperasikan untuk asesmen keamanan berizin pada sistem web, domain, atau jaringan yang Anda miliki maupun memiliki surat izin resmi. Seluruh modul bersifat diagnostik non-destruktif (TLS X.509, OWASP ASVS, DoH, CT-Log, RDAP, dan TCP Probe).</string>
+    <string name="roe_confirm_button">Verifikasi &amp; Aktifkan Scope</string>
+    <string name="roe_cancel_button">Batalkan</string>
+    <string name="target_url_label">Target Assessment URL / Domain (cth: qwer.dev)</string>
+    <string name="scan_web_button">Eksekusi Audit Keamanan</string>
+    <string name="scanning_web">Mengeksekusi Pipeline TLS, WAF &amp; OWASP…</string>
+    <string name="save_to_vault">Arsipkan ke Brankas</string>
+    <string name="share_report">Ekspor Ringkasan</string>
+    <string name="recon_dns_button">Resolusi DoH &amp; Email</string>
+    <string name="recon_port_button">Probe Port TCP Berizin</string>
+    <string name="crypto_jwt_tab">JWT</string>
+    <string name="crypto_hash_tab">Hash/HMAC</string>
+    <string name="crypto_pass_tab">Entropi</string>
+    <string name="crypto_codec_tab">Codec</string>
+    <string name="vault_empty_title">Brankas Postur Audit Kosong</string>
+    <string name="vault_empty_desc">Eksekusi Audit Web atau Recon PTES pada target berizin, lalu arsipkan laporan eksekutif ke Brankas untuk memantau grafik tren postur keamanan.</string>
+</resources>
