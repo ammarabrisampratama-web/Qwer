@@ -93,6 +93,33 @@ fun ExecutiveSummaryCard(summary: ExecutiveSummary) {
             color = TextSecondary
         )
         Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(ObsidianVoid)
+                .padding(10.dp)
+        ) {
+            Column {
+                Text(
+                    text = "Arti Sederhana (SD/MI – Umum)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CyberCyan,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = if (summary.criticalCount == 0 && summary.highCount == 0) {
+                        "Kunci pengaman website ini sudah sangat bagus! Tetap cek alamat domain sebelum memasukkan password."
+                    } else {
+                        "Website ini masih punya ${summary.criticalCount + summary.highCount} celah penting yang sebaiknya diperbaiki pengelolanya agar lebih aman dari penipu."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextPrimary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CountChip("Kritis: ${summary.criticalCount}", SeverityCritical)
             CountChip("Tinggi: ${summary.highCount}", SeverityHigh)

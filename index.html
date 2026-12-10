@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QWER // Tactical SOC — Ethical Cyber Defense &amp; Academy</title>
+  <meta name="theme-color" content="#070B12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>QWER // Portal Keamanan Siber Resmi &amp; Akademi</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -81,18 +87,64 @@
       font-size: 15px;
       color: var(--text);
     }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, rgba(0,229,163,0.22), rgba(56,189,248,0.22));
-      border: 1px solid rgba(0,229,163,0.6);
-      display: grid;
-      place-items: center;
-      color: var(--emerald);
+    .official-strip {
+      background: linear-gradient(90deg, rgba(0,229,163,0.12), rgba(56,189,248,0.12));
+      border-bottom: 1px solid rgba(0,229,163,0.22);
+      padding: 5px 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 10px;
+      color: var(--cyan);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(0,229,163,0.65);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(0,229,163,0.22);
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .header-actions {
+      display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .install-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; cursor: pointer;
+      background: rgba(0, 229, 163, 0.16); color: var(--emerald);
+      border: 1px solid rgba(0, 229, 163, 0.65);
+      transition: all .18s ease;
+    }
+    .install-btn:hover { background: rgba(0, 229, 163, 0.28); }
+    .mode-switch {
+      display: inline-flex; gap: 6px; padding: 3px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer;
+      font-size: 11px; font-weight: 600; color: var(--secondary); background: transparent;
+    }
+    .mode-btn.active { background: var(--cyan); color: var(--bg); font-weight: 700; }
+    .trust-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; z-index: 1;
+    }
+    @media (min-width: 560px) { .trust-grid { grid-template-columns: repeat(4, 1fr); } }
+    .trust-stat {
+      background: rgba(7, 11, 18, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 11px; padding: 8px 10px;
+    }
+    .trust-val { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; color: var(--emerald); }
+    .trust-lbl { font-size: 10.5px; color: var(--secondary); }
+    .kid-callout {
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 11px 12px; margin-top: 10px;
     }
     .top-tabs {
       display: flex;
@@ -410,18 +462,35 @@
 <body>
   <canvas id="cyberMatrixCanvas"></canvas>
 
-  <!-- Sticky Top Command Header & Navigation (Never blocked by Netlify's bottom-right floating pill!) -->
+  <!-- Sticky Official Cyber Portal Header & Navigation -->
   <header class="top-command-nav">
+    <div class="official-strip">
+      <span class="pulse-dot emerald"></span>
+      <span>PORTAL RESMI EDUKASI &amp; PERTAHANAN SIBER ETIS • STANDAR OWASP &amp; PTES</span>
+    </div>
     <div class="top-nav-inner">
       <div class="top-brand-strip">
         <div class="brand-id">
-          <span class="brand-mark">Q</span>
-          <span>QWER // TACTICAL SOC</span>
+          <span class="brand-mark"><img src="/icon-192.png" alt="Logo Qwer" /></span>
+          <div>
+            <div style="line-height:1.1;">QWER // CYBER SOC</div>
+            <div class="mono" style="font-size:9.5px;color:var(--cyan);font-weight:500;">SD/MI • SMP • SMA/SMK • KAMPUS</div>
+          </div>
         </div>
-        <button id="roePill" class="roe-pill locked" onclick="openRoeModal()">
-          <span id="roeDot" class="pulse-dot amber"></span>
-          <span id="roePillText">AKTIFKAN ROE</span>
-        </button>
+        <div class="header-actions">
+          <button id="pwaInstallBtn" class="install-btn" onclick="triggerPwaInstall()">⬇ Instal App</button>
+          <button id="roePill" class="roe-pill locked" onclick="openRoeModal()">
+            <span id="roeDot" class="pulse-dot amber"></span>
+            <span id="roePillText">AKTIFKAN ROE</span>
+          </button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="mode-switch" role="group" aria-label="Pilih gaya bahasa penjelasan">
+          <button id="modeSimpleBtn" class="mode-btn active" onclick="setExplainMode('simple')">🐣 Bahasa Mudah (SD–SMP)</button>
+          <button id="modeProBtn" class="mode-btn" onclick="setExplainMode('pro')">⚡ Mode Hacker Pro</button>
+        </div>
+        <span id="modeHintText" class="mono" style="font-size:10px;color:var(--emerald);">Menampilkan arti sederhana + teknis</span>
       </div>
       <nav class="top-tabs" aria-label="Navigasi Konsol Keamanan Qwer">
         <button class="nav-tab active" onclick="switchPage('audit', this)">🛡️ Audit Web</button>
@@ -440,14 +509,24 @@
     <section id="page-audit" class="tab-page active">
       <div class="hero-banner">
         <div class="hero-top">
-          <span class="soc-tag">OWASP • PTES v2.5</span>
+          <span class="soc-tag">NATIONAL ETHICAL CYBER PORTAL • v3.0</span>
           <span class="mono" style="font-size:10.5px;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;">
-            <span class="pulse-dot emerald"></span> SD/MI – KAMPUS &amp; ETHICAL SOC
+            <span class="pulse-dot emerald"></span> ZERO-EXPLOIT DIAGNOSTIC
           </span>
         </div>
         <div>
-          <div class="hero-title">Audit Keamanan Web &amp; Akademi Siber</div>
-          <div class="hero-sub">Konsol diagnostik DoH/CAA, DNSSEC RDAP, uji CORS, API Prober, dan modul edukasi siber berjenjang dari SD/MI, SMP, SMA/SMK, hingga Kuliah/Kampus &amp; Umum.</div>
+          <div class="hero-title">Pusat Audit Keamanan Web &amp; Akademi Hacker Etis</div>
+          <div class="hero-sub" id="heroDynamicSub">Cek keamanan situs seperti ahli keamanan siber profesional — lengkap dengan penjelasan super mudah untuk siswa SD/MI, SMP, SMA/SMK, Kuliah hingga masyarakat umum.</div>
+        </div>
+        <div class="trust-grid">
+          <div class="trust-stat"><div class="trust-val">SD – Kampus</div><div class="trust-lbl">4 Jenjang Belajar</div></div>
+          <div class="trust-stat"><div class="trust-val">OWASP &amp; PTES</div><div class="trust-lbl">Standar Resmi</div></div>
+          <div class="trust-stat"><div class="trust-val">Detektor Link</div><div class="trust-lbl">Anti-Phishing</div></div>
+          <div class="trust-stat"><div class="trust-val">PWA Ready</div><div class="trust-lbl">Bisa Diinstal di HP</div></div>
+        </div>
+        <div class="btn-row" style="z-index:1;">
+          <button class="btn btn-emerald" onclick="document.getElementById('auditTargetInput').focus()">Mulai Audit Website</button>
+          <button class="btn btn-cyan" onclick="goAcademyTab()">🎓 Masuk Akademi SD–Kampus</button>
         </div>
       </div>
 
@@ -1050,6 +1129,12 @@
             return `<div><div class="bar-head"><span style="color:var(--secondary)">${lbl}</span><span style="color:${c};font-weight:700;">${v}</span></div><div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${c};"></div></div></div>`;
           };
 
+          const kidPoints = [
+            `🔒 Gembok Enkripsi: ${url.startsWith('https') ? 'AMAN (Website memakai HTTPS terenkripsi).' : 'BAHAYA (Tidak pakai HTTPS, rawan disadap!).'}`,
+            `🪪 Kartu Nama Anti-Penipu Email (SPF & DMARC): ${(hasSpf && hasDmarc) ? 'AMAN (Sudah dipasang agar penipu tak bisa memalsukan email website ini).' : 'PERLU PERBAIKAN (Penipu masih bisa memalsukan nama domain ini untuk email palsu).'}`,
+            `🛡️ Kunci Pencurian Data (CORS): ${corsProbe.corsAllowed ? 'TERBUKA (Hati-hati jika data pribadi bisa dibaca situs lain).' : 'TERJAGA KETAT (Aman dari pencurian lintas-situs).'}`
+          ];
+
           area.innerHTML = `
             <div class="card highlight-emerald stagger-card" style="--stagger:0;">
               <div class="overview-flex">
@@ -1064,6 +1149,10 @@
                   </div>
                 </div>
               </div>
+              <div class="kid-callout">
+                <div class="mono" style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:4px;">🐣 PENJELASAN MUDAH (UNTUK ANAK SD &amp; UMUM)</div>
+                ${kidPoints.map(pt => `<div style="font-size:12.5px;color:var(--text);padding:2px 0;">${pt}</div>`).join('')}
+              </div>
               <div class="btn-row" style="margin-top:14px;">
                 <button class="btn btn-elevated" onclick="saveAuditToVault()">Arsipkan ke Brankas</button>
                 <button class="btn btn-outline" onclick="downloadAuditMd()">Ekspor Laporan (.md)</button>
@@ -1075,17 +1164,17 @@
               <div class="matrix-grid">
                 ${radarMatrixSvg(matrix)}
                 <div class="matrix-bars">
-                  ${bar('TLS / CAA', matrix.tls)}
-                  ${bar('Header & Reach', matrix.headers)}
-                  ${bar('Isolasi CORS', matrix.cors)}
-                  ${bar('DNS & Email', matrix.dns)}
-                  ${bar('Surface', matrix.surface)}
+                  ${bar(explainMode === 'simple' ? 'Gembok HTTPS/CAA' : 'TLS / CAA', matrix.tls)}
+                  ${bar(explainMode === 'simple' ? 'Keamanan Dasar' : 'Header & Reach', matrix.headers)}
+                  ${bar(explainMode === 'simple' ? 'Benteng Data (CORS)' : 'Isolasi CORS', matrix.cors)}
+                  ${bar(explainMode === 'simple' ? 'Anti-Email Palsu' : 'DNS & Email', matrix.dns)}
+                  ${bar(explainMode === 'simple' ? 'Jangkauan Server' : 'Surface', matrix.surface)}
                 </div>
               </div>
             </div>
 
             <div class="card highlight-cyan stagger-card" style="--stagger:2;">
-              <div class="card-title">Ringkasan Eksekutif &amp; Bahasa Mudah <span class="badge sev-PASS">${riskRating}</span></div>
+              <div class="card-title">Ringkasan Eksekutif Resmi <span class="badge sev-PASS">${riskRating}</span></div>
               <p style="font-size:13px;color:var(--secondary);margin:8px 0 10px;">${summaryParagraph}</p>
               <div class="mono" style="font-size:11.5px;color:var(--emerald);margin-bottom:4px;">Cara Memperkuat Website Ini:</div>
               ${remediations.map((r, i) => `<div style="font-size:12.5px;padding:2px 0;">${i+1}. ${r}</div>`).join('')}
@@ -1769,6 +1858,54 @@
       updateVaultBadge(); renderVault();
     }
 
+    // PWA Install & Service Worker + Explain Mode
+    let deferredInstallPrompt = null;
+    let explainMode = localStorage.getItem('qwer_explain_mode') || 'simple';
+
+    function setExplainMode(mode) {
+      explainMode = mode === 'pro' ? 'pro' : 'simple';
+      localStorage.setItem('qwer_explain_mode', explainMode);
+      document.getElementById('modeSimpleBtn').classList.toggle('active', explainMode === 'simple');
+      document.getElementById('modeProBtn').classList.toggle('active', explainMode === 'pro');
+      document.getElementById('modeHintText').textContent = explainMode === 'simple'
+        ? 'Menampilkan arti sederhana (SD–SMP) + teknis'
+        : 'Menampilkan istilah teknis SOC / OWASP / PTES penuh';
+      if (explainMode === 'simple') {
+        selectEduLevel(localStorage.getItem('qwer_edu_level') || 'SD_MI');
+      }
+    }
+
+    function goAcademyTab() {
+      const btn = document.querySelectorAll('.nav-tab')[3];
+      switchPage('academy', btn);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.textContent = '⬇ Instal ke HP';
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('Qwer sedang diinstal ke layar utama!');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Buka menu titik tiga Chrome → "Tambahkan ke layar utama / Instal aplikasi"');
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
     // Init
     updateRoeUi();
     renderPresets();
@@ -1779,6 +1916,7 @@
     auditPassword();
     runCodec(true);
     analyzePhishing();
+    setExplainMode(explainMode);
     renderAcademy();
   </script>
 </body>

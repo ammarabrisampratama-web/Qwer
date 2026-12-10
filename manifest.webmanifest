@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "QWER // Portal Keamanan Siber & Akademi",
+  "short_name": "Qwer",
+  "description": "Konsol keamanan siber berizin & akademi edukasi hacker etis untuk SD/MI, SMP, SMA/SMK, Kuliah hingga profesional.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070B12",
+  "theme_color": "#070B12",
+  "categories": ["education", "security", "utilities"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
