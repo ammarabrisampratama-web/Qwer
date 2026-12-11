@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -56,6 +57,7 @@ import com.example.ui.screens.ReconScreen
 import com.example.ui.screens.VaultScreen
 import com.example.ui.theme.CarbonElevated
 import com.example.ui.theme.CarbonSurface
+import com.example.ui.theme.CyberCyan
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.TextPrimary
@@ -220,10 +222,37 @@ fun QwerApp(
 
         CyberMatrixGridBackground(modifier = Modifier.fillMaxSize())
 
+        val isOnQwerAi = currentDestination?.route == ROUTE_ACADEMY && academySubTab == 5
+
         Scaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            floatingActionButton = {
+                if (!isOnQwerAi) {
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            viewModel.selectAcademySubTab(5)
+                            navigateTo(ROUTE_ACADEMY)
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = CyberIcons.AutoAwesome,
+                                contentDescription = "Buka Qwer AI"
+                            )
+                        },
+                        text = {
+                            Text(
+                                text = "Qwer AI",
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        containerColor = CyberCyan,
+                        contentColor = ObsidianVoid,
+                        modifier = Modifier.testTag("fab_qwer_ai")
+                    )
+                }
+            },
             bottomBar = {
                 if (!useRail) {
                     NavigationBar(

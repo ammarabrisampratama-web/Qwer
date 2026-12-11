@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -122,13 +123,14 @@ fun AuditScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             HeroCommandBanner(
                 isRoeConfirmed = isRoeConfirmed,
-                onToggleRoe = onToggleRoe
+                onToggleRoe = onToggleRoe,
+                onOpenQwerAi = onOpenQwerAi
             )
         }
 
@@ -491,7 +493,8 @@ fun AuditScreen(
 @Composable
 private fun HeroCommandBanner(
     isRoeConfirmed: Boolean,
-    onToggleRoe: () -> Unit
+    onToggleRoe: () -> Unit,
+    onOpenQwerAi: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -524,7 +527,46 @@ private fun HeroCommandBanner(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            RoeStatusPill(isAuthorized = isRoeConfirmed, onClick = onToggleRoe)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    RoeStatusPill(isAuthorized = isRoeConfirmed, onClick = onToggleRoe)
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable(onClick = onOpenQwerAi)
+                        .testTag("hero_qwer_ai_pill")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(CyberCyan)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(
+                            imageVector = CyberIcons.AutoAwesome,
+                            contentDescription = "Buka Qwer AI",
+                            tint = ObsidianVoid,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Qwer AI",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ObsidianVoid,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
             Column {
                 Text(
                     text = stringResource(R.string.brand_header),
