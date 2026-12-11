@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserAlias(data, userId) {
+      return data.keys().hasOnly(['uid', 'alias', 'specialty', 'updatedAt'])
+        && data.keys().hasAll(['uid', 'alias', 'specialty', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.alias is string
+        && data.alias.size() >= 2 && data.alias.size() <= 32
+        && data.specialty is string
+        && data.specialty.size() <= 48
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidIntelThread(data) {
+      return data.keys().hasOnly([
+          'authorUid', 'authorAlias', 'category', 'severity',
+          'title', 'body', 'targetIndicator', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'authorUid', 'authorAlias', 'category', 'severity',
+          'title', 'body', 'visibility', 'createdAt'
+        ])
+        && data.authorUid is string
+        && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorAlias is string
+        && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 32
+        && data.category in ['OSINT', 'CVE_WATCH', 'BUG_BOUNTY', 'BLUE_TEAM', 'RED_TEAM_LAB']
+        && data.severity in ['INFO', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.title is string
+        && data.title.size() >= 4 && data.title.size() <= 140
+        && data.body is string
+        && data.body.size() >= 8 && data.body.size() <= 4000
+        && (!('targetIndicator' in data) || (data.targetIndicator is string && data.targetIndicator.size() <= 180))
+        && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time;
+    }
+
+    function isValidIntelReply(data, threadId) {
+      return data.keys().hasOnly([
+          'threadId', 'authorUid', 'authorAlias', 'body', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'threadId', 'authorUid', 'authorAlias', 'body', 'visibility', 'createdAt'
+        ])
+        && data.threadId is string
+        && data.threadId == threadId
+        && data.authorUid is string
+        && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorAlias is string
+        && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 32
+        && data.body is string
+        && data.body.size() >= 2 && data.body.size() <= 2000
+        && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAlias(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAlias(incoming(), userId)
+        && incoming().uid == existing().uid;
+      allow delete: if isOwner(userId);
+    }
+
+    match /intel_threads/{threadId} {
+      allow get: if isSignedIn() && (
+        resource.data.visibility == 'public' || isOwner(resource.data.authorUid)
+      );
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
+      allow create: if isSignedIn()
+        && isValidId(threadId)
+        && isValidIntelThread(incoming())
+        && incoming().authorUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && isOwner(existing().authorUid)
+        && isValidIntelThread(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isOwner(existing().authorUid);
+
+      match /replies/{replyId} {
+        allow get: if isSignedIn() && (
+          resource.data.visibility == 'public' || isOwner(resource.data.authorUid)
+        );
+        allow list: if isSignedIn() && resource.data.visibility == 'public';
+        allow create: if isSignedIn()
+          && isValidId(replyId)
+          && isValidIntelReply(incoming(), threadId)
+          && incoming().authorUid == request.auth.uid
+          && exists(/databases/$(database)/documents/intel_threads/$(threadId));
+        allow update: if isSignedIn()
+          && isOwner(existing().authorUid)
+          && isValidIntelReply(incoming(), threadId)
+          && incoming().authorUid == existing().authorUid
+          && incoming().threadId == existing().threadId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isSignedIn() && isOwner(existing().authorUid);
+      }
+    }
+  }
+}

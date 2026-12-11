@@ -577,11 +577,42 @@ fun QwerAiWorkbenchSection(
                 is ScanUiState.Loading -> Unit
                 is ScanUiState.Error -> {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = briefState.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SeverityCritical
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(SeverityCritical.copy(alpha = 0.14f))
+                            .border(1.dp, SeverityCritical.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Warning,
+                                contentDescription = "Error Ringkasan AI",
+                                tint = SeverityCritical,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = briefState.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextPrimary
+                            )
+                        }
+                        Button(
+                            onClick = { onGenerateBrief(null) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CyberCyan,
+                                contentColor = ObsidianVoid
+                            ),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("qwer_ai_retry_brief_button")
+                        ) {
+                            Text("Coba Susun Ulang", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
 
                 is ScanUiState.Success -> {

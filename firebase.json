@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-qwer-ba1828c8-590b-464c-b224-7d0c5aaebef0",
+    "rules": "firestore.rules"
+  }
+}

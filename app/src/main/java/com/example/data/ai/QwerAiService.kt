@@ -3,6 +3,9 @@ package com.example.data.ai
 import android.graphics.Bitmap
 import android.util.Log
 import com.example.domain.model.EducationLevel
+import com.example.domain.model.ForumAiTriageResult
+import com.example.domain.model.ForumCategory
+import com.example.domain.model.ForumSeverity
 import com.example.domain.model.QwerAiMessage
 import com.example.domain.model.QwerAiRole
 import com.example.domain.model.QwerAiStructuredBrief
@@ -11,7 +14,9 @@ import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.SerializationException
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
@@ -22,6 +27,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
+import org.json.JSONException
 import org.json.JSONObject
 
 private const val TAG = "QwerAiService"
@@ -98,7 +104,7 @@ class QwerAiService {
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = briefSchema
-                maxOutputTokens = 4096
+                maxOutputTokens = 8192
                 thinkingConfig = thinkingConfig {
                     thinkingLevel = level
                 }
@@ -114,8 +120,72 @@ class QwerAiService {
         createStructuredModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
     }
 
+    private val forumTriageSchema = Schema.obj(
+        properties = mapOf(
+            "summary" to Schema.string(description = "Ringkasan intel ancaman/OSINT secara padat dan jelas"),
+            "riskAssessment" to Schema.enumeration(
+                values = listOf("KRITIS", "TINGGI", "SEDANG", "INFO"),
+                description = "Penilaian tingkat risiko defensif"
+            ),
+            "keySignals" to Schema.array(
+                items = Schema.string(),
+                description = "2 sampai 4 indikator teknis, IOC, atau permukaan risiko utama"
+            ),
+            "defensiveActions" to Schema.array(
+                items = Schema.string(),
+                description = "3 langkah mitigasi, verifikasi, atau hardening defensif yang etis"
+            ),
+            "verificationCommand" to Schema.string(description = "Satu perintah diagnostik pasif atau hardening aman untuk verifikasi")
+        )
+    )
+
+    private fun createForumTriageModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+        Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = forumTriageSchema
+                maxOutputTokens = 8192
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            },
+            systemInstruction = qwerSystemInstruction
+        )
+
+    private val primaryForumTriageModel by lazy {
+        createForumTriageModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+    }
+
+    private val fallbackForumTriageModel by lazy {
+        createForumTriageModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+    }
+
+    private fun parseJsonSafely(raw: String): JSONObject {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) {
+            throw JSONException("Model mengembalikan respons JSON kosong.")
+        }
+        return try {
+            JSONObject(trimmed)
+        } catch (firstErr: JSONException) {
+            val start = trimmed.indexOf('{')
+            val end = trimmed.lastIndexOf('}')
+            if (start >= 0 && end > start) {
+                JSONObject(trimmed.substring(start, end + 1))
+            } else {
+                throw firstErr
+            }
+        }
+    }
+
     private fun isTransientAiFailure(e: Exception): Boolean {
-        if (e is RequestTimeoutException || e is QuotaExceededException) {
+        if (e is RequestTimeoutException ||
+            e is QuotaExceededException ||
+            e is ResponseStoppedException ||
+            e is SerializationException ||
+            e is JSONException
+        ) {
             return true
         }
         if (e is ServerException) {
@@ -197,17 +267,13 @@ class QwerAiService {
             Sesuaikan bahasa dan kedalaman teknis untuk jenjang: ${levelContext.label} (${levelContext.badge}).
         """.trimIndent()
 
-        val jsonString = runWithFallback(primaryStructuredModel, fallbackStructuredModel) { model ->
+        val json = runWithFallback(primaryStructuredModel, fallbackStructuredModel) { model ->
             val buffer = StringBuilder()
             model.generateContentStream(prompt).collect { chunk ->
                 buffer.append(chunk.text.orEmpty())
             }
-            buffer.toString()
+            parseJsonSafely(buffer.toString())
         }
-        if (jsonString.isBlank()) {
-            throw IllegalStateException("Model mengembalikan respons JSON kosong.")
-        }
-        val json = JSONObject(jsonString)
         val stepsArr = json.optJSONArray("actionSteps")
         val steps = if (stepsArr != null) {
             (0 until stepsArr.length()).mapNotNull { idx ->
@@ -222,6 +288,56 @@ class QwerAiService {
             simpleSummary = json.optString("simpleSummary"),
             actionSteps = steps,
             secureExample = json.optString("secureExample")
+        )
+    }
+
+    suspend fun analyzeForumIntelThread(
+        category: ForumCategory,
+        severity: ForumSeverity,
+        title: String,
+        targetIndicator: String,
+        body: String
+    ): ForumAiTriageResult {
+        val indicatorLine = targetIndicator.takeIf { it.isNotBlank() }?.let { "Indikator/Target: $it" } ?: "Indikator/Target: (tidak dicantumkan)"
+        val prompt = """
+            Analisa postingan forum riset keamanan etis berikut dan berikan ringkasan Threat Intel & mitigasi defensif terstruktur:
+            Kategori Node: ${category.nodeTag} (${category.label})
+            Tingkat Laporan: ${severity.label}
+            Judul: $title
+            $indicatorLine
+            Catatan Riset:
+            $body
+        """.trimIndent()
+
+        val json = runWithFallback(primaryForumTriageModel, fallbackForumTriageModel) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                buffer.append(chunk.text.orEmpty())
+            }
+            parseJsonSafely(buffer.toString())
+        }
+        val signalsArr = json.optJSONArray("keySignals")
+        val actionsArr = json.optJSONArray("defensiveActions")
+        val signals = if (signalsArr != null) {
+            (0 until signalsArr.length()).mapNotNull { idx ->
+                signalsArr.optString(idx).takeIf { it.isNotBlank() }
+            }
+        } else {
+            emptyList()
+        }
+        val actions = if (actionsArr != null) {
+            (0 until actionsArr.length()).mapNotNull { idx ->
+                actionsArr.optString(idx).takeIf { it.isNotBlank() }
+            }
+        } else {
+            emptyList()
+        }
+        return ForumAiTriageResult(
+            summary = json.optString("summary"),
+            riskAssessment = json.optString("riskAssessment").ifBlank { "INFO" },
+            keySignals = signals,
+            defensiveActions = actions,
+            verificationCommand = json.optString("verificationCommand")
         )
     }
 }

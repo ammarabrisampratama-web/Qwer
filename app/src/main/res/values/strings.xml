@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Qwer</string>
-    <string name="nav_audit">Audit Web</string>
+    <string name="nav_audit">Audit</string>
+    <string name="nav_forum">Forum</string>
+    <string name="nav_ai">Qwer AI</string>
+    <string name="nav_lab">Lab</string>
     <string name="nav_recon">Recon DNS</string>
     <string name="nav_crypto">Lab Kripto</string>
     <string name="nav_academy">Akademi</string>

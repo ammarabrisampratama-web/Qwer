@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "UserAlias": {
+      "title": "UserAlias",
+      "description": "Private researcher handle and specialty profile for ethical threat intel forum contributors (no PII exposed publicly).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the researcher."
+        },
+        "alias": {
+          "type": "string",
+          "description": "Pseudonymous hacker handle shown on public intel posts."
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Security research focus area (e.g., OSINT, AppSec, Blue Team)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "alias", "specialty", "updatedAt"]
+    },
+    "IntelThread": {
+      "title": "IntelThread",
+      "description": "Public ethical threat intelligence, OSINT, CVE watch, or bug bounty research thread.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the thread author."
+        },
+        "authorAlias": {
+          "type": "string",
+          "description": "Pseudonymous handle of the author."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["OSINT", "CVE_WATCH", "BUG_BOUNTY", "BLUE_TEAM", "RED_TEAM_LAB"],
+          "description": "Research node category."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["INFO", "MEDIUM", "HIGH", "CRITICAL"],
+          "description": "Severity / priority indicator."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise intel headline."
+        },
+        "body": {
+          "type": "string",
+          "description": "Detailed ethical findings, OSINT notes, or defensive analysis."
+        },
+        "targetIndicator": {
+          "type": "string",
+          "description": "Optional CVE ID, defensive IOC, or authorized lab scope reference."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility scope matching list queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when thread was created."
+        }
+      },
+      "required": ["authorUid", "authorAlias", "category", "severity", "title", "body", "visibility", "createdAt"]
+    },
+    "IntelReply": {
+      "title": "IntelReply",
+      "description": "Community research reply on an IntelThread.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "description": "Parent IntelThread document ID."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reply author."
+        },
+        "authorAlias": {
+          "type": "string",
+          "description": "Pseudonymous handle of the reply author."
+        },
+        "body": {
+          "type": "string",
+          "description": "Reply text with OSINT context, defensive remediation, or verification notes."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility scope matching list queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reply was posted."
+        }
+      },
+      "required": ["threadId", "authorUid", "authorAlias", "body", "visibility", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAlias" },
+      "description": "Per-user researcher handle and specialty settings."
+    },
+    "/intel_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/IntelThread" },
+      "description": "Shared ethical threat intelligence forum threads."
+    },
+    "/intel_threads/{threadId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/IntelReply" },
+      "description": "Discussion replies belonging to an intel thread."
+    }
+  }
+}

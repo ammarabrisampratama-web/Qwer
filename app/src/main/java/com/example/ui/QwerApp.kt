@@ -46,6 +46,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.example.R
 import com.example.ui.components.CyberMatrixGridBackground
@@ -53,6 +63,8 @@ import com.example.ui.components.RoeAuthorizationDialog
 import com.example.ui.screens.AuditScreen
 import com.example.ui.screens.CryptoScreen
 import com.example.ui.screens.CyberAcademyScreen
+import com.example.ui.screens.ForumRoute
+import com.example.ui.screens.QwerAiScreen
 import com.example.ui.screens.ReconScreen
 import com.example.ui.screens.VaultScreen
 import com.example.ui.theme.CarbonElevated
@@ -65,10 +77,10 @@ import com.example.ui.theme.TextSecondary
 import com.example.ui.viewmodel.QwerViewModel
 
 const val ROUTE_AUDIT = "audit"
-const val ROUTE_RECON = "recon"
-const val ROUTE_CRYPTO = "crypto"
+const val ROUTE_FORUM = "forum"
+const val ROUTE_AI = "qwer_ai"
+const val ROUTE_LAB = "lab"
 const val ROUTE_ACADEMY = "academy"
-const val ROUTE_VAULT = "vault"
 
 private data class NavDestinationItem(
     val route: String,
@@ -87,18 +99,25 @@ private val navItems = listOf(
         testTag = "nav_tab_audit"
     ),
     NavDestinationItem(
-        route = ROUTE_RECON,
-        labelRes = R.string.nav_recon,
-        selectedIcon = CyberIcons.Dns,
-        unselectedIcon = CyberIcons.DnsOutlined,
-        testTag = "nav_tab_recon"
+        route = ROUTE_FORUM,
+        labelRes = R.string.nav_forum,
+        selectedIcon = CyberIcons.Forum,
+        unselectedIcon = CyberIcons.ForumOutlined,
+        testTag = "nav_tab_forum"
     ),
     NavDestinationItem(
-        route = ROUTE_CRYPTO,
-        labelRes = R.string.nav_crypto,
-        selectedIcon = CyberIcons.Key,
-        unselectedIcon = CyberIcons.KeyOutlined,
-        testTag = "nav_tab_crypto"
+        route = ROUTE_AI,
+        labelRes = R.string.nav_ai,
+        selectedIcon = CyberIcons.AutoAwesome,
+        unselectedIcon = CyberIcons.AutoAwesome,
+        testTag = "nav_tab_ai"
+    ),
+    NavDestinationItem(
+        route = ROUTE_LAB,
+        labelRes = R.string.nav_lab,
+        selectedIcon = CyberIcons.Radar,
+        unselectedIcon = CyberIcons.Radar,
+        testTag = "nav_tab_lab"
     ),
     NavDestinationItem(
         route = ROUTE_ACADEMY,
@@ -106,13 +125,6 @@ private val navItems = listOf(
         selectedIcon = CyberIcons.School,
         unselectedIcon = CyberIcons.SchoolOutlined,
         testTag = "nav_tab_academy"
-    ),
-    NavDestinationItem(
-        route = ROUTE_VAULT,
-        labelRes = R.string.nav_vault,
-        selectedIcon = CyberIcons.FolderSpecial,
-        unselectedIcon = CyberIcons.FolderSpecialOutlined,
-        testTag = "nav_tab_vault"
     )
 )
 
@@ -194,13 +206,22 @@ fun QwerApp(
         }
     }
 
+    @Suppress("DEPRECATION")
+    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+
     val shareText: (String) -> Unit = { content ->
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Ringkasan Eksekutif Keamanan QWER")
-            putExtra(Intent.EXTRA_TEXT, content)
+        val ok = runCatching {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Ringkasan Eksekutif Keamanan QWER")
+                putExtra(Intent.EXTRA_TEXT, content.take(48_000))
+            }
+            context.startActivity(Intent.createChooser(intent, "Bagikan Laporan Audit QWER"))
+        }.isSuccess
+        if (!ok) {
+            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(content))
+            viewModel.notifyCopied("Ringkasan eksekutif")
         }
-        context.startActivity(Intent.createChooser(intent, "Bagikan Laporan Audit QWER"))
     }
 
     val navigateTo: (String) -> Unit = { route ->
@@ -222,19 +243,20 @@ fun QwerApp(
 
         CyberMatrixGridBackground(modifier = Modifier.fillMaxSize())
 
-        val isOnQwerAi = currentDestination?.route == ROUTE_ACADEMY && academySubTab == 5
+        var labSubTab by rememberSaveable { mutableIntStateOf(0) }
+
+        val hideAiFab = currentDestination?.route == ROUTE_AI ||
+            currentDestination?.route == ROUTE_FORUM ||
+            (currentDestination?.route == ROUTE_ACADEMY && academySubTab == 5)
 
         Scaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
-                if (!isOnQwerAi) {
+                if (!hideAiFab) {
                     ExtendedFloatingActionButton(
-                        onClick = {
-                            viewModel.selectAcademySubTab(5)
-                            navigateTo(ROUTE_ACADEMY)
-                        },
+                        onClick = { navigateTo(ROUTE_AI) },
                         icon = {
                             Icon(
                                 imageVector = CyberIcons.AutoAwesome,
@@ -383,53 +405,132 @@ fun QwerApp(
                                     navigateTo(ROUTE_ACADEMY)
                                 },
                                 onOpenQwerAi = {
-                                    viewModel.selectAcademySubTab(5)
-                                    navigateTo(ROUTE_ACADEMY)
+                                    navigateTo(ROUTE_AI)
+                                },
+                                onOpenForum = {
+                                    navigateTo(ROUTE_FORUM)
                                 },
                                 onCopied = viewModel::notifyCopied
                             )
                         }
-                        composable(ROUTE_RECON) {
-                            ReconScreen(
-                                domainInput = reconDomainInput,
-                                dnsState = dnsReconState,
-                                ctState = ctSubdomainState,
-                                rdapState = rdapState,
-                                portState = portScanState,
-                                telemetryLogs = telemetryLogs,
-                                onDomainChanged = viewModel::updateReconDomainInput,
-                                onRunDnsRecon = { viewModel.runDnsRecon() },
-                                onRunCtDiscovery = viewModel::runCtSubdomainDiscovery,
-                                onRunRdapLookup = viewModel::runRdapLookup,
-                                onRunPortProbe = viewModel::runPortProbe,
-                                onSaveReconToVault = viewModel::saveCurrentReconToVault,
+                        composable(ROUTE_FORUM) {
+                            ForumRoute(
+                                snackbarHostState = snackbarHostState,
                                 onCopied = viewModel::notifyCopied
                             )
                         }
-                        composable(ROUTE_CRYPTO) {
-                            CryptoScreen(
-                                activeSubTab = cryptoSubTab,
-                                jwtInput = jwtInput,
-                                jwtAudit = jwtAuditResult,
-                                hashInput = hashInput,
-                                hmacSecret = hmacSecret,
-                                hashOutput = hashOutput,
-                                passwordInput = passwordInput,
-                                passwordAudit = passwordAudit,
-                                codecMode = codecMode,
-                                codecInput = codecInput,
-                                codecOutput = codecOutput,
-                                onSelectSubTab = viewModel::selectCryptoSubTab,
-                                onJwtChanged = viewModel::updateJwtInput,
-                                onHashInputsChanged = viewModel::updateHashInputs,
-                                onPasswordChanged = viewModel::updatePasswordInput,
-                                onGeneratePassword = viewModel::generateRandomSecurePassword,
-                                onSelectCodecMode = viewModel::selectCodecMode,
-                                onCodecInputChanged = viewModel::updateCodecInput,
-                                onEncodeCodec = viewModel::encodeCodecInput,
-                                onDecodeCodec = viewModel::decodeCodecInput,
+                        composable(ROUTE_AI) {
+                            QwerAiScreen(
+                                selectedLevel = selectedEducationLevel,
+                                activeTargetHost = targetInput.trim().ifBlank { "qwer.dev" },
+                                messages = aiMessages,
+                                inputText = aiInput,
+                                attachedBitmap = aiAttachedBitmap,
+                                chatState = aiChatState,
+                                briefTopicInput = aiBriefTopicInput,
+                                briefState = aiBriefState,
+                                onSelectLevel = viewModel::selectEducationLevel,
+                                onInputChanged = viewModel::updateAiInput,
+                                onAttachBitmap = viewModel::attachAiBitmap,
+                                onSendPrompt = viewModel::sendAiPrompt,
+                                onClearChat = viewModel::clearAiChat,
+                                onBriefTopicChanged = viewModel::updateAiBriefTopicInput,
+                                onGenerateBrief = viewModel::generateAiDefenseBrief,
                                 onCopied = viewModel::notifyCopied
                             )
+                        }
+                        composable(ROUTE_LAB) {
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(CarbonSurface.copy(alpha = 0.92f))
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    FilterChip(
+                                        selected = labSubTab == 0,
+                                        onClick = { labSubTab = 0 },
+                                        label = { Text(stringResource(R.string.nav_recon)) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
+                                            selectedLabelColor = CyberEmerald
+                                        ),
+                                        modifier = Modifier.testTag("lab_subtab_recon")
+                                    )
+                                    FilterChip(
+                                        selected = labSubTab == 1,
+                                        onClick = { labSubTab = 1 },
+                                        label = { Text(stringResource(R.string.nav_crypto)) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
+                                            selectedLabelColor = CyberCyan
+                                        ),
+                                        modifier = Modifier.testTag("lab_subtab_crypto")
+                                    )
+                                    FilterChip(
+                                        selected = labSubTab == 2,
+                                        onClick = { labSubTab = 2 },
+                                        label = {
+                                            val suffix = if (savedReports.isNotEmpty()) " (${savedReports.size})" else ""
+                                            Text("${stringResource(R.string.nav_vault)}$suffix")
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
+                                            selectedLabelColor = CyberEmerald
+                                        ),
+                                        modifier = Modifier.testTag("lab_subtab_vault")
+                                    )
+                                }
+                                when (labSubTab) {
+                                    0 -> ReconScreen(
+                                        domainInput = reconDomainInput,
+                                        dnsState = dnsReconState,
+                                        ctState = ctSubdomainState,
+                                        rdapState = rdapState,
+                                        portState = portScanState,
+                                        telemetryLogs = telemetryLogs,
+                                        onDomainChanged = viewModel::updateReconDomainInput,
+                                        onRunDnsRecon = { viewModel.runDnsRecon() },
+                                        onRunCtDiscovery = viewModel::runCtSubdomainDiscovery,
+                                        onRunRdapLookup = viewModel::runRdapLookup,
+                                        onRunPortProbe = viewModel::runPortProbe,
+                                        onSaveReconToVault = viewModel::saveCurrentReconToVault,
+                                        onCopied = viewModel::notifyCopied
+                                    )
+                                    1 -> CryptoScreen(
+                                        activeSubTab = cryptoSubTab,
+                                        jwtInput = jwtInput,
+                                        jwtAudit = jwtAuditResult,
+                                        hashInput = hashInput,
+                                        hmacSecret = hmacSecret,
+                                        hashOutput = hashOutput,
+                                        passwordInput = passwordInput,
+                                        passwordAudit = passwordAudit,
+                                        codecMode = codecMode,
+                                        codecInput = codecInput,
+                                        codecOutput = codecOutput,
+                                        onSelectSubTab = viewModel::selectCryptoSubTab,
+                                        onJwtChanged = viewModel::updateJwtInput,
+                                        onHashInputsChanged = viewModel::updateHashInputs,
+                                        onPasswordChanged = viewModel::updatePasswordInput,
+                                        onGeneratePassword = viewModel::generateRandomSecurePassword,
+                                        onSelectCodecMode = viewModel::selectCodecMode,
+                                        onCodecInputChanged = viewModel::updateCodecInput,
+                                        onEncodeCodec = viewModel::encodeCodecInput,
+                                        onDecodeCodec = viewModel::decodeCodecInput,
+                                        onCopied = viewModel::notifyCopied
+                                    )
+                                    else -> VaultScreen(
+                                        reports = savedReports,
+                                        onDeleteReport = viewModel::deleteVaultReport,
+                                        onClearVault = viewModel::clearVault,
+                                        onShareMarkdown = shareText,
+                                        onCopied = viewModel::notifyCopied
+                                    )
+                                }
+                            }
                         }
                         composable(ROUTE_ACADEMY) {
                             CyberAcademyScreen(
@@ -509,15 +610,6 @@ fun QwerApp(
                                 onCopied = viewModel::notifyCopied
                             )
                         }
-                        composable(ROUTE_VAULT) {
-                            VaultScreen(
-                                reports = savedReports,
-                                onDeleteReport = viewModel::deleteVaultReport,
-                                onClearVault = viewModel::clearVault,
-                                onShareMarkdown = shareText,
-                                onCopied = viewModel::notifyCopied
-                            )
-                        }
                     }
                 }
             }
@@ -540,7 +632,7 @@ private fun NavItemIcon(
 ) {
     val icon = if (selected) item.selectedIcon else item.unselectedIcon
     val label = stringResource(item.labelRes)
-    if (item.route == ROUTE_VAULT && vaultCount > 0) {
+    if (item.route == ROUTE_LAB && vaultCount > 0) {
         BadgedBox(
             badge = {
                 Badge(

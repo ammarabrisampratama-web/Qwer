@@ -53,7 +53,8 @@ fun AcademyQuickLaunchBanner(
     onOpenAcademy: () -> Unit,
     onOpenServer: () -> Unit = onOpenAcademy,
     onOpenApex: () -> Unit = onOpenAcademy,
-    onOpenAi: () -> Unit = onOpenAcademy
+    onOpenAi: () -> Unit = onOpenAcademy,
+    onOpenForum: () -> Unit = onOpenAcademy
 ) {
     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
         Row(
@@ -69,13 +70,13 @@ fun AcademyQuickLaunchBanner(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
-                        text = "Qwer AI, Akademi & APEX Master",
+                        text = "Qwer AI, Forum Intel & Akademi",
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Asisten AI, Peta Dunia & Bug Bounty • $academyXp XP ($rankTitle)",
+                        text = "Asisten AI, DarkNode Forum & Bug Bounty • $academyXp XP ($rankTitle)",
                         style = MaterialTheme.typography.labelSmall,
                         color = CyberCyan
                     )
@@ -104,16 +105,26 @@ fun AcademyQuickLaunchBanner(
                 Text("Qwer AI", fontWeight = FontWeight.Bold)
             }
             Button(
-                onClick = onOpenAcademy,
+                onClick = onOpenForum,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CyberEmerald,
                     contentColor = ObsidianVoid
                 ),
                 modifier = Modifier
                     .height(48.dp)
+                    .testTag("open_forum_quick_button")
+            ) {
+                Icon(CyberIcons.Forum, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Forum Intel", fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = onOpenAcademy,
+                modifier = Modifier
+                    .height(48.dp)
                     .testTag("open_academy_quick_button")
             ) {
-                Text("Akademi & Coding", fontWeight = FontWeight.Bold)
+                Text("Akademi & Coding", color = CyberEmerald, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(
                 onClick = onOpenServer,

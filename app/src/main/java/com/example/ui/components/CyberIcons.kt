@@ -1057,4 +1057,59 @@ object CyberIcons {
             close()
         }
     }
+
+    val Forum: ImageVector by lazy {
+        materialIcon("CyberIcons.Forum") {
+            moveTo(21f, 6f)
+            horizontalLineToRelative(-2f)
+            verticalLineToRelative(9f)
+            horizontalLineTo(6f)
+            verticalLineToRelative(2f)
+            curveToRelative(0f, 0.55f, 0.45f, 1f, 1f, 1f)
+            horizontalLineToRelative(11f)
+            lineToRelative(4f, 4f)
+            verticalLineTo(7f)
+            curveToRelative(0f, -0.55f, -0.45f, -1f, -1f, -1f)
+            close()
+            moveTo(17f, 12f)
+            verticalLineTo(3f)
+            curveToRelative(0f, -0.55f, -0.45f, -1f, -1f, -1f)
+            horizontalLineTo(3f)
+            curveToRelative(-0.55f, 0f, -1f, 0.45f, -1f, 1f)
+            verticalLineToRelative(14f)
+            lineToRelative(4f, -4f)
+            horizontalLineToRelative(10f)
+            curveToRelative(0.55f, 0f, 1f, -0.45f, 1f, -1f)
+            close()
+        }
+    }
+
+    val ForumOutlined: ImageVector by lazy { Forum }
+
+    val Logout: ImageVector by lazy {
+        materialIcon("CyberIcons.Logout") {
+            moveTo(17f, 7f)
+            lineToRelative(-1.41f, 1.41f)
+            lineTo(18.17f, 11f)
+            horizontalLineTo(8f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(10.17f)
+            lineToRelative(-2.58f, 2.58f)
+            lineTo(17f, 17f)
+            lineToRelative(5f, -5f)
+            close()
+            moveTo(4f, 5f)
+            horizontalLineToRelative(8f)
+            verticalLineTo(3f)
+            horizontalLineTo(4f)
+            curveToRelative(-1.1f, 0f, -2f, 0.9f, -2f, 2f)
+            verticalLineToRelative(14f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            horizontalLineToRelative(8f)
+            verticalLineToRelative(-2f)
+            horizontalLineTo(4f)
+            verticalLineTo(5f)
+            close()
+        }
+    }
 }

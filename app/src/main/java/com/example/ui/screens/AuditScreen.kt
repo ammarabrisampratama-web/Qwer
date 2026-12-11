@@ -116,6 +116,7 @@ fun AuditScreen(
     onOpenItServer: () -> Unit = onOpenAcademy,
     onOpenApex: () -> Unit = onOpenAcademy,
     onOpenQwerAi: () -> Unit = onOpenAcademy,
+    onOpenForum: () -> Unit = onOpenAcademy,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -141,7 +142,8 @@ fun AuditScreen(
                 onOpenAcademy = onOpenAcademy,
                 onOpenServer = onOpenItServer,
                 onOpenApex = onOpenApex,
-                onOpenAi = onOpenQwerAi
+                onOpenAi = onOpenQwerAi,
+                onOpenForum = onOpenForum
             )
         }
 
