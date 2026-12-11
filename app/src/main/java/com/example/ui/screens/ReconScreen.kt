@@ -20,13 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.DomainVerification
-import androidx.compose.material.icons.filled.Hub
-import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Warning
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -107,7 +102,7 @@ fun ReconScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Dns, contentDescription = null, tint = CyberCyan)
+                        Icon(CyberIcons.Dns, contentDescription = null, tint = CyberCyan)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "PTES Attack Surface Recon",
@@ -161,7 +156,7 @@ fun ReconScreen(
                         if (dnsState is ScanUiState.Loading) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = ObsidianVoid, strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.Hub, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(CyberIcons.Hub, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Audit DNS", fontWeight = FontWeight.Bold)
                         }
@@ -182,7 +177,7 @@ fun ReconScreen(
                         if (ctState is ScanUiState.Loading) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = ObsidianVoid, strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.AccountTree, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(CyberIcons.AccountTree, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Subdomain", fontWeight = FontWeight.Bold)
                         }
@@ -204,7 +199,7 @@ fun ReconScreen(
                         if (rdapState is ScanUiState.Loading) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CyberCyan, strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.DomainVerification, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(CyberIcons.DomainVerification, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("RDAP Domain")
                         }
@@ -221,7 +216,7 @@ fun ReconScreen(
                         if (portState is ScanUiState.Loading) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CyberEmerald, strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.Lan, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(CyberIcons.Lan, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Probe Port")
                         }
@@ -412,7 +407,7 @@ fun ReconScreen(
                                     .height(48.dp)
                                     .testTag("save_recon_button")
                             ) {
-                                Icon(Icons.Filled.BookmarkAdd, contentDescription = stringResource(R.string.save_to_vault), modifier = Modifier.size(18.dp))
+                                Icon(CyberIcons.BookmarkAdd, contentDescription = stringResource(R.string.save_to_vault), modifier = Modifier.size(18.dp))
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))

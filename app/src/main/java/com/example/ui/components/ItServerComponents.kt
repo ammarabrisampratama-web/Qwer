@@ -27,15 +27,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -128,7 +122,7 @@ fun GlobalThreatCommandMapCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Filled.Public, contentDescription = null, tint = CyberEmerald)
+                Icon(CyberIcons.Public, contentDescription = null, tint = CyberEmerald)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
@@ -451,7 +445,7 @@ fun ServerEduGuideCard(
 ) {
     CyberCard(highlightColor = CyberCyan.copy(alpha = 0.52f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Storage, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.Storage, contentDescription = null, tint = CyberCyan)
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
@@ -537,7 +531,7 @@ fun ServerEduGuideCard(
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            Icon(Icons.Filled.Terminal, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(CyberIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Coba Perintah '${module.sampleCommand}'", fontWeight = FontWeight.Bold)
         }
@@ -555,7 +549,7 @@ fun RealServerHealthMonitorCard(
 
     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.HealthAndSafety, contentDescription = null, tint = CyberEmerald)
+            Icon(CyberIcons.HealthAndSafety, contentDescription = null, tint = CyberEmerald)
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
@@ -624,7 +618,7 @@ fun RealServerHealthMonitorCard(
             if (healthState is ScanUiState.Loading) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = ObsidianVoid, strokeWidth = 2.dp)
             } else {
-                Icon(Icons.Filled.Dns, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(CyberIcons.Dns, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("Cek Kesehatan Server", fontWeight = FontWeight.Bold)
             }
@@ -728,7 +722,7 @@ fun LinuxFirewallTerminalCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Filled.Terminal, contentDescription = null, tint = CyberCyan)
+                Icon(CyberIcons.Terminal, contentDescription = null, tint = CyberCyan)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
@@ -859,7 +853,7 @@ fun LinuxFirewallTerminalCard(
                     .height(54.dp)
                     .testTag("server_terminal_send")
             ) {
-                Icon(Icons.Filled.Send, contentDescription = "Jalankan Perintah")
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Jalankan Perintah")
             }
         }
     }
@@ -878,7 +872,7 @@ private fun DefenseFlagBadge(label: String, active: Boolean) {
             .padding(horizontal = 8.dp, vertical = 5.dp)
     ) {
         Icon(
-            imageVector = if (active) Icons.Filled.CheckCircle else Icons.Filled.Security,
+            imageVector = if (active) Icons.Filled.CheckCircle else CyberIcons.Security,
             contentDescription = null,
             tint = fg,
             modifier = Modifier.size(14.dp)

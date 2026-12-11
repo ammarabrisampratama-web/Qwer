@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qwer-cyber-v5';
+const CACHE_NAME = 'qwer-cyber-v7';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

@@ -19,13 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Share
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -87,7 +83,7 @@ fun VaultScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.FolderSpecial,
+                        imageVector = CyberIcons.FolderSpecial,
                         contentDescription = null,
                         tint = CyberCyan,
                         modifier = Modifier.size(52.dp)
@@ -147,7 +143,7 @@ fun VaultScreen(
                         onClick = onClearVault,
                         modifier = Modifier.testTag("clear_vault_button")
                     ) {
-                        Icon(Icons.Filled.DeleteSweep, contentDescription = null, tint = SeverityCritical)
+                        Icon(CyberIcons.DeleteSweep, contentDescription = null, tint = SeverityCritical)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Bersihkan", color = SeverityCritical)
                     }
@@ -235,7 +231,7 @@ private fun VaultReportCard(
                 )
             }
             Icon(
-                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                imageVector = if (expanded) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                 contentDescription = "Buka Detail Laporan",
                 tint = TextSecondary
             )
@@ -265,7 +261,7 @@ private fun VaultReportCard(
                         },
                         modifier = Modifier.testTag("copy_vault_report_${report.id}")
                     ) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = "Salin Laporan", tint = CyberCyan)
+                        Icon(CyberIcons.ContentCopy, contentDescription = "Salin Laporan", tint = CyberCyan)
                     }
                     IconButton(
                         onClick = onShare,

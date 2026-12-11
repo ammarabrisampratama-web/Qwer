@@ -25,19 +25,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Cookie
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Https
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Radar
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -121,6 +113,7 @@ fun AuditScreen(
     rankTitle: String,
     onOpenAcademy: () -> Unit,
     onOpenItServer: () -> Unit = onOpenAcademy,
+    onOpenApex: () -> Unit = onOpenAcademy,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -143,7 +136,8 @@ fun AuditScreen(
                 academyXp = academyXp,
                 rankTitle = rankTitle,
                 onOpenAcademy = onOpenAcademy,
-                onOpenServer = onOpenItServer
+                onOpenServer = onOpenItServer,
+                onOpenApex = onOpenApex
             )
         }
 
@@ -187,7 +181,7 @@ fun AuditScreen(
                         label = { Text(stringResource(R.string.target_url_label)) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Filled.Language,
+                                imageVector = CyberIcons.Language,
                                 contentDescription = "Domain Web",
                                 tint = CyberEmerald
                             )
@@ -221,7 +215,7 @@ fun AuditScreen(
                             .testTag("save_custom_target_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.AddCircleOutline,
+                            imageVector = CyberIcons.AddCircleOutline,
                             contentDescription = "Simpan Domain Kustom",
                             tint = CyberEmerald
                         )
@@ -302,7 +296,7 @@ fun AuditScreen(
                         Text(stringResource(R.string.scanning_web))
                     } else {
                         Icon(
-                            imageVector = Icons.Filled.Radar,
+                            imageVector = CyberIcons.Radar,
                             contentDescription = "Mulai Audit Web",
                             modifier = Modifier.size(20.dp)
                         )
@@ -341,7 +335,7 @@ fun AuditScreen(
                         CyberCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Filled.Security,
+                                    imageVector = CyberIcons.Security,
                                     contentDescription = "Siap Audit",
                                     tint = CyberCyan,
                                     modifier = Modifier.size(28.dp)
@@ -593,7 +587,7 @@ private fun ScoreOverviewCard(
                     .height(48.dp)
                     .testTag("save_web_audit_button")
             ) {
-                Icon(Icons.Filled.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(CyberIcons.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(stringResource(R.string.save_to_vault))
             }
@@ -641,7 +635,7 @@ private fun TlsCertificateCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Filled.Https,
+                    imageVector = CyberIcons.Https,
                     contentDescription = "TLS Certificate",
                     tint = if (tls.isStrongTls) CyberEmerald else SeverityMedium
                 )
@@ -714,7 +708,7 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
                 SeverityBadge(check.severity)
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(
-                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    imageVector = if (expanded) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                     contentDescription = "Detail Header",
                     tint = TextMuted
                 )
@@ -757,7 +751,7 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
 private fun CookiesAndDisclosureCard(result: WebAuditResult) {
     CyberCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Cookie, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.Cookie, contentDescription = null, tint = CyberCyan)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Cookie & Passive Discovery",

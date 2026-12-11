@@ -13,8 +13,13 @@ import com.example.data.local.SecurityRepository
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.data.server.ItServerThreatEngine
+import com.example.domain.model.ApexAnalysisReport
+import com.example.domain.model.ApexCommand
+import com.example.domain.model.ApexLabPreset
 import com.example.domain.model.ApiProbeResult
 import com.example.domain.model.CodingLesson
+import com.example.domain.model.CvssMetricsInput
+import com.example.domain.model.CvssScoreResult
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
 import com.example.domain.model.CyberTerm
@@ -23,6 +28,7 @@ import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
 import com.example.domain.model.GlobalCityNode
 import com.example.domain.model.GlobalThreatArc
+import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
 import com.example.domain.model.LiveCveFeedItem
@@ -167,6 +173,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     // Cyber Academy & Coding Lab States
     val ctfMissions: List<CtfMission> = repository.getCtfMissions()
     val codingLessons: List<CodingLesson> = repository.getCodingLessons()
+    val hackerReels: List<HackerReelEpisode> = repository.getHackerReels()
     val glossaryTerms: List<CyberTerm> = repository.getGlossaryTerms()
     val hygieneChecklist: List<Pair<String, String>> = repository.getHygieneChecklist()
 
@@ -266,6 +273,40 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         repository.analyzePhishingUrl("http://login-dana-gratis.xyz/verify?kuota=1")
     )
     val phishingAnalysis: StateFlow<PhishingAnalysisResult?> = _phishingAnalysis.asStateFlow()
+
+    // APEX Cybersecurity, Bug Bounty & AI Red Team Master states
+    val apexPresets: List<ApexLabPreset> = repository.getApexPresets()
+    val apexChainCatalog: List<String> = repository.getApexChainCatalog()
+
+    private val _apexCommand = MutableStateFlow(ApexCommand.AUDIT)
+    val apexCommand: StateFlow<ApexCommand> = _apexCommand.asStateFlow()
+
+    private val _apexScopeInput = MutableStateFlow(apexPresets.first().scope)
+    val apexScopeInput: StateFlow<String> = _apexScopeInput.asStateFlow()
+
+    private val _apexStackInput = MutableStateFlow(apexPresets.first().stack)
+    val apexStackInput: StateFlow<String> = _apexStackInput.asStateFlow()
+
+    private val _apexDataInput = MutableStateFlow(apexPresets.first().payload)
+    val apexDataInput: StateFlow<String> = _apexDataInput.asStateFlow()
+
+    private val _apexSelectedChains = MutableStateFlow<Set<String>>(emptySet())
+    val apexSelectedChains: StateFlow<Set<String>> = _apexSelectedChains.asStateFlow()
+
+    private val _apexCvssMetrics = MutableStateFlow(CvssMetricsInput())
+    val apexCvssMetrics: StateFlow<CvssMetricsInput> = _apexCvssMetrics.asStateFlow()
+
+    private val _apexReport = MutableStateFlow(
+        repository.runApexAnalysis(
+            command = ApexCommand.AUDIT,
+            scopeInput = apexPresets.first().scope,
+            stackInput = apexPresets.first().stack,
+            rawData = apexPresets.first().payload,
+            selectedChainNodes = emptySet(),
+            cvssMetrics = CvssMetricsInput()
+        )
+    )
+    val apexReport: StateFlow<ApexAnalysisReport> = _apexReport.asStateFlow()
 
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
@@ -628,7 +669,59 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAcademySubTab(tab: Int) {
-        _academySubTab.value = tab.coerceIn(0, 2)
+        _academySubTab.value = tab.coerceIn(0, 4)
+    }
+
+    // APEX Master Actions
+    fun selectApexCommand(cmd: ApexCommand) {
+        _apexCommand.value = cmd
+        executeApexAnalysis()
+    }
+
+    fun updateApexInputs(scope: String, stack: String, data: String) {
+        _apexScopeInput.value = scope
+        _apexStackInput.value = stack
+        _apexDataInput.value = data
+    }
+
+    fun loadApexPreset(preset: ApexLabPreset) {
+        _apexCommand.value = preset.command
+        _apexScopeInput.value = preset.scope
+        _apexStackInput.value = preset.stack
+        _apexDataInput.value = preset.payload
+        executeApexAnalysis()
+    }
+
+    fun toggleApexChainSignal(signal: String) {
+        val current = _apexSelectedChains.value
+        _apexSelectedChains.value = if (signal in current) current - signal else current + signal
+        executeApexAnalysis()
+    }
+
+    fun updateApexCvssMetrics(metrics: CvssMetricsInput) {
+        _apexCvssMetrics.value = metrics
+        executeApexAnalysis()
+    }
+
+    fun executeApexAnalysis() {
+        val result = repository.runApexAnalysis(
+            command = _apexCommand.value,
+            scopeInput = _apexScopeInput.value,
+            stackInput = _apexStackInput.value,
+            rawData = _apexDataInput.value,
+            selectedChainNodes = _apexSelectedChains.value,
+            cvssMetrics = _apexCvssMetrics.value
+        )
+        _apexReport.value = result
+        appendTelemetry("[APEX_${_apexCommand.value.name}] ${result.findings.size} temuan | ${result.chains.size} chain | CVSS ${result.cvssSummary.score}")
+    }
+
+    fun saveCurrentApexToVault() {
+        val rep = _apexReport.value
+        viewModelScope.launch {
+            repository.saveApexReportToVault(rep)
+            _snackbarEvents.tryEmit("Laporan Triage APEX (${rep.cvssSummary.severityLabel} ${rep.cvssSummary.score}) disimpan ke Brankas.")
+        }
     }
 
     fun selectThreatCategory(cat: ThreatVectorCategory) {
@@ -687,6 +780,14 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         _selectedCodingLesson.value = lesson
         _codingEditorInput.value = lesson.starterCode
         _codingRunResult.value = null
+    }
+
+    fun jumpToPracticeFromReel(lessonId: String?) {
+        val target = lessonId?.let { id -> codingLessons.firstOrNull { it.id == id } }
+        if (target != null) {
+            selectCodingLesson(target)
+        }
+        selectAcademySubTab(1)
     }
 
     fun updateCodingEditorInput(code: String) {

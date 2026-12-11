@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.Transform
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -98,7 +95,7 @@ fun CryptoScreen(
             ) {
                 SubTabChip(
                     label = stringResource(R.string.crypto_jwt_tab),
-                    icon = Icons.Filled.Key,
+                    icon = CyberIcons.Key,
                     selected = activeSubTab == CryptoSubTab.JWT,
                     tag = "subtab_jwt",
                     onClick = { onSelectSubTab(CryptoSubTab.JWT) }
@@ -112,14 +109,14 @@ fun CryptoScreen(
                 )
                 SubTabChip(
                     label = stringResource(R.string.crypto_pass_tab),
-                    icon = Icons.Filled.Password,
+                    icon = CyberIcons.Password,
                     selected = activeSubTab == CryptoSubTab.ENTROPY,
                     tag = "subtab_entropy",
                     onClick = { onSelectSubTab(CryptoSubTab.ENTROPY) }
                 )
                 SubTabChip(
                     label = stringResource(R.string.crypto_codec_tab),
-                    icon = Icons.Filled.Transform,
+                    icon = CyberIcons.Transform,
                     selected = activeSubTab == CryptoSubTab.CODEC,
                     tag = "subtab_codec",
                     onClick = { onSelectSubTab(CryptoSubTab.CODEC) }
@@ -283,7 +280,7 @@ fun CryptoScreen(
                                 .height(48.dp)
                                 .testTag("generate_secure_token_button")
                         ) {
-                            Icon(Icons.Filled.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(CyberIcons.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Buat Token 24-Char SecureRandom", fontWeight = FontWeight.Bold)
                         }

@@ -11,17 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.FolderSpecial
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.FolderSpecial
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Security
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -90,36 +80,36 @@ private val navItems = listOf(
     NavDestinationItem(
         route = ROUTE_AUDIT,
         labelRes = R.string.nav_audit,
-        selectedIcon = Icons.Filled.Security,
-        unselectedIcon = Icons.Outlined.Security,
+        selectedIcon = CyberIcons.Security,
+        unselectedIcon = CyberIcons.SecurityOutlined,
         testTag = "nav_tab_audit"
     ),
     NavDestinationItem(
         route = ROUTE_RECON,
         labelRes = R.string.nav_recon,
-        selectedIcon = Icons.Filled.Dns,
-        unselectedIcon = Icons.Outlined.Dns,
+        selectedIcon = CyberIcons.Dns,
+        unselectedIcon = CyberIcons.DnsOutlined,
         testTag = "nav_tab_recon"
     ),
     NavDestinationItem(
         route = ROUTE_CRYPTO,
         labelRes = R.string.nav_crypto,
-        selectedIcon = Icons.Filled.Key,
-        unselectedIcon = Icons.Outlined.Key,
+        selectedIcon = CyberIcons.Key,
+        unselectedIcon = CyberIcons.KeyOutlined,
         testTag = "nav_tab_crypto"
     ),
     NavDestinationItem(
         route = ROUTE_ACADEMY,
         labelRes = R.string.nav_academy,
-        selectedIcon = Icons.Filled.School,
-        unselectedIcon = Icons.Outlined.School,
+        selectedIcon = CyberIcons.School,
+        unselectedIcon = CyberIcons.SchoolOutlined,
         testTag = "nav_tab_academy"
     ),
     NavDestinationItem(
         route = ROUTE_VAULT,
         labelRes = R.string.nav_vault,
-        selectedIcon = Icons.Filled.FolderSpecial,
-        unselectedIcon = Icons.Outlined.FolderSpecial,
+        selectedIcon = CyberIcons.FolderSpecial,
+        unselectedIcon = CyberIcons.FolderSpecialOutlined,
         testTag = "nav_tab_vault"
     )
 )
@@ -182,6 +172,13 @@ fun QwerApp(
     val serverHealthTarget by viewModel.serverHealthTarget.collectAsStateWithLifecycle()
     val serverHealthState by viewModel.serverHealthState.collectAsStateWithLifecycle()
     val virtualServerState by viewModel.virtualServerState.collectAsStateWithLifecycle()
+    val apexCommand by viewModel.apexCommand.collectAsStateWithLifecycle()
+    val apexScopeInput by viewModel.apexScopeInput.collectAsStateWithLifecycle()
+    val apexStackInput by viewModel.apexStackInput.collectAsStateWithLifecycle()
+    val apexDataInput by viewModel.apexDataInput.collectAsStateWithLifecycle()
+    val apexSelectedChains by viewModel.apexSelectedChains.collectAsStateWithLifecycle()
+    val apexCvssMetrics by viewModel.apexCvssMetrics.collectAsStateWithLifecycle()
+    val apexReport by viewModel.apexReport.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { msg ->
@@ -346,6 +343,10 @@ fun QwerApp(
                                     viewModel.selectAcademySubTab(2)
                                     navigateTo(ROUTE_ACADEMY)
                                 },
+                                onOpenApex = {
+                                    viewModel.selectAcademySubTab(4)
+                                    navigateTo(ROUTE_ACADEMY)
+                                },
                                 onCopied = viewModel::notifyCopied
                             )
                         }
@@ -410,6 +411,7 @@ fun QwerApp(
                                 glossaryTerms = viewModel.glossaryTerms,
                                 hygieneChecklist = viewModel.hygieneChecklist,
                                 checkedHygieneIds = checkedHygieneIds,
+                                hackerReels = viewModel.hackerReels,
                                 globalCities = viewModel.globalCities,
                                 globalThreatArcs = viewModel.globalThreatArcs,
                                 threatCategoryFilter = threatCategoryFilter,
@@ -419,6 +421,15 @@ fun QwerApp(
                                 serverHealthTarget = serverHealthTarget,
                                 serverHealthState = serverHealthState,
                                 virtualServerState = virtualServerState,
+                                apexCommand = apexCommand,
+                                apexScopeInput = apexScopeInput,
+                                apexStackInput = apexStackInput,
+                                apexDataInput = apexDataInput,
+                                apexPresets = viewModel.apexPresets,
+                                apexChainCatalog = viewModel.apexChainCatalog,
+                                apexSelectedChains = apexSelectedChains,
+                                apexCvssMetrics = apexCvssMetrics,
+                                apexReport = apexReport,
                                 onSelectSubTab = viewModel::selectAcademySubTab,
                                 onSelectLevel = viewModel::selectEducationLevel,
                                 onPhishingUrlChanged = viewModel::updatePhishingUrlInput,
@@ -429,11 +440,20 @@ fun QwerApp(
                                 onRunCodingSandbox = viewModel::runCodingSandbox,
                                 onLoadViralDemo = viewModel::loadViralDemoToEditor,
                                 onToggleHygiene = viewModel::toggleHygieneItem,
+                                onPracticeFromReel = viewModel::jumpToPracticeFromReel,
                                 onSelectThreatCategory = viewModel::selectThreatCategory,
                                 onRefreshCveFeed = viewModel::refreshGlobalCveFeed,
                                 onServerHealthHostChanged = viewModel::updateServerHealthTarget,
                                 onRunServerHealthCheck = viewModel::runServerHealthCheck,
                                 onRunServerCommand = viewModel::runServerTerminalCommand,
+                                onSelectApexCommand = viewModel::selectApexCommand,
+                                onApexInputsChanged = viewModel::updateApexInputs,
+                                onLoadApexPreset = viewModel::loadApexPreset,
+                                onToggleApexChainSignal = viewModel::toggleApexChainSignal,
+                                onUpdateApexCvssMetrics = viewModel::updateApexCvssMetrics,
+                                onExecuteApexAnalysis = viewModel::executeApexAnalysis,
+                                onSaveApexToVault = viewModel::saveCurrentApexToVault,
+                                onShareMarkdown = shareText,
                                 onCopied = viewModel::notifyCopied
                             )
                         }

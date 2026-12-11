@@ -12,11 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Api
-import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Shield
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,7 +60,7 @@ fun ExecutiveSummaryCard(summary: ExecutiveSummary) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Assessment, contentDescription = null, tint = CyberCyan)
+                Icon(CyberIcons.Assessment, contentDescription = null, tint = CyberCyan)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Ringkasan Eksekutif",
@@ -150,7 +146,7 @@ fun WafTechCorsCard(
 ) {
     CyberCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Shield, contentDescription = null, tint = CyberEmerald)
+            Icon(CyberIcons.Shield, contentDescription = null, tint = CyberEmerald)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "WAF, Tech Stack & Audit CORS",
@@ -192,7 +188,7 @@ fun WafTechCorsCard(
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = CarbonBorder)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Layers, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
+            Icon(CyberIcons.Layers, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Teknologi Terdeteksi", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
         }
@@ -244,7 +240,7 @@ fun ApiEndpointProberCard(
 ) {
     CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Api, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.Api, contentDescription = null, tint = CyberCyan)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Inspektor Endpoint API & CORS/CSP",

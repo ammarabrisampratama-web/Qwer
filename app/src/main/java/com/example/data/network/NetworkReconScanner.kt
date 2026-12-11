@@ -8,9 +8,6 @@ import com.example.domain.model.EmailSecurityAudit
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.Severity
-import com.squareup.moshi.JsonClass
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,32 +24,12 @@ import java.net.Socket
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-@JsonClass(generateAdapter = false)
-data class DohResponse(
-    val Status: Int = 0,
-    val Answer: List<DohAnswer>? = null
-)
-
-@JsonClass(generateAdapter = false)
-data class DohAnswer(
-    val name: String = "",
-    val type: Int = 0,
-    val TTL: Int = 0,
-    val data: String = ""
-)
-
 class NetworkReconScanner {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(14, TimeUnit.SECONDS)
         .build()
-
-    private val moshi = Moshi.Builder()
-        .addLast(KotlinJsonAdapterFactory())
-        .build()
-
-    private val dohAdapter = moshi.adapter(DohResponse::class.java)
 
     suspend fun resolveDnsAndAudit(
         rawDomain: String,
@@ -287,14 +264,19 @@ class NetworkReconScanner {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return emptyList()
                 val body = response.body?.string() ?: return emptyList()
-                val parsed = dohAdapter.fromJson(body) ?: return emptyList()
-                parsed.Answer.orEmpty().map { ans ->
-                    DnsRecordItem(
-                        name = ans.name.trimEnd('.'),
-                        type = dnsTypeName(ans.type, typeLabel),
-                        ttl = ans.TTL,
-                        data = ans.data
-                    )
+                val answers = JSONObject(body).optJSONArray("Answer") ?: return emptyList()
+                buildList {
+                    for (i in 0 until answers.length()) {
+                        val ans = answers.optJSONObject(i) ?: continue
+                        add(
+                            DnsRecordItem(
+                                name = ans.optString("name").trimEnd('.'),
+                                type = dnsTypeName(ans.optInt("type"), typeLabel),
+                                ttl = ans.optInt("TTL"),
+                                data = ans.optString("data")
+                            )
+                        )
+                    }
                 }
             }
         }.getOrDefault(emptyList())

@@ -19,15 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.VerifiedUser
+import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -48,13 +40,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.domain.model.ApexAnalysisReport
+import com.example.domain.model.ApexCommand
+import com.example.domain.model.ApexLabPreset
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtfMission
+import com.example.domain.model.CvssMetricsInput
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
 import com.example.domain.model.GlobalCityNode
 import com.example.domain.model.GlobalThreatArc
+import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.SandboxRunResult
@@ -63,10 +60,12 @@ import com.example.domain.model.ServerEduModule
 import com.example.domain.model.ServerHealthReport
 import com.example.domain.model.ThreatVectorCategory
 import com.example.domain.model.VirtualServerDefenseState
+import com.example.ui.components.ApexRedTeamWorkbenchSection
 import com.example.ui.components.CtfMissionCard
 import com.example.ui.components.CyberCard
 import com.example.ui.components.EducationLevelCard
 import com.example.ui.components.GlobalThreatCommandMapCard
+import com.example.ui.components.HackerReelsFeedSection
 import com.example.ui.components.InteractiveCodingSandboxCard
 import com.example.ui.components.LinuxFirewallTerminalCard
 import com.example.ui.components.PulsingTelemetryDot
@@ -105,6 +104,7 @@ fun CyberAcademyScreen(
     glossaryTerms: List<CyberTerm>,
     hygieneChecklist: List<Pair<String, String>>,
     checkedHygieneIds: Set<String>,
+    hackerReels: List<HackerReelEpisode>,
     globalCities: List<GlobalCityNode>,
     globalThreatArcs: List<GlobalThreatArc>,
     threatCategoryFilter: ThreatVectorCategory,
@@ -114,6 +114,15 @@ fun CyberAcademyScreen(
     serverHealthTarget: String,
     serverHealthState: ScanUiState<ServerHealthReport>,
     virtualServerState: VirtualServerDefenseState,
+    apexCommand: ApexCommand,
+    apexScopeInput: String,
+    apexStackInput: String,
+    apexDataInput: String,
+    apexPresets: List<ApexLabPreset>,
+    apexChainCatalog: List<String>,
+    apexSelectedChains: Set<String>,
+    apexCvssMetrics: CvssMetricsInput,
+    apexReport: ApexAnalysisReport,
     onSelectSubTab: (Int) -> Unit,
     onSelectLevel: (EducationLevel) -> Unit,
     onPhishingUrlChanged: (String) -> Unit,
@@ -124,11 +133,20 @@ fun CyberAcademyScreen(
     onRunCodingSandbox: () -> Unit,
     onLoadViralDemo: () -> Unit,
     onToggleHygiene: (String) -> Unit,
+    onPracticeFromReel: (String?) -> Unit,
     onSelectThreatCategory: (ThreatVectorCategory) -> Unit,
     onRefreshCveFeed: () -> Unit,
     onServerHealthHostChanged: (String) -> Unit,
     onRunServerHealthCheck: (String?) -> Unit,
     onRunServerCommand: (String) -> Unit,
+    onSelectApexCommand: (ApexCommand) -> Unit,
+    onApexInputsChanged: (String, String, String) -> Unit,
+    onLoadApexPreset: (ApexLabPreset) -> Unit,
+    onToggleApexChainSignal: (String) -> Unit,
+    onUpdateApexCvssMetrics: (CvssMetricsInput) -> Unit,
+    onExecuteApexAnalysis: () -> Unit,
+    onSaveApexToVault: () -> Unit,
+    onShareMarkdown: (String) -> Unit,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -155,7 +173,7 @@ fun CyberAcademyScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = CyberEmerald)
+                            Icon(CyberIcons.EmojiEvents, contentDescription = null, tint = CyberEmerald)
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
@@ -202,7 +220,7 @@ fun CyberAcademyScreen(
                         FilterChip(
                             selected = activeSubTab == 0,
                             onClick = { onSelectSubTab(0) },
-                            leadingIcon = { Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            leadingIcon = { Icon(CyberIcons.School, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Akademi", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
@@ -213,7 +231,7 @@ fun CyberAcademyScreen(
                         FilterChip(
                             selected = activeSubTab == 1,
                             onClick = { onSelectSubTab(1) },
-                            leadingIcon = { Icon(Icons.Filled.Code, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            leadingIcon = { Icon(CyberIcons.Code, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Lab Coding", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
@@ -222,9 +240,20 @@ fun CyberAcademyScreen(
                             modifier = Modifier.testTag("academy_subtab_coding")
                         )
                         FilterChip(
+                            selected = activeSubTab == 3,
+                            onClick = { onSelectSubTab(3) },
+                            leadingIcon = { Icon(CyberIcons.PlayCircle, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            label = { Text("Reels Hacking", style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CyberEmerald.copy(alpha = 0.24f),
+                                selectedLabelColor = CyberEmerald
+                            ),
+                            modifier = Modifier.testTag("academy_subtab_reels")
+                        )
+                        FilterChip(
                             selected = activeSubTab == 2,
                             onClick = { onSelectSubTab(2) },
-                            leadingIcon = { Icon(Icons.Filled.Storage, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            leadingIcon = { Icon(CyberIcons.Storage, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("IT Server & Peta", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CyberCyan.copy(alpha = 0.24f),
@@ -232,12 +261,57 @@ fun CyberAcademyScreen(
                             ),
                             modifier = Modifier.testTag("academy_subtab_server")
                         )
+                        FilterChip(
+                            selected = activeSubTab == 4,
+                            onClick = { onSelectSubTab(4) },
+                            leadingIcon = { Icon(CyberIcons.Radar, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            label = { Text("APEX Master", style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SeverityCritical.copy(alpha = 0.24f),
+                                selectedLabelColor = SeverityCritical
+                            ),
+                            modifier = Modifier.testTag("academy_subtab_apex")
+                        )
                     }
                 }
             }
         }
 
-        if (activeSubTab == 2) {
+        if (activeSubTab == 4) {
+            item {
+                StaggeredCyberReveal(index = 1) {
+                    ApexRedTeamWorkbenchSection(
+                        activeCommand = apexCommand,
+                        scopeInput = apexScopeInput,
+                        stackInput = apexStackInput,
+                        dataInput = apexDataInput,
+                        presets = apexPresets,
+                        chainCatalog = apexChainCatalog,
+                        selectedChainSignals = apexSelectedChains,
+                        cvssMetrics = apexCvssMetrics,
+                        report = apexReport,
+                        onSelectCommand = onSelectApexCommand,
+                        onInputsChanged = onApexInputsChanged,
+                        onLoadPreset = onLoadApexPreset,
+                        onToggleChainSignal = onToggleApexChainSignal,
+                        onUpdateCvssMetrics = onUpdateApexCvssMetrics,
+                        onExecuteAnalysis = onExecuteApexAnalysis,
+                        onSaveToVault = onSaveApexToVault,
+                        onShareMarkdown = onShareMarkdown,
+                        onCopied = onCopied
+                    )
+                }
+            }
+        } else if (activeSubTab == 3) {
+            item {
+                StaggeredCyberReveal(index = 1) {
+                    HackerReelsFeedSection(
+                        reels = hackerReels,
+                        onPracticeLesson = onPracticeFromReel
+                    )
+                }
+            }
+        } else if (activeSubTab == 2) {
             item {
                 StaggeredCyberReveal(index = 1) {
                     GlobalThreatCommandMapCard(
@@ -312,7 +386,7 @@ fun CyberAcademyScreen(
                 StaggeredCyberReveal(index = 2) {
                     CyberCard(highlightColor = CyberCyan.copy(alpha = 0.5f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.LinkOff, contentDescription = null, tint = CyberCyan)
+                            Icon(CyberIcons.LinkOff, contentDescription = null, tint = CyberCyan)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Detektor Tautan Phishing & Link Palsu",
@@ -449,7 +523,7 @@ fun CyberAcademyScreen(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(Icons.Filled.Flag, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(20.dp))
+                    Icon(CyberIcons.Flag, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Misi Tantangan CTF (Capture The Flag)",
@@ -474,7 +548,7 @@ fun CyberAcademyScreen(
                 StaggeredCyberReveal(index = 4) {
                     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = CyberEmerald)
+                            Icon(CyberIcons.VerifiedUser, contentDescription = null, tint = CyberEmerald)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Checklist Keamanan Akun & HP (${checkedHygieneIds.size}/${hygieneChecklist.size})",
@@ -514,7 +588,7 @@ fun CyberAcademyScreen(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(20.dp))
+                    Icon(CyberIcons.MenuBook, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Kamus Hacker Etis (Bahasa Simpel)",

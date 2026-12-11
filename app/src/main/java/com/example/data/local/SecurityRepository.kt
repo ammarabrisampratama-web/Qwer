@@ -2,11 +2,17 @@ package com.example.data.local
 
 import com.example.data.academy.CyberAcademyEngine
 import com.example.data.academy.CyberCodingEngine
+import com.example.data.apex.ApexRedTeamEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.data.server.ItServerThreatEngine
+import com.example.domain.model.ApexAnalysisReport
+import com.example.domain.model.ApexCommand
+import com.example.domain.model.ApexLabPreset
 import com.example.domain.model.ApiProbeResult
+import com.example.domain.model.CvssMetricsInput
+import com.example.domain.model.CvssScoreResult
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
@@ -16,6 +22,7 @@ import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
 import com.example.domain.model.GlobalCityNode
 import com.example.domain.model.GlobalThreatArc
+import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
 import com.example.domain.model.LiveCveFeedItem
@@ -42,7 +49,8 @@ class SecurityRepository(
     private val codingEngine: CyberCodingEngine,
     private val serverEngine: ItServerThreatEngine,
     private val auditReportDao: AuditReportDao,
-    private val authPrefs: AuthorizationPreferences
+    private val authPrefs: AuthorizationPreferences,
+    private val apexEngine: ApexRedTeamEngine = ApexRedTeamEngine()
 ) {
     val savedReports: Flow<List<AuditReportEntity>> = auditReportDao.observeAllReports()
     val isRoeConfirmed: Flow<Boolean> = authPrefs.isRoeConfirmed
@@ -116,6 +124,7 @@ class SecurityRepository(
     fun getGlossaryTerms(): List<CyberTerm> = academyEngine.getGlossaryTerms()
     fun getHygieneChecklist(): List<Pair<String, String>> = academyEngine.getHygieneChecklist()
     fun getEducationModule(level: EducationLevel): EducationModule = academyEngine.getEducationModule(level)
+    fun getHackerReels(): List<HackerReelEpisode> = academyEngine.getHackerReels()
     fun getCodingLessons(): List<CodingLesson> = codingEngine.getLessons()
     fun evaluateCodingSubmission(lesson: CodingLesson, code: String): SandboxRunResult =
         codingEngine.evaluateCode(lesson, code)
@@ -221,6 +230,41 @@ class SecurityRepository(
                 summary = "${recon.records.size} DNS • ${ctResult?.subdomains?.size ?: 0} subdomain • ${openPorts.size} port terbuka",
                 detailedMarkdown = markdown,
                 timestampMillis = recon.timestampMillis
+            )
+        )
+    }
+
+    fun getApexPresets(): List<ApexLabPreset> = apexEngine.presets
+    fun getApexChainCatalog(): List<String> = apexEngine.chainCatalog
+    fun calculateCvss31(metrics: CvssMetricsInput): CvssScoreResult = apexEngine.calculateCvss31(metrics)
+    fun runApexAnalysis(
+        command: ApexCommand,
+        scopeInput: String,
+        stackInput: String,
+        rawData: String,
+        selectedChainNodes: Set<String>,
+        cvssMetrics: CvssMetricsInput
+    ): ApexAnalysisReport = apexEngine.analyze(command, scopeInput, stackInput, rawData, selectedChainNodes, cvssMetrics)
+
+    suspend fun saveApexReportToVault(report: ApexAnalysisReport) {
+        val score100 = ((10.0 - report.cvssSummary.score) * 10.0).toInt().coerceIn(0, 100)
+        val grade = when {
+            report.cvssSummary.score >= 9.0 -> "D"
+            report.cvssSummary.score >= 7.0 -> "C"
+            report.cvssSummary.score >= 4.0 -> "B"
+            else -> "A"
+        }
+        auditReportDao.insertReport(
+            AuditReportEntity(
+                targetHost = report.scope.substringBefore(" ").take(42).ifEmpty { "apex-lab.local" },
+                targetUrl = report.scope,
+                scanType = "APEX_${report.command.name}",
+                score = score100,
+                grade = grade,
+                tlsProtocol = "CVSS ${report.cvssSummary.score} (${report.cvssSummary.severityLabel})",
+                summary = "${report.command.slash} • ${report.findings.size} temuan • ${report.chains.size} chain",
+                detailedMarkdown = report.triageMarkdown,
+                timestampMillis = System.currentTimeMillis()
             )
         )
     }

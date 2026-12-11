@@ -20,11 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.GppGood
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.VerifiedUser
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -472,7 +468,7 @@ fun CopyableMonoBlock(
                     .testTag("copy_${label.lowercase().replace(" ", "_")}")
             ) {
                 Icon(
-                    imageVector = Icons.Filled.ContentCopy,
+                    imageVector = CyberIcons.ContentCopy,
                     contentDescription = "Salin $label",
                     tint = TextSecondary,
                     modifier = Modifier.size(16.dp)
@@ -510,7 +506,7 @@ fun RoeStatusPill(
         PulsingTelemetryDot(color = color)
         Spacer(modifier = Modifier.width(7.dp))
         Icon(
-            imageVector = if (isAuthorized) Icons.Filled.VerifiedUser else Icons.Filled.Shield,
+            imageVector = if (isAuthorized) CyberIcons.VerifiedUser else CyberIcons.Shield,
             contentDescription = "Status Otorisasi RoE",
             tint = color,
             modifier = Modifier.size(15.dp)
@@ -539,7 +535,7 @@ fun RoeAuthorizationDialog(
         textContentColor = TextSecondary,
         icon = {
             Icon(
-                imageVector = Icons.Filled.GppGood,
+                imageVector = CyberIcons.GppGood,
                 contentDescription = "Otorisasi Keamanan Berizin",
                 tint = CyberEmerald,
                 modifier = Modifier.size(32.dp)

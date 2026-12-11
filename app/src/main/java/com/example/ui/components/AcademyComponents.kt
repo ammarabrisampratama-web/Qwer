@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -54,7 +51,8 @@ fun AcademyQuickLaunchBanner(
     academyXp: Int,
     rankTitle: String,
     onOpenAcademy: () -> Unit,
-    onOpenServer: () -> Unit = onOpenAcademy
+    onOpenServer: () -> Unit = onOpenAcademy,
+    onOpenApex: () -> Unit = onOpenAcademy
 ) {
     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
         Row(
@@ -66,32 +64,30 @@ fun AcademyQuickLaunchBanner(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Filled.School, contentDescription = null, tint = CyberEmerald)
+                Icon(CyberIcons.School, contentDescription = null, tint = CyberEmerald)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
-                        text = "Akademi Siber & Pusat IT Server",
+                        text = "Akademi, IT Server & APEX Master",
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Peta Serangan Dunia, Lab Coding & Phishing • $academyXp XP ($rankTitle)",
+                        text = "Peta Dunia, Bug Bounty, AI Red Team • $academyXp XP ($rankTitle)",
                         style = MaterialTheme.typography.labelSmall,
                         color = CyberCyan
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            OutlinedButton(
-                onClick = onOpenServer,
-                modifier = Modifier
-                    .height(48.dp)
-                    .testTag("open_server_quick_button")
-            ) {
-                Text("IT Server", color = CyberCyan, fontWeight = FontWeight.Bold)
-            }
-            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(
                 onClick = onOpenAcademy,
                 colors = ButtonDefaults.buttonColors(
@@ -102,7 +98,23 @@ fun AcademyQuickLaunchBanner(
                     .height(48.dp)
                     .testTag("open_academy_quick_button")
             ) {
-                Text("Buka", fontWeight = FontWeight.Bold)
+                Text("Akademi & Coding", fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = onOpenServer,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("open_server_quick_button")
+            ) {
+                Text("IT Server", color = CyberCyan, fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = onOpenApex,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("open_apex_quick_button")
+            ) {
+                Text("APEX Red Team", color = CyberEmerald, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -117,7 +129,7 @@ fun EducationLevelCard(
 ) {
     CyberCard(highlightColor = CyberCyan.copy(alpha = 0.52f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.School, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.School, contentDescription = null, tint = CyberCyan)
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
@@ -279,7 +291,7 @@ fun CtfMissionCard(
             }
             TextButton(onClick = { showHint = !showHint }) {
                 Icon(
-                    imageVector = if (showHint) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    imageVector = if (showHint) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                     contentDescription = null,
                     tint = CyberCyan,
                     modifier = Modifier.size(16.dp)

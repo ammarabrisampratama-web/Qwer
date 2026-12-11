@@ -389,6 +389,107 @@ data class ServerHealthReport(
     val checkedAtMillis: Long = System.currentTimeMillis()
 )
 
+enum class ReelVisualMode {
+    PASSWORD_CRACK,
+    SQL_INJECTION,
+    PACKET_TLS,
+    PORT_SCAN,
+    PHISHING_SCAN,
+    XSS_BLOCK
+}
+
+data class HackerReelEpisode(
+    val id: String,
+    val creatorHandle: String,
+    val badgeTag: String,
+    val title: String,
+    val level: EducationLevel,
+    val visualMode: ReelVisualMode,
+    val captionSimple: String,
+    val captionPro: String,
+    val terminalScript: String,
+    val defenseRule: String,
+    val practiceLessonId: String?,
+    val defaultLikes: Int
+)
+
+enum class ApexCommand(
+    val slash: String,
+    val title: String,
+    val phaseLabel: String,
+    val summary: String
+) {
+    RECON("/recon", "Deep Recon & Surface", "FASE 1 • RECON", "Subdomain, JS/secret mining, endpoint high-value & workflow pasif/aktif."),
+    AUDIT("/audit", "Web & API Hunter", "FASE 2 • OWASP", "Inspeksi HTTP/kode: IDOR/BOLA, SQLi, SSRF, XSS, JWT, CORS & LFI."),
+    LOGIC("/logic", "Business Logic & Race", "FASE 2 • LOGIC", "Cek race condition, manipulasi harga/kupon, mass assignment & bypass alur."),
+    AI_REDTEAM("/ai-redteam", "AI / LLM Red Team", "FASE 3 • OWASP LLM", "Audit Prompt Injection, Excessive Agency, RAG poisoning & Markdown exfil."),
+    CHAIN("/chain", "Vulnerability Chaining", "FASE 4 • ESCALATION", "Rangkai beberapa celah Low/Medium menjadi dampak Critical/High nyata."),
+    REPORT("/report", "Triage-Ready Report", "FASE 5 • CVSS 3.1", "Hitung CVSS v3.1 + susun laporan siap kirim HackerOne/Bugcrowd/Audit."),
+    PATCH("/patch", "Patch & WAF Guardrail", "FASE 5 • DEFENSE", "Sintesis kode patch aman, rule WAF, serta pagar guardrail AI/Agent.")
+}
+
+data class CvssMetricsInput(
+    val av: String = "N",    // N, A, L, P
+    val ac: String = "L",    // L, H
+    val pr: String = "N",    // N, L, H
+    val ui: String = "N",    // N, R
+    val scope: String = "U", // U, C
+    val conf: String = "H",  // N, L, H
+    val integ: String = "L", // N, L, H
+    val avail: String = "N"  // N, L, H
+)
+
+data class CvssScoreResult(
+    val score: Double,
+    val severityLabel: String,
+    val vectorString: String
+)
+
+data class ApexFinding(
+    val id: String,
+    val phase: String,
+    val title: String,
+    val category: String,
+    val severity: Severity,
+    val cvssVector: String,
+    val cvssScore: Double,
+    val evidence: String,
+    val nonDestructivePoc: String,
+    val impactAnalysis: String,
+    val remediationPatch: String
+)
+
+data class ApexChainLink(
+    val title: String,
+    val combinedSeverity: Severity,
+    val combinedCvss: Double,
+    val steps: List<String>,
+    val businessImpact: String
+)
+
+data class ApexLabPreset(
+    val id: String,
+    val label: String,
+    val command: ApexCommand,
+    val scope: String,
+    val stack: String,
+    val payload: String
+)
+
+data class ApexAnalysisReport(
+    val command: ApexCommand,
+    val scope: String,
+    val stack: String,
+    val highValueSurface: List<String>,
+    val workflowCommands: List<String>,
+    val findings: List<ApexFinding>,
+    val chains: List<ApexChainLink>,
+    val cvssSummary: CvssScoreResult,
+    val triageMarkdown: String,
+    val patchSnippet: String,
+    val wafGuardrailRules: List<String>
+)
+
 sealed interface ScanUiState<out T> {
     data object Idle : ScanUiState<Nothing>
     data object Loading : ScanUiState<Nothing>

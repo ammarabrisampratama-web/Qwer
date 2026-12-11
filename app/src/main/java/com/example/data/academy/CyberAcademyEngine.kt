@@ -4,8 +4,10 @@ import com.example.domain.model.CtfMission
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
+import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PhishingIndicator
+import com.example.domain.model.ReelVisualMode
 import com.example.domain.model.Severity
 import java.net.URI
 import java.util.Locale
@@ -298,6 +300,130 @@ class CyberAcademyEngine {
             samplePhishingUrl = "https://portal-kampus-verify.top/sso/login"
         )
     }
+
+    fun getHackerReels(): List<HackerReelEpisode> = listOf(
+        HackerReelEpisode(
+            id = "REEL_BRUTE",
+            creatorHandle = "@qwer.sec",
+            badgeTag = "EDUKASI HACKING • 01",
+            title = "Kenapa Password \"123456\" Jebol dalam 0.01 Detik?",
+            level = EducationLevel.SD_MI,
+            visualMode = ReelVisualMode.PASSWORD_CRACK,
+            captionSimple = "Mesin hacker menebak jutaan kata per detik! Pakai minimal 12 huruf + angka + simbol agar tidak bisa ditembus.",
+            captionPro = "Simulasi brute-force offline GPU (~100B hash/s SHA-256) vs entropi NIST SP 800-63B >= 72 bit.",
+            terminalScript = """
+                $ qwer-crack --target demo_akun
+                [TRY] "123456"        -> JEBOL! (0.01 detik)
+                [TRY] "rahasia123"    -> JEBOL! (0.4 detik)
+                [TRY] "Qwer!2026#Cy"  -> AMAN! (340 Miliar Tahun)
+                [SHA256] Digest terkunci & 2FA aktif!
+            """.trimIndent(),
+            defenseRule = "Jangan pakai tanggal lahir — gunakan minimal 12 karakter acak + 2FA.",
+            practiceLessonId = "CODE_SMA_1",
+            defaultLikes = 18400
+        ),
+        HackerReelEpisode(
+            id = "REEL_SQLI",
+            creatorHandle = "@qwer.appsec",
+            badgeTag = "SQL DEFENSE • 02",
+            title = "Trik Hacker Login Tanpa Password (' OR 1=1) & Cara Nutupnya!",
+            level = EducationLevel.KAMPUS,
+            visualMode = ReelVisualMode.SQL_INJECTION,
+            captionSimple = "Kalau kode web menggabung ketikan user langsung ke database, penjahat bisa menipu pintu login. Tutup pakai tanda '?'!",
+            captionPro = "CWE-89 SQL Injection via string concatenation vs PreparedStatement parameterized binding.",
+            terminalScript = """
+                # BAHAYA (Tanpa Pelindung):
+                SELECT * FROM users WHERE pass='' OR '1'='1'--'
+                [ALERT] Hacker lolos jadi ADMIN tanpa sandi!
+
+                # PERISAI QWER (Parameterized Query):
+                db.prepare("SELECT * FROM users WHERE pass = ?")
+                [SHIELD] Payload dianggap teks biasa -> DITOLAK!
+            """.trimIndent(),
+            defenseRule = "Selalu gunakan Prepared Statement (?) — jangan pernah gabung SQL dengan '+'!",
+            practiceLessonId = "CODE_KAMPUS_1",
+            defaultLikes = 24900
+        ),
+        HackerReelEpisode(
+            id = "REEL_SNIFF",
+            creatorHandle = "@qwer.net",
+            badgeTag = "WIFI SHIELD • 03",
+            title = "Bahaya WiFi Gratis Tanpa Gembok HTTPS (Packet Sniffing)",
+            level = EducationLevel.SMP,
+            visualMode = ReelVisualMode.PACKET_TLS,
+            captionSimple = "Di website http:// biasa, data ketikanmu terbaca jelas di udara. Pastikan selalu ada gembok https:// TLS!",
+            captionPro = "Inspeksi paket MITM plaintext HTTP/1.1 vs cipher suite terenkripsi TLS 1.3 ECDHE-AES-GCM.",
+            terminalScript = """
+                $ tcpdump -i wlan0 port 80
+                [HTTP POLOS] POST /login user=budi&pass=kopi123  <-- BOCOR!
+                ------------------------------------------------
+                $ tcpdump -i wlan0 port 443
+                [TLS 1.3] 0x9F 0xA4 0x7E 0x11 ... [TERENKRIPSI] <-- AMAN!
+            """.trimIndent(),
+            defenseRule = "Selalu wajibkan HTTPS + HSTS; jangan login akun penting lewat link http://.",
+            practiceLessonId = "SRV_SMA_1",
+            defaultLikes = 15200
+        ),
+        HackerReelEpisode(
+            id = "REEL_NMAP",
+            creatorHandle = "@qwer.server",
+            badgeTag = "PORT RECON • 04",
+            title = "Scan Pintu Server (Port 23 Telnet) & Kunci Pakai Firewall UFW",
+            level = EducationLevel.SMA_SMK,
+            visualMode = ReelVisualMode.PORT_SCAN,
+            captionSimple = "Server punya ribuan pintu port! Tutup pintu tua berbahaya seperti port 23 pakai satpam Firewall UFW.",
+            captionPro = "Least-privilege server hardening: identifikasi port terbuka via ss/nmap lalu blokir dengan UFW.",
+            terminalScript = """
+                $ ss -tulpn
+                443/tcp   HTTPS   [AMAN]
+                23/tcp    TELNET  [BAHAYA! Terbuka tanpa enkripsi]
+                $ ufw deny 23/tcp && ufw enable
+                [OK] Pintu 23 dikunci rapat! Firewall UFW AKTIF.
+            """.trimIndent(),
+            defenseRule = "Sisakan hanya port yang benar-benar dibutuhkan (443 HTTPS) & nyalakan UFW.",
+            practiceLessonId = "SRV_SMP_1",
+            defaultLikes = 21300
+        ),
+        HackerReelEpisode(
+            id = "REEL_PHISH",
+            creatorHandle = "@qwer.guard",
+            badgeTag = "ANTI-PHISHING • 05",
+            title = "Cara Bongkar Link Palsu Hadiah Kuota / Typo Domain 3 Detik!",
+            level = EducationLevel.SD_MI,
+            visualMode = ReelVisualMode.PHISHING_SCAN,
+            captionSimple = "Lihat huruf angka mirip huruf! 'g00gle' pakai angka nol, bukan huruf o. Jangan klik link iming-iming hadiah!",
+            captionPro = "Deteksi homograph/typosquatting, TLD berisiko (.xyz/.tk), dan trik kredensial '@'.",
+            terminalScript = """
+                SCAN: https://accounts.g00gle-security.tk/claim
+                [!] Typo Terdeteksi : "g00gle" (pakai angka 00!)
+                [!] Ekstensi Asing  : ".tk" (bukan google.com)
+                [!] Kata Pancingan  : "claim"
+                [VERDICT] RISIKO 92/100 -> JANGAN DIKLIK!
+            """.trimIndent(),
+            defenseRule = "Ketik alamat situs resmi secara manual; cek ejaan domain huruf per huruf.",
+            practiceLessonId = "CODE_SD_1",
+            defaultLikes = 31500
+        ),
+        HackerReelEpisode(
+            id = "REEL_XSS",
+            creatorHandle = "@qwer.dev",
+            badgeTag = "XSS SHIELD • 06",
+            title = "Jangan Pakai innerHTML! Skrip Jahat Bisa Curi Cookie Akunmu",
+            level = EducationLevel.SMP,
+            visualMode = ReelVisualMode.XSS_BLOCK,
+            captionSimple = "Memakai innerHTML bikin kode asing ikut jalan di layar. Ganti ke textContent supaya cuma tampil jadi tulisan aman!",
+            captionPro = "Mitigasi DOM XSS (OWASP A03 / CWE-79) dengan textContent + Content-Security-Policy.",
+            terminalScript = """
+                const bio = "<img src=x onerror=curiAkun()>";
+                // SALAH: element.innerHTML = bio;  -> SKRIP JALAN!
+                // BENAR: element.textContent = bio;
+                [DOM_SHIELD] Tag HTML dinetralkan menjadi teks polos!
+            """.trimIndent(),
+            defenseRule = "Gunakan textContent atau escaping HTML untuk semua teks input dari pengguna.",
+            practiceLessonId = "CODE_SMP_1",
+            defaultLikes = 19800
+        )
+    )
 
     fun rankForXp(xp: Int): String = when {
         xp >= 450 -> "CYBER SENTINEL"

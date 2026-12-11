@@ -2,8 +2,11 @@ package com.example
 
 import com.example.data.academy.CyberAcademyEngine
 import com.example.data.academy.CyberCodingEngine
+import com.example.data.apex.ApexRedTeamEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.server.ItServerThreatEngine
+import com.example.domain.model.ApexCommand
+import com.example.domain.model.CvssMetricsInput
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.VirtualServerDefenseState
 import org.junit.Assert.assertEquals
@@ -84,5 +87,37 @@ class CyberEnginesUnitTest {
         state = srv.executeTerminalCommand("server_tokens off", state)
         assertTrue(state.ufwActive && state.telnetBlocked && state.envProtected && state.nginxHidden)
         assertTrue(state.hardeningCompleted)
+    }
+
+    @Test
+    fun `hacker reels provide 6 ethical episodes linked to valid coding lessons`() {
+        val academy = CyberAcademyEngine()
+        val coding = CyberCodingEngine()
+        val lessonIds = coding.getLessons().map { it.id }.toSet()
+        val reels = academy.getHackerReels()
+        assertEquals(6, reels.size)
+        reels.forEach { reel ->
+            assertTrue("Script missing for ${reel.id}", reel.terminalScript.isNotBlank())
+            assertTrue("Defense rule missing for ${reel.id}", reel.defenseRule.isNotBlank())
+            assertTrue("Practice lesson missing for ${reel.id}: ${reel.practiceLessonId}", reel.practiceLessonId in lessonIds)
+        }
+    }
+
+    @Test
+    fun `apex red team engine computes cvss 3_1 detects ai llm flaws and escalates chains`() {
+        val apex = ApexRedTeamEngine()
+        val cvssCrit = apex.calculateCvss31(
+            CvssMetricsInput(av = "N", ac = "L", pr = "N", ui = "N", scope = "U", conf = "H", integ = "H", avail = "H")
+        )
+        assertEquals(9.8, cvssCrit.score, 0.01)
+        assertEquals("CRITICAL", cvssCrit.severityLabel)
+
+        val aiPreset = apex.presets.first { it.command == ApexCommand.AI_REDTEAM }
+        val aiReport = apex.analyze(ApexCommand.AI_REDTEAM, aiPreset.scope, aiPreset.stack, aiPreset.payload)
+        assertTrue(aiReport.findings.any { it.id == "APEX-LLM-01" })
+        assertTrue(aiReport.findings.any { it.id == "APEX-LLM-06" })
+        assertTrue(aiReport.chains.isNotEmpty())
+        assertTrue(aiReport.triageMarkdown.contains("[TRIAGE REPORT]"))
+        assertTrue(aiReport.triageMarkdown.contains("CVSS"))
     }
 }

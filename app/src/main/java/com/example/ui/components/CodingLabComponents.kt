@@ -1,6 +1,14 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -19,12 +27,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -44,6 +48,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,7 +72,6 @@ import com.example.ui.theme.SeverityMedium
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
-import kotlinx.coroutines.delay
 
 @Composable
 fun ViralAutoTypingTerminalCard(
@@ -81,21 +85,37 @@ fun ViralAutoTypingTerminalCard(
 
     LaunchedEffect(lesson.id, replayTrigger, speedMultiplier) {
         visibleChars = 0
-        val stepDelay = when (speedMultiplier) {
-            2 -> 10L
-            3 -> 1L
-            else -> 24L
+        val charsPerSec = when (speedMultiplier) {
+            2 -> 95f
+            3 -> 320f
+            else -> 44f
         }
-        val chunk = if (speedMultiplier == 3) 8 else 1
+        val startNanos = withFrameNanos { it }
         while (visibleChars < fullCode.length) {
-            delay(stepDelay)
-            visibleChars = (visibleChars + chunk).coerceAtMost(fullCode.length)
+            val now = withFrameNanos { it }
+            val elapsedSec = (now - startNanos) / 1_000_000_000f
+            visibleChars = (elapsedSec * charsPerSec).toInt().coerceIn(0, fullCode.length)
         }
     }
 
     val typedText = fullCode.substring(0, visibleChars)
     val isFinished = visibleChars >= fullCode.length
-    val progress = if (fullCode.isEmpty()) 1f else visibleChars.toFloat() / fullCode.length.toFloat()
+    val rawProgress = if (fullCode.isEmpty()) 1f else visibleChars.toFloat() / fullCode.length.toFloat()
+    val progress by animateFloatAsState(
+        targetValue = rawProgress,
+        animationSpec = tween(durationMillis = 120, easing = LinearEasing),
+        label = "coding_reel_progress"
+    )
+    val cursorPulse = rememberInfiniteTransition(label = "coding_cursor")
+    val cursorAlpha by cursorPulse.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(720, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "cursor_alpha"
+    )
 
     CyberCard(
         modifier = modifier,
@@ -150,7 +170,7 @@ fun ViralAutoTypingTerminalCard(
                 .padding(12.dp)
         ) {
             Text(
-                text = highlightCyberCode(typedText + if (!isFinished) " █" else ""),
+                text = highlightCyberCode(typedText + if (!isFinished && cursorAlpha > 0.45f) " █" else ""),
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -247,7 +267,7 @@ fun InteractiveCodingSandboxCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Code, contentDescription = null, tint = CyberCyan)
+                    Icon(CyberIcons.Code, contentDescription = null, tint = CyberCyan)
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
@@ -356,7 +376,7 @@ fun InteractiveCodingSandboxCard(
 
             TextButton(onClick = { showHint = !showHint }) {
                 Icon(
-                    imageVector = if (showHint) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    imageVector = if (showHint) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                     contentDescription = null,
                     tint = CyberCyan,
                     modifier = Modifier.size(16.dp)
@@ -374,7 +394,7 @@ fun InteractiveCodingSandboxCard(
             val borderClr = if (res.passed) CyberEmerald else SeverityMedium
             CyberCard(highlightColor = borderClr.copy(alpha = 0.7f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Terminal, contentDescription = null, tint = borderClr)
+                    Icon(CyberIcons.Terminal, contentDescription = null, tint = borderClr)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (res.passed) "OUTPUT TERMINAL • LOLOS UJI KEAMANAN" else "OUTPUT TERMINAL • PERLU PERBAIKAN",
@@ -424,7 +444,7 @@ fun InteractiveCodingSandboxCard(
     }
 }
 
-private fun highlightCyberCode(code: String): AnnotatedString = buildAnnotatedString {
+internal fun highlightCyberCode(code: String): AnnotatedString = buildAnnotatedString {
     val keywords = setOf(
         "for", "in", "range", "const", "let", "var", "print", "console", "log",
         "document", "true", "false", "SELECT", "FROM", "WHERE",
