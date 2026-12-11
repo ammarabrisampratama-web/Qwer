@@ -52,7 +52,8 @@ fun AcademyQuickLaunchBanner(
     rankTitle: String,
     onOpenAcademy: () -> Unit,
     onOpenServer: () -> Unit = onOpenAcademy,
-    onOpenApex: () -> Unit = onOpenAcademy
+    onOpenApex: () -> Unit = onOpenAcademy,
+    onOpenAi: () -> Unit = onOpenAcademy
 ) {
     CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
         Row(
@@ -68,13 +69,13 @@ fun AcademyQuickLaunchBanner(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
-                        text = "Akademi, IT Server & APEX Master",
+                        text = "Qwer AI, Akademi & APEX Master",
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Peta Dunia, Bug Bounty, AI Red Team • $academyXp XP ($rankTitle)",
+                        text = "Asisten AI, Peta Dunia & Bug Bounty • $academyXp XP ($rankTitle)",
                         style = MaterialTheme.typography.labelSmall,
                         color = CyberCyan
                     )
@@ -88,6 +89,20 @@ fun AcademyQuickLaunchBanner(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Button(
+                onClick = onOpenAi,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CyberCyan,
+                    contentColor = ObsidianVoid
+                ),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("open_ai_quick_button")
+            ) {
+                Icon(CyberIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Qwer AI", fontWeight = FontWeight.Bold)
+            }
             Button(
                 onClick = onOpenAcademy,
                 colors = ButtonDefaults.buttonColors(

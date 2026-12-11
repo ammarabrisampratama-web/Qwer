@@ -1,10 +1,13 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.academy.CyberAcademyEngine
 import com.example.data.academy.CyberCodingEngine
+import com.example.data.ai.QwerAiService
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.local.AuditReportEntity
 import com.example.data.local.AuthorizationPreferences
@@ -35,6 +38,10 @@ import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PasswordAuditResult
 import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
+import com.example.domain.model.QwerAiMessage
+import com.example.domain.model.QwerAiRole
+import com.example.domain.model.QwerAiStructuredBrief
+import com.example.domain.model.QwerAiUiState
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.SandboxRunResult
 import com.example.domain.model.ScanUiState
@@ -43,6 +50,9 @@ import com.example.domain.model.ServerHealthReport
 import com.example.domain.model.ThreatVectorCategory
 import com.example.domain.model.VirtualServerDefenseState
 import com.example.domain.model.WebAuditResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -69,6 +79,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         auditReportDao = QwerDatabase.getInstance(application).auditReportDao(),
         authPrefs = AuthorizationPreferences(application)
     )
+    private val aiService = QwerAiService()
 
     val isRoeConfirmed: StateFlow<Boolean> = repository.isRoeConfirmed.stateIn(
         scope = viewModelScope,
@@ -307,6 +318,33 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         )
     )
     val apexReport: StateFlow<ApexAnalysisReport> = _apexReport.asStateFlow()
+
+    // Qwer AI (Firebase AI Logic + App Check) states
+    private val welcomeAiMessage = QwerAiMessage(
+        id = "qwer_welcome",
+        role = QwerAiRole.MODEL,
+        text = "Halo! Saya Qwer AI. Tanyakan seputar keamanan web (OWASP), hardening server Linux, coding aman, analisis temuan Bug Bounty, atau lampirkan screenshot kode/log untuk dibedah."
+    )
+    private val _aiMessages = MutableStateFlow(listOf(welcomeAiMessage))
+    val aiMessages: StateFlow<List<QwerAiMessage>> = _aiMessages.asStateFlow()
+
+    private val _aiInput = MutableStateFlow("")
+    val aiInput: StateFlow<String> = _aiInput.asStateFlow()
+
+    private val _aiAttachedBitmap = MutableStateFlow<Bitmap?>(null)
+    val aiAttachedBitmap: StateFlow<Bitmap?> = _aiAttachedBitmap.asStateFlow()
+
+    private val _aiChatState = MutableStateFlow<QwerAiUiState>(QwerAiUiState.Idle)
+    val aiChatState: StateFlow<QwerAiUiState> = _aiChatState.asStateFlow()
+
+    private val _aiBriefTopicInput = MutableStateFlow("Hardening Nginx, HTTPS TLS 1.3 & Rate Limiting")
+    val aiBriefTopicInput: StateFlow<String> = _aiBriefTopicInput.asStateFlow()
+
+    private val _aiBriefState = MutableStateFlow<ScanUiState<QwerAiStructuredBrief>>(ScanUiState.Idle)
+    val aiBriefState: StateFlow<ScanUiState<QwerAiStructuredBrief>> = _aiBriefState.asStateFlow()
+
+    private var aiChatJob: Job? = null
+    private var aiBriefJob: Job? = null
 
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
@@ -669,7 +707,127 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAcademySubTab(tab: Int) {
-        _academySubTab.value = tab.coerceIn(0, 4)
+        _academySubTab.value = tab.coerceIn(0, 5)
+    }
+
+    // Qwer AI Actions
+    fun updateAiInput(value: String) {
+        _aiInput.value = value
+    }
+
+    fun attachAiBitmap(bitmap: Bitmap?) {
+        _aiAttachedBitmap.value = bitmap
+    }
+
+    fun updateAiBriefTopicInput(value: String) {
+        _aiBriefTopicInput.value = value
+    }
+
+    fun clearAiChat() {
+        aiChatJob?.cancel()
+        _aiMessages.value = listOf(welcomeAiMessage)
+        _aiAttachedBitmap.value = null
+        _aiChatState.value = QwerAiUiState.Idle
+    }
+
+    fun sendAiPrompt(overridePrompt: String? = null) {
+        val rawPrompt = (overridePrompt ?: _aiInput.value).trim()
+        val attached = _aiAttachedBitmap.value
+        if (rawPrompt.isEmpty() && attached == null) {
+            _snackbarEvents.tryEmit("Tulis pertanyaan atau lampirkan gambar terlebih dahulu.")
+            return
+        }
+        if (_aiChatState.value is QwerAiUiState.Loading || _aiChatState.value is QwerAiUiState.Streaming) {
+            return
+        }
+        val effectivePrompt = if (rawPrompt.isNotEmpty()) {
+            rawPrompt
+        } else {
+            "Analisis gambar ini dari sudut pandang keamanan siber, potensi risiko, dan perbaikannya."
+        }
+        val priorHistory = _aiMessages.value.filter { it.id != welcomeAiMessage.id }
+        val userMsg = QwerAiMessage(
+            id = "u_${System.currentTimeMillis()}",
+            role = QwerAiRole.USER,
+            text = effectivePrompt,
+            hasImage = attached != null
+        )
+        _aiMessages.value = _aiMessages.value + userMsg
+        if (overridePrompt == null) {
+            _aiInput.value = ""
+        }
+        _aiAttachedBitmap.value = null
+        _aiChatState.value = QwerAiUiState.Loading
+        appendTelemetry("[QWER_AI] Memproses prompt (${_selectedEducationLevel.value.label})...")
+
+        aiChatJob = viewModelScope.launch {
+            try {
+                val fullResponse = aiService.streamChatTurn(
+                    priorHistory = priorHistory,
+                    userPrompt = effectivePrompt,
+                    attachedImage = attached,
+                    levelContext = _selectedEducationLevel.value,
+                    onPartial = { partial ->
+                        _aiChatState.value = QwerAiUiState.Streaming(partial)
+                    }
+                )
+                if (fullResponse.isNotBlank()) {
+                    _aiMessages.value = _aiMessages.value + QwerAiMessage(
+                        id = "m_${System.currentTimeMillis()}",
+                        role = QwerAiRole.MODEL,
+                        text = fullResponse
+                    )
+                    _aiChatState.value = QwerAiUiState.Success(fullResponse)
+                    appendTelemetry("[QWER_AI_OK] Respons selesai (${fullResponse.length} karakter).")
+                } else {
+                    _aiChatState.value = QwerAiUiState.Error("Qwer AI tidak mengembalikan teks. Silakan coba lagi.")
+                }
+            } catch (e: TimeoutCancellationException) {
+                Log.e("QwerViewModel", "Qwer AI chat request timed out", e)
+                val msg = "Koneksi Qwer AI melebihi batas waktu. Periksa jaringan lalu coba lagi."
+                _aiChatState.value = QwerAiUiState.Error(msg)
+                appendTelemetry("[QWER_AI_TIMEOUT] $msg")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("QwerViewModel", "Qwer AI chat failed", e)
+                val msg = e.localizedMessage?.takeIf { it.isNotBlank() } ?: "Gagal menghubungi Qwer AI."
+                _aiChatState.value = QwerAiUiState.Error(msg)
+                appendTelemetry("[QWER_AI_ERR] $msg")
+            }
+        }
+    }
+
+    fun generateAiDefenseBrief(overrideTopic: String? = null) {
+        if (overrideTopic != null) {
+            _aiBriefTopicInput.value = overrideTopic
+        }
+        val topic = _aiBriefTopicInput.value.trim()
+        if (topic.isEmpty()) {
+            _snackbarEvents.tryEmit("Masukkan topik keamanan terlebih dahulu.")
+            return
+        }
+        if (_aiBriefState.value is ScanUiState.Loading) return
+        _aiBriefState.value = ScanUiState.Loading
+        appendTelemetry("[QWER_AI_BRIEF] Menyusun briefing terstruktur: $topic")
+
+        aiBriefJob = viewModelScope.launch {
+            try {
+                val brief = aiService.generateStructuredBrief(topic, _selectedEducationLevel.value)
+                _aiBriefState.value = ScanUiState.Success(brief)
+                appendTelemetry("[QWER_AI_BRIEF_OK] Briefing '${brief.title}' (${brief.riskLevel}) selesai.")
+            } catch (e: TimeoutCancellationException) {
+                Log.e("QwerViewModel", "Qwer AI structured brief timed out", e)
+                _aiBriefState.value = ScanUiState.Error("Permintaan ringkasan AI melebihi batas waktu.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("QwerViewModel", "Qwer AI structured brief failed", e)
+                _aiBriefState.value = ScanUiState.Error(
+                    e.localizedMessage?.takeIf { it.isNotBlank() } ?: "Gagal menyusun ringkasan terstruktur AI."
+                )
+            }
+        }
     }
 
     // APEX Master Actions

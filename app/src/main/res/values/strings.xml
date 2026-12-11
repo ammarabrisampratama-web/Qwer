@@ -26,4 +26,8 @@
     <string name="crypto_codec_tab">Codec</string>
     <string name="vault_empty_title">Brankas Postur Audit Kosong</string>
     <string name="vault_empty_desc">Eksekusi Audit Web atau Recon PTES pada target berizin, lalu arsipkan laporan eksekutif ke Brankas untuk memantau grafik tren postur keamanan.</string>
+    <string name="qwer_ai_title">Qwer AI • Asisten Siber &amp; Coding</string>
+    <string name="qwer_ai_subtitle">Didukung AI adaptif jenjang SD–Kampus • Audit, Server &amp; Foto Kode</string>
+    <string name="qwer_ai_input_label">Tanya Qwer AI (keamanan, server, kode, Bug Bounty)…</string>
+    <string name="qwer_ai_brief_title">Briefing Pertahanan Terstruktur (JSON)</string>
 </resources>

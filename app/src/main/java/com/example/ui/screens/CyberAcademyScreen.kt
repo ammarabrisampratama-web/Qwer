@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -54,6 +55,9 @@ import com.example.domain.model.GlobalThreatArc
 import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.PhishingAnalysisResult
+import com.example.domain.model.QwerAiMessage
+import com.example.domain.model.QwerAiStructuredBrief
+import com.example.domain.model.QwerAiUiState
 import com.example.domain.model.SandboxRunResult
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.ServerEduModule
@@ -69,6 +73,7 @@ import com.example.ui.components.HackerReelsFeedSection
 import com.example.ui.components.InteractiveCodingSandboxCard
 import com.example.ui.components.LinuxFirewallTerminalCard
 import com.example.ui.components.PulsingTelemetryDot
+import com.example.ui.components.QwerAiWorkbenchSection
 import com.example.ui.components.RealServerHealthMonitorCard
 import com.example.ui.components.ServerEduGuideCard
 import com.example.ui.components.SeverityBadge
@@ -123,6 +128,13 @@ fun CyberAcademyScreen(
     apexSelectedChains: Set<String>,
     apexCvssMetrics: CvssMetricsInput,
     apexReport: ApexAnalysisReport,
+    activeTargetHost: String,
+    aiMessages: List<QwerAiMessage>,
+    aiInput: String,
+    aiAttachedBitmap: Bitmap?,
+    aiChatState: QwerAiUiState,
+    aiBriefTopicInput: String,
+    aiBriefState: ScanUiState<QwerAiStructuredBrief>,
     onSelectSubTab: (Int) -> Unit,
     onSelectLevel: (EducationLevel) -> Unit,
     onPhishingUrlChanged: (String) -> Unit,
@@ -147,6 +159,12 @@ fun CyberAcademyScreen(
     onExecuteApexAnalysis: () -> Unit,
     onSaveApexToVault: () -> Unit,
     onShareMarkdown: (String) -> Unit,
+    onAiInputChanged: (String) -> Unit,
+    onAiAttachBitmap: (Bitmap?) -> Unit,
+    onSendAiPrompt: (String?) -> Unit,
+    onClearAiChat: () -> Unit,
+    onAiBriefTopicChanged: (String) -> Unit,
+    onGenerateAiBrief: (String?) -> Unit,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -229,6 +247,17 @@ fun CyberAcademyScreen(
                             modifier = Modifier.testTag("academy_subtab_general")
                         )
                         FilterChip(
+                            selected = activeSubTab == 5,
+                            onClick = { onSelectSubTab(5) },
+                            leadingIcon = { Icon(CyberIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            label = { Text("Qwer AI", style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CyberCyan.copy(alpha = 0.26f),
+                                selectedLabelColor = CyberCyan
+                            ),
+                            modifier = Modifier.testTag("academy_subtab_ai")
+                        )
+                        FilterChip(
                             selected = activeSubTab == 1,
                             onClick = { onSelectSubTab(1) },
                             leadingIcon = { Icon(CyberIcons.Code, contentDescription = null, modifier = Modifier.size(16.dp)) },
@@ -277,7 +306,29 @@ fun CyberAcademyScreen(
             }
         }
 
-        if (activeSubTab == 4) {
+        if (activeSubTab == 5) {
+            item {
+                StaggeredCyberReveal(index = 1) {
+                    QwerAiWorkbenchSection(
+                        selectedLevel = selectedLevel,
+                        activeTargetHost = activeTargetHost,
+                        messages = aiMessages,
+                        inputText = aiInput,
+                        attachedBitmap = aiAttachedBitmap,
+                        chatState = aiChatState,
+                        briefTopicInput = aiBriefTopicInput,
+                        briefState = aiBriefState,
+                        onInputChanged = onAiInputChanged,
+                        onAttachBitmap = onAiAttachBitmap,
+                        onSendPrompt = onSendAiPrompt,
+                        onClearChat = onClearAiChat,
+                        onBriefTopicChanged = onAiBriefTopicChanged,
+                        onGenerateBrief = onGenerateAiBrief,
+                        onCopied = onCopied
+                    )
+                }
+            }
+        } else if (activeSubTab == 4) {
             item {
                 StaggeredCyberReveal(index = 1) {
                     ApexRedTeamWorkbenchSection(

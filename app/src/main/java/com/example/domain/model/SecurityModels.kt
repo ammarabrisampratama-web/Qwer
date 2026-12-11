@@ -490,6 +490,32 @@ data class ApexAnalysisReport(
     val wafGuardrailRules: List<String>
 )
 
+enum class QwerAiRole { USER, MODEL }
+
+data class QwerAiMessage(
+    val id: String,
+    val role: QwerAiRole,
+    val text: String,
+    val hasImage: Boolean = false,
+    val timestampMillis: Long = System.currentTimeMillis()
+)
+
+data class QwerAiStructuredBrief(
+    val title: String,
+    val riskLevel: String,
+    val simpleSummary: String,
+    val actionSteps: List<String>,
+    val secureExample: String
+)
+
+sealed interface QwerAiUiState {
+    data object Idle : QwerAiUiState
+    data object Loading : QwerAiUiState
+    data class Streaming(val partialText: String) : QwerAiUiState
+    data class Success(val text: String) : QwerAiUiState
+    data class Error(val message: String) : QwerAiUiState
+}
+
 sealed interface ScanUiState<out T> {
     data object Idle : ScanUiState<Nothing>
     data object Loading : ScanUiState<Nothing>

@@ -979,4 +979,82 @@ object CyberIcons {
             close()
         }
     }
+
+    val AutoAwesome: ImageVector by lazy {
+        materialIcon("CyberIcons.AutoAwesome") {
+            moveTo(19f, 9f)
+            lineToRelative(1.25f, -2.75f)
+            lineTo(23f, 5f)
+            lineToRelative(-2.75f, -1.25f)
+            lineTo(19f, 1f)
+            lineToRelative(-1.25f, 2.75f)
+            lineTo(15f, 5f)
+            lineToRelative(2.75f, 1.25f)
+            lineTo(19f, 9f)
+            close()
+            moveTo(11.5f, 9.5f)
+            lineTo(9f, 4f)
+            lineTo(6.5f, 9.5f)
+            lineTo(1f, 12f)
+            lineToRelative(5.5f, 2.5f)
+            lineTo(9f, 20f)
+            lineToRelative(2.5f, -5.5f)
+            lineTo(17f, 12f)
+            lineToRelative(-5.5f, -2.5f)
+            close()
+            moveTo(19f, 15f)
+            lineToRelative(-1.25f, 2.75f)
+            lineTo(15f, 19f)
+            lineToRelative(2.75f, 1.25f)
+            lineTo(19f, 23f)
+            lineToRelative(1.25f, -2.75f)
+            lineTo(23f, 19f)
+            lineToRelative(-2.75f, -1.25f)
+            lineTo(19f, 15f)
+            close()
+        }
+    }
+
+    val PhotoLibrary: ImageVector by lazy {
+        materialIcon("CyberIcons.PhotoLibrary") {
+            moveTo(22f, 16f)
+            verticalLineTo(4f)
+            curveToRelative(0f, -1.1f, -0.9f, -2f, -2f, -2f)
+            horizontalLineTo(8f)
+            curveToRelative(-1.1f, 0f, -2f, 0.9f, -2f, 2f)
+            verticalLineToRelative(12f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            horizontalLineToRelative(12f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            close()
+            moveTo(11f, 12f)
+            lineToRelative(2.03f, 2.71f)
+            lineTo(16f, 11f)
+            lineToRelative(4f, 5f)
+            horizontalLineTo(8f)
+            lineToRelative(3f, -4f)
+            close()
+            moveTo(2f, 6f)
+            verticalLineToRelative(14f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            horizontalLineToRelative(14f)
+            verticalLineToRelative(-2f)
+            horizontalLineTo(4f)
+            verticalLineTo(6f)
+            horizontalLineTo(2f)
+            close()
+        }
+    }
+
+    val Send: ImageVector by lazy {
+        materialIcon("CyberIcons.Send") {
+            moveTo(2.01f, 21f)
+            lineTo(23f, 12f)
+            lineTo(2.01f, 3f)
+            lineTo(2f, 10f)
+            lineToRelative(15f, 2f)
+            lineToRelative(-15f, 2f)
+            close()
+        }
+    }
 }

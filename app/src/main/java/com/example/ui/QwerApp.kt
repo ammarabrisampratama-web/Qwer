@@ -179,6 +179,12 @@ fun QwerApp(
     val apexSelectedChains by viewModel.apexSelectedChains.collectAsStateWithLifecycle()
     val apexCvssMetrics by viewModel.apexCvssMetrics.collectAsStateWithLifecycle()
     val apexReport by viewModel.apexReport.collectAsStateWithLifecycle()
+    val aiMessages by viewModel.aiMessages.collectAsStateWithLifecycle()
+    val aiInput by viewModel.aiInput.collectAsStateWithLifecycle()
+    val aiAttachedBitmap by viewModel.aiAttachedBitmap.collectAsStateWithLifecycle()
+    val aiChatState by viewModel.aiChatState.collectAsStateWithLifecycle()
+    val aiBriefTopicInput by viewModel.aiBriefTopicInput.collectAsStateWithLifecycle()
+    val aiBriefState by viewModel.aiBriefState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { msg ->
@@ -347,6 +353,10 @@ fun QwerApp(
                                     viewModel.selectAcademySubTab(4)
                                     navigateTo(ROUTE_ACADEMY)
                                 },
+                                onOpenQwerAi = {
+                                    viewModel.selectAcademySubTab(5)
+                                    navigateTo(ROUTE_ACADEMY)
+                                },
                                 onCopied = viewModel::notifyCopied
                             )
                         }
@@ -430,6 +440,13 @@ fun QwerApp(
                                 apexSelectedChains = apexSelectedChains,
                                 apexCvssMetrics = apexCvssMetrics,
                                 apexReport = apexReport,
+                                activeTargetHost = targetInput.trim().ifBlank { "qwer.dev" },
+                                aiMessages = aiMessages,
+                                aiInput = aiInput,
+                                aiAttachedBitmap = aiAttachedBitmap,
+                                aiChatState = aiChatState,
+                                aiBriefTopicInput = aiBriefTopicInput,
+                                aiBriefState = aiBriefState,
                                 onSelectSubTab = viewModel::selectAcademySubTab,
                                 onSelectLevel = viewModel::selectEducationLevel,
                                 onPhishingUrlChanged = viewModel::updatePhishingUrlInput,
@@ -454,6 +471,12 @@ fun QwerApp(
                                 onExecuteApexAnalysis = viewModel::executeApexAnalysis,
                                 onSaveApexToVault = viewModel::saveCurrentApexToVault,
                                 onShareMarkdown = shareText,
+                                onAiInputChanged = viewModel::updateAiInput,
+                                onAiAttachBitmap = viewModel::attachAiBitmap,
+                                onSendAiPrompt = viewModel::sendAiPrompt,
+                                onClearAiChat = viewModel::clearAiChat,
+                                onAiBriefTopicChanged = viewModel::updateAiBriefTopicInput,
+                                onGenerateAiBrief = viewModel::generateAiDefenseBrief,
                                 onCopied = viewModel::notifyCopied
                             )
                         }
