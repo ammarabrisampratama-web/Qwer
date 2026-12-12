@@ -16,6 +16,7 @@ import com.example.domain.model.CvssScoreResult
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
+import com.example.domain.model.CyberConceptGuide
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
 import com.example.domain.model.EducationLevel
@@ -60,6 +61,7 @@ class SecurityRepository(
     val solvedCodingIds: Flow<Set<String>> = authPrefs.solvedCodingIds
     val checkedHygieneIds: Flow<Set<String>> = authPrefs.checkedHygieneIds
     val isServerHardened: Flow<Boolean> = authPrefs.isServerHardened
+    val isDarkTheme: Flow<Boolean> = authPrefs.isDarkTheme
 
     suspend fun confirmRoe(confirmed: Boolean) = authPrefs.setRoeConfirmed(confirmed)
     suspend fun addCustomTarget(target: String) = authPrefs.addCustomTarget(target)
@@ -67,6 +69,7 @@ class SecurityRepository(
     suspend fun markCtfSolved(id: String) = authPrefs.markCtfSolved(id)
     suspend fun markCodingSolved(id: String) = authPrefs.markCodingSolved(id)
     suspend fun markServerHardened() = authPrefs.markServerHardened()
+    suspend fun setDarkTheme(isDark: Boolean) = authPrefs.setDarkTheme(isDark)
     suspend fun toggleHygieneItem(id: String) = authPrefs.toggleHygieneItem(id)
 
     suspend fun runWebAudit(
@@ -121,6 +124,7 @@ class SecurityRepository(
 
     fun analyzePhishingUrl(url: String): PhishingAnalysisResult = academyEngine.analyzePhishingUrl(url)
     fun getCtfMissions(): List<CtfMission> = academyEngine.getCtfMissions()
+    fun getCoreConceptGuides(): List<CyberConceptGuide> = academyEngine.getCoreConceptGuides()
     fun getGlossaryTerms(): List<CyberTerm> = academyEngine.getGlossaryTerms()
     fun getHygieneChecklist(): List<Pair<String, String>> = academyEngine.getHygieneChecklist()
     fun getEducationModule(level: EducationLevel): EducationModule = academyEngine.getEducationModule(level)

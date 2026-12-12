@@ -35,10 +35,7 @@ import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberIcons
 import com.example.ui.components.PulsingTelemetryDot
 import com.example.ui.components.QwerAiWorkbenchSection
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 
 @Composable
 fun QwerAiScreen(
@@ -60,13 +57,14 @@ fun QwerAiScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            CyberCard(highlightColor = CyberCyan.copy(alpha = 0.6f)) {
+            CyberCard(highlightColor = colors.cyan.copy(alpha = 0.6f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -76,7 +74,7 @@ fun QwerAiScreen(
                         Icon(
                             imageVector = CyberIcons.AutoAwesome,
                             contentDescription = "Qwer AI Core",
-                            tint = CyberCyan,
+                            tint = colors.cyan,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -84,23 +82,23 @@ fun QwerAiScreen(
                             Text(
                                 text = "QWER AI // CYBER INTELLIGENCE",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary,
+                                color = colors.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "Asisten Siber, OSINT, IT Server, Coding Aman & Analisis Gambar",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CyberEmerald
+                                color = colors.emerald
                             )
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PulsingTelemetryDot(color = CyberCyan)
+                        PulsingTelemetryDot(color = colors.cyan)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "LIVE",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberCyan,
+                            color = colors.cyan,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -109,7 +107,7 @@ fun QwerAiScreen(
                 Text(
                     text = "Sesuaikan gaya penjelasan AI sesuai jenjang Anda:",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -129,8 +127,8 @@ fun QwerAiScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan
                             ),
                             modifier = Modifier.testTag("ai_screen_level_${level.name.lowercase()}")
                         )

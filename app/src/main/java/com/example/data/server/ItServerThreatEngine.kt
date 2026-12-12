@@ -277,10 +277,10 @@ class ItServerThreatEngine {
         EducationLevel.SD_MI -> ServerEduModule(
             level = level,
             headline = "Mengenal Komputer Server Seperti Perpustakaan Raksasa",
-            analogySimple = "Bayangkan Server adalah komputer super kuat yang menyala 24 jam penuh di ruangan ber-AC untuk mengirim video, game, dan halaman web ke HP kamu!",
+            analogySimple = "Bayangkan Server adalah komputer super kuat yang menyala 24 jam untuk mengirim video, game, dan halaman web ke HP kamu dengan aman.",
             points = listOf(
-                "Saat kamu mengetik alamat website (contoh: sekolah.sch.id), HP kamu mengetuk pintu Server lewat internet.",
-                "Pintu nomor 443 (HTTPS) adalah pintu aman bergembok. Pintu nomor 23 (Telnet) adalah pintu tua berbahaya yang harus ditutup.",
+                "Saat mengetik alamat website (contoh: sekolah.sch.id), HP kamu mengetuk pintu Server lewat internet.",
+                "Pintu 443 (HTTPS) adalah jalur aman bergembok. Pintu 23 (Telnet) adalah pintu tua tanpa gembok yang wajib ditutup.",
                 "Firewall (UFW) bertugas seperti satpam di depan gedung server yang hanya mengizinkan tamu baik masuk."
             ),
             keyPorts = listOf("443 = HTTPS Aman", "80 = HTTP Biasa", "22 = SSH Admin", "23 = Telnet (Tutup!)"),
@@ -289,11 +289,11 @@ class ItServerThreatEngine {
         EducationLevel.SMP -> ServerEduModule(
             level = level,
             headline = "Firewall UFW & Menutup Port Berbahaya di Server",
-            analogySimple = "Di server Linux, setiap layanan membuka 'jendela' (Port). Tugasmu memastikan jendela yang tidak dipakai dikunci dengan Firewall UFW.",
+            analogySimple = "Di server Linux, setiap layanan membuka satu pintu (Port). Tugas kita mengunci pintu yang tidak perlu memakai Firewall UFW.",
             points = listOf(
-                "Perintah 'ufw deny 23/tcp' menutup port Telnet lama agar penyusup tidak bisa masuk tanpa enkripsi.",
-                "Perintah 'ufw allow 443/tcp' membuka jalur web terenkripsi HTTPS bagi pengunjung sekolah.",
-                "Periksa koneksi aktif di server menggunakan perintah 'ss -tulpn' dan cek log serangan login lewat '/var/log/auth.log'."
+                "Kunci Pintu Lama: Perintah 'ufw deny 23/tcp' menutup port Telnet agar data login tidak melintas tanpa enkripsi.",
+                "Buka Jalur Aman: Perintah 'ufw allow 443/tcp' hanya membuka akses web HTTPS terenkripsi bagi pengunjung.",
+                "Pantau Aktivitas: Periksa port aktif dengan 'ss -tulpn' dan cek log serangan masuk di '/var/log/auth.log'."
             ),
             keyPorts = listOf("22/TCP = SSH", "80/443 = Web Nginx", "3306 = MySQL DB (Privat!)"),
             sampleCommand = "ufw enable"
@@ -301,11 +301,11 @@ class ItServerThreatEngine {
         EducationLevel.SMA_SMK -> ServerEduModule(
             level = level,
             headline = "Administrasi Linux, Izin File (.env), & Nginx Reverse Proxy",
-            analogySimple = "Admin IT SMA/SMK wajib menjaga file rahasia password database (.env) dengan chmod 600 dan menyembunyikan versi software Nginx agar hacker bingung.",
+            analogySimple = "Admin IT wajib menyimpan file rahasia database (.env) dengan izin pribadi chmod 600 dan menyembunyikan versi server agar penyerang tidak mudah menebak celah.",
             points = listOf(
-                "Jalankan 'chmod 600 .env' agar hanya pemilik akun server yang bisa membaca kunci API & database.",
-                "Aktifkan 'server_tokens off;' dan header HSTS di konfigurasi Nginx Reverse Proxy.",
-                "Gunakan Fail2Ban untuk memblokir otomatis alamat IP bot yang salah mengetik password SSH berkali-kali."
+                "Lindungi File Rahasia: Jalankan 'chmod 600 .env' agar hanya akun pemilik server yang dapat membaca kunci API & sandi database.",
+                "Sembunyikan Sidik Jari Web: Aktifkan 'server_tokens off;' dan header HSTS di konfigurasi Nginx Reverse Proxy.",
+                "Blokir Bot Otomatis: Gunakan Fail2Ban untuk memblokir alamat IP bot yang gagal login SSH berkali-kali."
             ),
             keyPorts = listOf("chmod 600 = Privat Pemilik", "Nginx 443 -> App 8080", "Fail2Ban = Anti Brute-Force"),
             sampleCommand = "chmod 600 .env"
@@ -313,11 +313,11 @@ class ItServerThreatEngine {
         EducationLevel.KAMPUS -> ServerEduModule(
             level = level,
             headline = "Hardening Docker, SSH Zero-Trust & SOC Telemetry",
-            analogySimple = "Di level Kampus & Industri, aplikasi dijalankan di dalam kontainer terisolasi (Docker non-root) dengan SSH key-only dan pemantauan ancaman global.",
+            analogySimple = "Di level Kampus & Industri, aplikasi berjalan di dalam kontainer terisolasi (Docker non-root) dengan SSH berbasis kunci kriptografi dan audit CVE berkala.",
             points = listOf(
-                "Selalu tambahkan 'USER appuser' di Dockerfile agar proses web tidak berjalan sebagai root jika terjadi celah RCE.",
-                "Matikan login root SSH ('PermitRootLogin no') dan wajibkan autentikasi berbasis Public Key Ed25519.",
-                "Padukan audit HTTP/TLS, DNSSEC, dan CISA KEV CVE patching rutin untuk menjaga SLA server kampus 99.9%."
+                "Prinsip Least Privilege: Tambahkan 'USER appuser' di Dockerfile agar proses web tidak pernah berjalan sebagai root.",
+                "SSH Tanpa Password: Matikan login root ('PermitRootLogin no') dan wajibkan autentikasi Public Key Ed25519.",
+                "Audit & Patch Rutin: Padukan cek HTTP/TLS, DNSSEC, dan katalog CISA KEV CVE untuk menutup celah kritis lebih cepat."
             ),
             keyPorts = listOf("Docker Non-Root", "SSH Ed25519 Only", "CISA KEV Patching", "DNSSEC + CAA"),
             sampleCommand = "fail2ban-client status"

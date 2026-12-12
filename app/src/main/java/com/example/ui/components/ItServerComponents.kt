@@ -70,20 +70,10 @@ import com.example.domain.model.LiveCveFeedItem
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.ServerEduModule
 import com.example.domain.model.ServerHealthReport
-import com.example.domain.model.Severity
 import com.example.domain.model.ThreatVectorCategory
 import com.example.domain.model.VirtualServerDefenseState
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityHigh
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
+import com.example.ui.theme.DarkCyberPalette
 
 @Composable
 fun GlobalThreatCommandMapCard(
@@ -95,6 +85,9 @@ fun GlobalThreatCommandMapCard(
     onSelectCategory: (ThreatVectorCategory) -> Unit,
     onRefreshFeed: () -> Unit
 ) {
+    val colors = CyberTheme.colors
+    val mapStage = DarkCyberPalette
+
     val filteredArcs = remember(arcs, selectedCategory) {
         if (selectedCategory == ThreatVectorCategory.ALL) arcs
         else arcs.filter { it.category == selectedCategory }
@@ -115,36 +108,36 @@ fun GlobalThreatCommandMapCard(
         label = "packet_phase"
     )
 
-    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.6f)) {
+    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.6f)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(CyberIcons.Public, contentDescription = null, tint = CyberEmerald)
+                Icon(CyberIcons.Public, contentDescription = null, tint = colors.emerald)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
                         text = "Peta Serangan Siber Dunia (SOC)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        color = colors.textPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "Simulasi Vektor Serangan Global + Data CVE Nyata",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberCyan
+                        color = colors.cyan
                     )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PulsingTelemetryDot(color = SeverityCritical)
+                PulsingTelemetryDot(color = colors.crit)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "LIVE RADAR",
                     style = MaterialTheme.typography.labelSmall,
-                    color = SeverityCritical,
+                    color = colors.crit,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -152,13 +145,12 @@ fun GlobalThreatCommandMapCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Top-Tier Holographic World Threat Map Canvas over generated SOC artwork
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(215.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .border(1.dp, CyberCyan.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                .border(1.dp, mapStage.cyan.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_threat_command_1796900633948),
@@ -172,9 +164,9 @@ fun GlobalThreatCommandMapCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                ObsidianVoid.copy(alpha = 0.25f),
-                                ObsidianVoid.copy(alpha = 0.45f),
-                                ObsidianVoid.copy(alpha = 0.72f)
+                                mapStage.voidBg.copy(alpha = 0.25f),
+                                mapStage.voidBg.copy(alpha = 0.45f),
+                                mapStage.voidBg.copy(alpha = 0.72f)
                             )
                         )
                     )
@@ -183,7 +175,6 @@ fun GlobalThreatCommandMapCard(
                 val w = size.width
                 val h = size.height
 
-                // Draw animated quadratic Bezier attack arcs + moving glowing pulse packet
                 filteredArcs.forEachIndexed { idx, arc ->
                     val p0 = Offset(arc.source.xRatio * w, arc.source.yRatio * h)
                     val p2 = Offset(arc.target.xRatio * w, arc.target.yRatio * h)
@@ -192,10 +183,10 @@ fun GlobalThreatCommandMapCard(
                     val p1 = Offset(midX, minOf(p0.y, p2.y) - lift)
 
                     val arcColor = when (arc.category) {
-                        ThreatVectorCategory.DDOS -> SeverityCritical
-                        ThreatVectorCategory.SSH_BRUTE -> SeverityMedium
-                        ThreatVectorCategory.WEB_SQLI -> CyberCyan
-                        else -> Color(0xFFFF7B54)
+                        ThreatVectorCategory.DDOS -> mapStage.crit
+                        ThreatVectorCategory.SSH_BRUTE -> mapStage.med
+                        ThreatVectorCategory.WEB_SQLI -> mapStage.cyan
+                        else -> mapStage.high
                     }
 
                     val path = Path().apply {
@@ -204,7 +195,7 @@ fun GlobalThreatCommandMapCard(
                     }
                     drawPath(
                         path = path,
-                        color = arcColor.copy(alpha = 0.55f),
+                        color = arcColor.copy(alpha = 0.6f),
                         style = Stroke(width = 2.4f, cap = StrokeCap.Round)
                     )
 
@@ -216,27 +207,25 @@ fun GlobalThreatCommandMapCard(
                     drawCircle(color = Color.White, radius = 4.2f, center = Offset(px, py))
                 }
 
-                // Draw pulsing global city SOC nodes
                 cities.forEachIndexed { idx, node ->
                     val pos = Offset(node.xRatio * w, node.yRatio * h)
                     val ringRadius = 6f + ((animPhase + idx * 0.13f) % 1f) * 14f
                     val ringAlpha = 1f - ((animPhase + idx * 0.13f) % 1f)
                     drawCircle(
-                        color = CyberEmerald.copy(alpha = ringAlpha * 0.65f),
+                        color = mapStage.emerald.copy(alpha = ringAlpha * 0.65f),
                         radius = ringRadius,
                         center = pos,
                         style = Stroke(width = 1.6f)
                     )
-                    drawCircle(color = CyberEmerald, radius = 4.5f, center = pos)
+                    drawCircle(color = mapStage.emerald, radius = 4.5f, center = pos)
                 }
             }
 
-            // Bottom telemetry overlay strip inside map
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .background(ObsidianVoid.copy(alpha = 0.82f))
+                    .background(mapStage.voidBg.copy(alpha = 0.85f))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -244,20 +233,19 @@ fun GlobalThreatCommandMapCard(
                 Text(
                     text = "Simulasi Aliran: ${filteredArcs.size} Vektor Aktif",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberEmerald,
+                    color = mapStage.emerald,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "Node: JKT • SGP • TYO • FRA • IAD",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberCyan
+                    color = mapStage.cyan
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Category Filter Chips
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -270,15 +258,16 @@ fun GlobalThreatCommandMapCard(
                     onClick = { onSelectCategory(cat) },
                     label = { Text(cat.label, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberCyan
+                        selectedContainerColor = colors.cyanDim,
+                        selectedLabelColor = colors.cyan,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     ),
                     modifier = Modifier.testTag("threat_filter_${cat.name.lowercase()}")
                 )
             }
         }
 
-        // Interactive route selector & Kid-Friendly + Pro Explainer
         if (filteredArcs.isNotEmpty()) {
             Spacer(modifier = Modifier.height(6.dp))
             Row(
@@ -298,8 +287,10 @@ fun GlobalThreatCommandMapCard(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = CyberEmerald.copy(alpha = 0.2f),
-                            selectedLabelColor = CyberEmerald
+                            selectedContainerColor = colors.emeraldDim,
+                            selectedLabelColor = colors.emerald,
+                            containerColor = colors.elevated,
+                            labelColor = colors.textSecondary
                         )
                     )
                 }
@@ -312,9 +303,9 @@ fun GlobalThreatCommandMapCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ObsidianVoid)
-                    .border(1.dp, CarbonBorder, RoundedCornerShape(10.dp))
-                    .padding(10.dp)
+                    .background(colors.codeBg)
+                    .border(1.dp, colors.border, RoundedCornerShape(10.dp))
+                    .padding(12.dp)
             ) {
                 Column {
                     Row(
@@ -325,7 +316,7 @@ fun GlobalThreatCommandMapCard(
                         Text(
                             text = "${arc.source.name} (${arc.source.country}) → ${arc.target.name} (${arc.target.country})",
                             style = MaterialTheme.typography.labelMedium,
-                            color = TextPrimary,
+                            color = colors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         SeverityBadge(arc.severity)
@@ -333,19 +324,19 @@ fun GlobalThreatCommandMapCard(
                     Text(
                         text = arc.protocolPort,
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberCyan
+                        color = colors.cyan
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "🐣 Mudah Dipahami: ${arc.simpleNote}",
+                        text = "Mudah Dipahami: ${arc.simpleNote}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.emerald
+                    )
+                    Text(
+                        text = "Info SOC Pro: ${arc.proNote}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = CyberEmerald
-                    )
-                    Text(
-                        text = "⚡ Info SOC Pro: ${arc.proNote}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(top = 2.dp)
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
             }
@@ -353,7 +344,6 @@ fun GlobalThreatCommandMapCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Real CISA KEV Global Vulnerability Feed
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -363,21 +353,21 @@ fun GlobalThreatCommandMapCard(
                 Text(
                     text = "Katalog Kerentanan Siber Dunia (CISA KEV)",
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = colors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 val isLive = liveCveFeed.any { it.isLiveFromFeed }
                 Text(
                     text = if (isLive) "Sumber resmi CISA Live Feed • Wajib dipatch di server" else "Katalog Terkurasi KEV (siap offline)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isLive) CyberEmerald else CyberCyan
+                    color = if (isLive) colors.emerald else colors.cyan
                 )
             }
             IconButton(onClick = onRefreshFeed, modifier = Modifier.size(48.dp)) {
                 if (isFeedLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CyberCyan, strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.cyan, strokeWidth = 2.dp)
                 } else {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Muat Ulang Feed CVE", tint = CyberCyan)
+                    Icon(Icons.Filled.Refresh, contentDescription = "Muat Ulang Feed CVE", tint = colors.cyan)
                 }
             }
         }
@@ -389,9 +379,9 @@ fun GlobalThreatCommandMapCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianVoid)
-                        .border(1.dp, CarbonBorder, RoundedCornerShape(10.dp))
-                        .padding(10.dp)
+                        .background(colors.codeBg)
+                        .border(1.dp, colors.border, RoundedCornerShape(10.dp))
+                        .padding(12.dp)
                 ) {
                     Column {
                         Row(
@@ -402,32 +392,33 @@ fun GlobalThreatCommandMapCard(
                             Text(
                                 text = cve.cveId,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = SeverityHigh,
+                                color = colors.high,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = cve.dateAdded,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted
+                                color = colors.textMuted
                             )
                         }
                         Text(
                             text = "${cve.vendorProduct} — ${cve.title}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = CyberCyan,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.cyan,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = cve.shortSummary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(top = 2.dp)
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(top = 4.dp)
                         )
                         Text(
-                            text = "🛡️ Mitigasi: ${cve.mitigation}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = CyberEmerald,
-                            modifier = Modifier.padding(top = 3.dp)
+                            text = "Mitigasi: ${cve.mitigation}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.emerald,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(top = 4.dp)
                         )
                     }
                 }
@@ -443,20 +434,22 @@ fun ServerEduGuideCard(
     onSelectLevel: (EducationLevel) -> Unit,
     onRunSampleCommand: (String) -> Unit
 ) {
-    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.52f)) {
+    val colors = CyberTheme.colors
+
+    CyberCard(highlightColor = colors.cyan.copy(alpha = 0.52f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(CyberIcons.Storage, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.Storage, contentDescription = null, tint = colors.cyan)
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
                     text = "Materi IT Server (SD/MI – Kampus)",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = "${selectedLevel.label} • ${selectedLevel.badge}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberEmerald
+                    color = colors.emerald
                 )
             }
         }
@@ -473,8 +466,10 @@ fun ServerEduGuideCard(
                     onClick = { onSelectLevel(level) },
                     label = { Text(level.label, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberCyan
+                        selectedContainerColor = colors.cyanDim,
+                        selectedLabelColor = colors.cyan,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     ),
                     modifier = Modifier.testTag("server_edu_${level.name.lowercase()}")
                 )
@@ -484,22 +479,22 @@ fun ServerEduGuideCard(
         Text(
             text = module.headline,
             style = MaterialTheme.typography.titleSmall,
-            color = CyberCyan,
+            color = colors.cyan,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "🐣 ${module.analogySimple}",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextPrimary
+            text = module.analogySimple,
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.textPrimary
         )
         Spacer(modifier = Modifier.height(8.dp))
         module.points.forEachIndexed { idx, point ->
             Text(
                 text = "${idx + 1}. $point",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                modifier = Modifier.padding(vertical = 2.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(vertical = 3.dp)
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -513,10 +508,10 @@ fun ServerEduGuideCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(CarbonElevated)
+                        .background(colors.elevated)
                         .padding(horizontal = 8.dp, vertical = 5.dp)
                 ) {
-                    Text(portInfo, style = MaterialTheme.typography.labelSmall, color = CyberEmerald)
+                    Text(portInfo, style = MaterialTheme.typography.labelSmall, color = colors.emerald)
                 }
             }
         }
@@ -524,8 +519,8 @@ fun ServerEduGuideCard(
         Button(
             onClick = { onRunSampleCommand(module.sampleCommand) },
             colors = ButtonDefaults.buttonColors(
-                containerColor = CyberCyan,
-                contentColor = ObsidianVoid
+                containerColor = colors.cyan,
+                contentColor = colors.onAccent
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -545,22 +540,23 @@ fun RealServerHealthMonitorCard(
     onHostChanged: (String) -> Unit,
     onCheckHealth: (String?) -> Unit
 ) {
+    val colors = CyberTheme.colors
     val samples = listOf("qwer.dev", "cloudflare.com", "github.com")
 
-    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
+    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.55f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(CyberIcons.HealthAndSafety, contentDescription = null, tint = CyberEmerald)
+            Icon(CyberIcons.HealthAndSafety, contentDescription = null, tint = colors.emerald)
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
                     text = "Cek Kesehatan & Status HTTP Server Asli",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = "Uji latensi nyata, HTTP/TLS, banner Server, SPF/DMARC & port layanan",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
                 )
             }
         }
@@ -572,12 +568,12 @@ fun RealServerHealthMonitorCard(
             label = { Text("Domain Server Berizin (cth: qwer.dev)") },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = CyberEmerald,
-                unfocusedBorderColor = CarbonBorder,
-                focusedLabelColor = CyberEmerald,
-                unfocusedLabelColor = TextSecondary,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary
+                focusedBorderColor = colors.emerald,
+                unfocusedBorderColor = colors.border,
+                focusedLabelColor = colors.emerald,
+                unfocusedLabelColor = colors.textSecondary,
+                focusedTextColor = colors.textPrimary,
+                unfocusedTextColor = colors.textPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -596,8 +592,10 @@ fun RealServerHealthMonitorCard(
                     onClick = { onCheckHealth(s) },
                     label = { Text(s, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberEmerald.copy(alpha = 0.2f),
-                        selectedLabelColor = CyberEmerald
+                        selectedContainerColor = colors.emeraldDim,
+                        selectedLabelColor = colors.emerald,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     )
                 )
             }
@@ -607,8 +605,8 @@ fun RealServerHealthMonitorCard(
             onClick = { onCheckHealth(null) },
             enabled = healthState !is ScanUiState.Loading,
             colors = ButtonDefaults.buttonColors(
-                containerColor = CyberEmerald,
-                contentColor = ObsidianVoid
+                containerColor = colors.emerald,
+                contentColor = colors.onAccent
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -616,7 +614,7 @@ fun RealServerHealthMonitorCard(
                 .testTag("run_server_health_button")
         ) {
             if (healthState is ScanUiState.Loading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = ObsidianVoid, strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.onAccent, strokeWidth = 2.dp)
             } else {
                 Icon(CyberIcons.Dns, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
@@ -635,24 +633,24 @@ fun RealServerHealthMonitorCard(
             is ScanUiState.Error -> {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = SeverityCritical)
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = colors.crit)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(healthState.message, style = MaterialTheme.typography.bodySmall, color = SeverityCritical)
+                    Text(healthState.message, style = MaterialTheme.typography.bodyMedium, color = colors.crit)
                 }
             }
             is ScanUiState.Success -> {
                 val r = healthState.data
                 val scoreColor = when {
-                    r.score >= 85 -> CyberEmerald
-                    r.score >= 65 -> SeverityMedium
-                    else -> SeverityCritical
+                    r.score >= 85 -> colors.emerald
+                    r.score >= 65 -> colors.med
+                    else -> colors.crit
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(ObsidianVoid)
+                        .background(colors.codeBg)
                         .border(1.dp, scoreColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                         .padding(12.dp)
                 ) {
@@ -665,7 +663,7 @@ fun RealServerHealthMonitorCard(
                             Text(
                                 text = "${r.host} • HTTP ${r.httpStatus}",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary,
+                                color = colors.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -677,17 +675,17 @@ fun RealServerHealthMonitorCard(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "🐣 ${r.simpleVerdict}",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = r.simpleVerdict,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = scoreColor
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         r.proNotes.forEach { note ->
                             Text(
                                 text = "• $note",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary,
-                                modifier = Modifier.padding(vertical = 1.5.dp)
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(vertical = 2.dp)
                             )
                         }
                     }
@@ -703,6 +701,7 @@ fun LinuxFirewallTerminalCard(
     serverState: VirtualServerDefenseState,
     onExecuteCommand: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     var cmdInput by remember { mutableStateOf("") }
     val quickCmds = listOf(
         "help",
@@ -715,36 +714,35 @@ fun LinuxFirewallTerminalCard(
         "clear"
     )
 
-    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.55f)) {
+    CyberCard(highlightColor = colors.cyan.copy(alpha = 0.55f)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(CyberIcons.Terminal, contentDescription = null, tint = CyberCyan)
+                Icon(CyberIcons.Terminal, contentDescription = null, tint = colors.cyan)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
                         text = "Simulasi Terminal Linux & Firewall",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                     Text(
                         text = "root@qwer-server:~# • Selesaikan 4 lapis keamanan server (+150 XP)",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald
+                        color = colors.emerald
                     )
                 }
             }
             if (serverState.hardeningCompleted) {
-                Icon(Icons.Filled.CheckCircle, contentDescription = "Server Aman", tint = CyberEmerald)
+                Icon(Icons.Filled.CheckCircle, contentDescription = "Server Aman", tint = colors.emerald)
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 4 Defense Indicators
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -759,7 +757,6 @@ fun LinuxFirewallTerminalCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Quick-tap SysAdmin Command Chips
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -772,8 +769,8 @@ fun LinuxFirewallTerminalCard(
                     onClick = { onExecuteCommand(q) },
                     label = { Text(q, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = CarbonElevated,
-                        labelColor = CyberCyan
+                        containerColor = colors.elevated,
+                        labelColor = colors.cyan
                     )
                 )
             }
@@ -781,22 +778,21 @@ fun LinuxFirewallTerminalCard(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Terminal Log Screen
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(ObsidianVoid)
-                .border(1.dp, CarbonBorder, RoundedCornerShape(12.dp))
+                .background(colors.codeBg)
+                .border(1.dp, colors.border, RoundedCornerShape(12.dp))
                 .padding(10.dp)
         ) {
             Column {
                 serverState.terminalHistory.takeLast(12).forEach { line ->
                     val clr = when {
-                        line.contains("[OK]") || line.contains("[MISSION_COMPLETE]") -> CyberEmerald
-                        line.contains("PERINGATAN") || line.contains("BAHAYA") -> SeverityCritical
-                        line.startsWith("root@qwer-server") -> CyberCyan
-                        else -> TextPrimary
+                        line.contains("[OK]") || line.contains("[MISSION_COMPLETE]") -> colors.emerald
+                        line.contains("PERINGATAN") || line.contains("BAHAYA") -> colors.crit
+                        line.startsWith("root@qwer-server") -> colors.cyan
+                        else -> colors.textPrimary
                     }
                     Text(
                         text = line,
@@ -826,12 +822,12 @@ fun LinuxFirewallTerminalCard(
                     }
                 }),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberEmerald,
-                    unfocusedBorderColor = CarbonBorder,
-                    focusedLabelColor = CyberEmerald,
-                    unfocusedLabelColor = TextSecondary,
-                    focusedTextColor = CyberEmerald,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = colors.emerald,
+                    unfocusedBorderColor = colors.border,
+                    focusedLabelColor = colors.emerald,
+                    unfocusedLabelColor = colors.textSecondary,
+                    focusedTextColor = colors.emerald,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -846,8 +842,8 @@ fun LinuxFirewallTerminalCard(
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberEmerald,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.emerald,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier
                     .height(54.dp)
@@ -861,8 +857,9 @@ fun LinuxFirewallTerminalCard(
 
 @Composable
 private fun DefenseFlagBadge(label: String, active: Boolean) {
-    val bg = if (active) CyberEmerald.copy(alpha = 0.16f) else SeverityMedium.copy(alpha = 0.14f)
-    val fg = if (active) CyberEmerald else SeverityMedium
+    val colors = CyberTheme.colors
+    val bg = if (active) colors.emerald.copy(alpha = 0.16f) else colors.med.copy(alpha = 0.14f)
+    val fg = if (active) colors.emerald else colors.med
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

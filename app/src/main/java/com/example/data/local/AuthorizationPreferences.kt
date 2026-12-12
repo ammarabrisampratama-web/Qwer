@@ -22,6 +22,7 @@ class AuthorizationPreferences(private val context: Context) {
     private val keySolvedCoding = stringSetPreferencesKey("solved_coding_ids")
     private val keyCheckedHygiene = stringSetPreferencesKey("checked_hygiene_ids")
     private val keyServerHardened = booleanPreferencesKey("server_hardening_completed")
+    private val keyDarkTheme = booleanPreferencesKey("is_dark_theme")
 
     val isRoeConfirmed: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
         prefs[keyRoeConfirmed] ?: false
@@ -49,6 +50,10 @@ class AuthorizationPreferences(private val context: Context) {
 
     val isServerHardened: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
         prefs[keyServerHardened] ?: false
+    }
+
+    val isDarkTheme: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
+        prefs[keyDarkTheme] ?: true
     }
 
     suspend fun setRoeConfirmed(confirmed: Boolean) {
@@ -96,6 +101,12 @@ class AuthorizationPreferences(private val context: Context) {
     suspend fun markServerHardened() {
         context.qwerDataStore.edit { prefs ->
             prefs[keyServerHardened] = true
+        }
+    }
+
+    suspend fun setDarkTheme(isDark: Boolean) {
+        context.qwerDataStore.edit { prefs ->
+            prefs[keyDarkTheme] = isDark
         }
     }
 

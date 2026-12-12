@@ -43,14 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.CyberTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
@@ -58,6 +51,7 @@ import kotlin.math.sin
 
 @Composable
 fun CyberMatrixGridBackground(modifier: Modifier = Modifier) {
+    val colors = CyberTheme.colors
     val transition = rememberInfiniteTransition(label = "cyber_grid")
     val scanY by transition.animateFloat(
         initialValue = 0f,
@@ -81,8 +75,8 @@ fun CyberMatrixGridBackground(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val spacing = 36.dp.toPx()
         val offsetY = gridDrift * spacing
-        val lineColor = CyberCyan.copy(alpha = 0.085f)
-        val nodeColor = CyberEmerald.copy(alpha = 0.14f)
+        val lineColor = colors.matrixLine
+        val nodeColor = colors.matrixNode
 
         var x = 0f
         while (x <= size.width) {
@@ -115,14 +109,13 @@ fun CyberMatrixGridBackground(modifier: Modifier = Modifier) {
             y += spacing
         }
 
-        // Moving tactical scanline beam
         val beamCenter = scanY * size.height
         val beamHeight = 150.dp.toPx()
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
                     Color.Transparent,
-                    CyberEmerald.copy(alpha = 0.11f),
+                    colors.emerald.copy(alpha = if (colors.isDark) 0.11f else 0.055f),
                     Color.Transparent
                 ),
                 startY = beamCenter - beamHeight / 2f,
@@ -140,6 +133,7 @@ fun TacticalRadarSweep(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val transition = rememberInfiniteTransition(label = "radar_sweep")
     val angleDeg by transition.animateFloat(
         initialValue = 0f,
@@ -162,7 +156,7 @@ fun TacticalRadarSweep(
 
     CyberCard(
         modifier = modifier,
-        highlightColor = CyberEmerald.copy(alpha = 0.65f)
+        highlightColor = colors.emerald.copy(alpha = 0.65f)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -172,25 +166,22 @@ fun TacticalRadarSweep(
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val maxR = size.minDimension / 2f * 0.9f
 
-                // Concentric rings
                 listOf(0.35f, 0.68f, 1.0f).forEach { f ->
                     drawCircle(
-                        color = CyberEmerald.copy(alpha = 0.28f),
+                        color = colors.emerald.copy(alpha = 0.28f),
                         radius = maxR * f,
                         center = center,
                         style = Stroke(width = 1.dp.toPx())
                     )
                 }
-                // Crosshairs
-                drawLine(CyberCyan.copy(alpha = 0.25f), Offset(center.x - maxR, center.y), Offset(center.x + maxR, center.y))
-                drawLine(CyberCyan.copy(alpha = 0.25f), Offset(center.x, center.y - maxR), Offset(center.x, center.y + maxR))
+                drawLine(colors.cyan.copy(alpha = 0.25f), Offset(center.x - maxR, center.y), Offset(center.x + maxR, center.y))
+                drawLine(colors.cyan.copy(alpha = 0.25f), Offset(center.x, center.y - maxR), Offset(center.x, center.y + maxR))
 
-                // Rotating sweep sector
                 drawArc(
                     brush = Brush.sweepGradient(
                         0f to Color.Transparent,
-                        0.78f to CyberEmerald.copy(alpha = 0.05f),
-                        1f to CyberEmerald.copy(alpha = 0.55f),
+                        0.78f to colors.emerald.copy(alpha = 0.05f),
+                        1f to colors.emerald.copy(alpha = 0.55f),
                         center = center
                     ),
                     startAngle = angleDeg - 65f,
@@ -205,20 +196,20 @@ fun TacticalRadarSweep(
                     x = center.x + (maxR * cos(rad)).toFloat(),
                     y = center.y + (maxR * sin(rad)).toFloat()
                 )
-                drawLine(CyberEmerald, center, edge, strokeWidth = 2.dp.toPx())
-                drawCircle(CyberCyan.copy(alpha = pulse), radius = 3.5.dp.toPx(), center = Offset(center.x + maxR * 0.45f, center.y - maxR * 0.35f))
-                drawCircle(CyberEmerald, radius = 3.dp.toPx(), center = center)
+                drawLine(colors.emerald, center, edge, strokeWidth = 2.dp.toPx())
+                drawCircle(colors.cyan.copy(alpha = pulse), radius = 3.5.dp.toPx(), center = Offset(center.x + maxR * 0.45f, center.y - maxR * 0.35f))
+                drawCircle(colors.emerald, radius = 3.dp.toPx(), center = center)
             }
 
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PulsingTelemetryDot(color = CyberEmerald)
+                    PulsingTelemetryDot(color = colors.emerald)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "ACTIVE TELEMETRY",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -226,12 +217,12 @@ fun TacticalRadarSweep(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = colors.textMuted
                 )
             }
         }
@@ -267,6 +258,7 @@ fun LiveTelemetryTerminal(
     isScanning: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val transition = rememberInfiniteTransition(label = "cursor_blink")
     val cursorAlpha by transition.animateFloat(
         initialValue = 0f,
@@ -282,8 +274,8 @@ fun LiveTelemetryTerminal(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(ObsidianVoid.copy(alpha = 0.94f))
-            .border(1.dp, CarbonBorder.copy(alpha = 0.85f), MaterialTheme.shapes.medium)
+            .background(colors.codeBg)
+            .border(1.dp, colors.border.copy(alpha = 0.85f), MaterialTheme.shapes.medium)
             .padding(12.dp)
     ) {
         Row(
@@ -292,29 +284,29 @@ fun LiveTelemetryTerminal(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PulsingTelemetryDot(color = if (isScanning) CyberEmerald else CyberCyan)
+                PulsingTelemetryDot(color = if (isScanning) colors.emerald else colors.cyan)
                 Spacer(modifier = Modifier.width(7.dp))
                 Text(
                     text = "QWER // LIVE TELEMETRY STREAM",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberCyan,
+                    color = colors.cyan,
                     fontWeight = FontWeight.Bold
                 )
             }
             Text(
                 text = if (isScanning) "RUNNING" else "READY",
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isScanning) CyberEmerald else TextMuted
+                color = if (isScanning) colors.emerald else colors.textMuted
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
         val visibleLogs = logs.takeLast(6)
         visibleLogs.forEachIndexed { idx, line ->
             val lineColor = when {
-                line.contains("ERR") || line.contains("FAIL") -> SeverityCritical
-                line.contains("WARN") || line.contains("REVOKED") -> SeverityMedium
-                line.contains("COMPLETE") || line.contains("VERIFIED") || line.contains("DONE") -> CyberEmerald
-                else -> TextPrimary.copy(alpha = 0.88f)
+                line.contains("ERR") || line.contains("FAIL") -> colors.crit
+                line.contains("WARN") || line.contains("REVOKED") -> colors.med
+                line.contains("COMPLETE") || line.contains("VERIFIED") || line.contains("DONE") || line.contains("_OK") -> colors.emerald
+                else -> colors.textPrimary.copy(alpha = 0.9f)
             }
             val isLast = idx == visibleLogs.lastIndex
             Text(
@@ -328,7 +320,7 @@ fun LiveTelemetryTerminal(
             Text(
                 text = "> Initializing telemetry pipeline" + if (cursorAlpha > 0.5f) " █" else "",
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberEmerald
+                color = colors.emerald
             )
         }
     }

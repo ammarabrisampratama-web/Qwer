@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
-import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,16 +45,10 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.AuditReportEntity
 import com.example.ui.components.CyberCard
+import com.example.ui.components.CyberIcons
 import com.example.ui.components.ScoreTrendChart
 import com.example.ui.components.StaggeredCyberReveal
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -68,6 +62,8 @@ fun VaultScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
+
     if (reports.isEmpty()) {
         Box(
             modifier = modifier
@@ -75,7 +71,7 @@ fun VaultScreen(
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            CyberCard(highlightColor = CyberCyan.copy(alpha = 0.4f)) {
+            CyberCard(highlightColor = colors.cyan.copy(alpha = 0.4f)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -85,21 +81,21 @@ fun VaultScreen(
                     Icon(
                         imageVector = CyberIcons.FolderSpecial,
                         contentDescription = null,
-                        tint = CyberCyan,
+                        tint = colors.cyan,
                         modifier = Modifier.size(52.dp)
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = stringResource(R.string.vault_empty_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        color = colors.textPrimary,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.vault_empty_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -121,7 +117,7 @@ fun VaultScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+            CyberCard(highlightColor = colors.emerald.copy(alpha = 0.45f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,21 +127,21 @@ fun VaultScreen(
                         Text(
                             text = "Brankas Laporan & Tren (${reports.size})",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Text(
                             text = "Rata-rata skor postur: $avgScore/100",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = CyberEmerald
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.emerald
                         )
                     }
                     TextButton(
                         onClick = onClearVault,
                         modifier = Modifier.testTag("clear_vault_button")
                     ) {
-                        Icon(CyberIcons.DeleteSweep, contentDescription = null, tint = SeverityCritical)
+                        Icon(CyberIcons.DeleteSweep, contentDescription = null, tint = colors.crit)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Bersihkan", color = SeverityCritical)
+                        Text("Bersihkan", color = colors.crit)
                     }
                 }
             }
@@ -179,15 +175,16 @@ private fun VaultReportCard(
     onShare: () -> Unit,
     onCopied: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     var expanded by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val dateStr = remember(report.timestampMillis) {
         SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.US).format(Date(report.timestampMillis))
     }
     val scoreColor = when {
-        report.score >= 85 -> CyberEmerald
-        report.score >= 65 -> SeverityMedium
-        else -> SeverityCritical
+        report.score >= 85 -> colors.emerald
+        report.score >= 65 -> colors.med
+        else -> colors.crit
     }
 
     CyberCard {
@@ -217,23 +214,23 @@ private fun VaultReportCard(
                 Text(
                     text = report.targetHost,
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = "${report.scanType} • ${report.tlsProtocol} • ${report.score}/100",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberCyan
+                    color = colors.cyan
                 )
                 Text(
                     text = "${report.summary} • $dateStr",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = colors.textMuted
                 )
             }
             Icon(
                 imageVector = if (expanded) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                 contentDescription = "Buka Detail Laporan",
-                tint = TextSecondary
+                tint = colors.textSecondary
             )
         }
 
@@ -242,11 +239,12 @@ private fun VaultReportCard(
                 Text(
                     text = report.detailedMarkdown,
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextPrimary,
+                    color = colors.textPrimary,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianVoid)
+                        .background(colors.codeBg)
+                        .border(1.dp, colors.border.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
                         .padding(12.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -261,19 +259,19 @@ private fun VaultReportCard(
                         },
                         modifier = Modifier.testTag("copy_vault_report_${report.id}")
                     ) {
-                        Icon(CyberIcons.ContentCopy, contentDescription = "Salin Laporan", tint = CyberCyan)
+                        Icon(CyberIcons.ContentCopy, contentDescription = "Salin Laporan", tint = colors.cyan)
                     }
                     IconButton(
                         onClick = onShare,
                         modifier = Modifier.testTag("share_vault_report_${report.id}")
                     ) {
-                        Icon(Icons.Filled.Share, contentDescription = "Bagikan Laporan", tint = CyberEmerald)
+                        Icon(Icons.Filled.Share, contentDescription = "Bagikan Laporan", tint = colors.emerald)
                     }
                     IconButton(
                         onClick = onDelete,
                         modifier = Modifier.testTag("delete_vault_report_${report.id}")
                     ) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Hapus Laporan", tint = SeverityCritical)
+                        Icon(Icons.Filled.Delete, contentDescription = "Hapus Laporan", tint = colors.crit)
                     }
                 }
             }

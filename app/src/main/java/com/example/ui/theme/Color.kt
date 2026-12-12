@@ -1,23 +1,83 @@
 package com.example.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-val ObsidianVoid = Color(0xFF070B12)
-val CarbonSurface = Color(0xFF0D1420)
-val CarbonElevated = Color(0xFF141E30)
-val CarbonBorder = Color(0xFF22314A)
+@Immutable
+data class CyberPalette(
+    val isDark: Boolean,
+    val voidBg: Color,
+    val surface: Color,
+    val elevated: Color,
+    val codeBg: Color,
+    val terminalBg: Color,
+    val terminalText: Color,
+    val border: Color,
+    val emerald: Color,
+    val emeraldDim: Color,
+    val cyan: Color,
+    val cyanDim: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val textMuted: Color,
+    val onAccent: Color,
+    val crit: Color,
+    val high: Color,
+    val med: Color,
+    val low: Color,
+    val pass: Color,
+    val matrixLine: Color,
+    val matrixNode: Color
+)
 
-val CyberEmerald = Color(0xFF00E5A3)
-val CyberEmeraldDim = Color(0xFF0A3D31)
-val CyberCyan = Color(0xFF38BDF8)
-val CyberCyanDim = Color(0xFF0E344A)
+val DarkCyberPalette = CyberPalette(
+    isDark = true,
+    voidBg = Color(0xFF060A10),
+    surface = Color(0xFF0D1420),
+    elevated = Color(0xFF141E30),
+    codeBg = Color(0xFF05080E),
+    terminalBg = Color(0xFF05080E),
+    terminalText = Color(0xFFE2E8F0),
+    border = Color(0xFF22314A),
+    emerald = Color(0xFF00E5A3),
+    emeraldDim = Color(0xFF0A3D31),
+    cyan = Color(0xFF38BDF8),
+    cyanDim = Color(0xFF0E344A),
+    textPrimary = Color(0xFFF1F5F9),
+    textSecondary = Color(0xFF94A3B8),
+    textMuted = Color(0xFF64748B),
+    onAccent = Color(0xFF070B12),
+    crit = Color(0xFFFF4D6D),
+    high = Color(0xFFFF7B54),
+    med = Color(0xFFF59E0B),
+    low = Color(0xFF38BDF8),
+    pass = Color(0xFF00E5A3),
+    matrixLine = Color(0xFF38BDF8).copy(alpha = 0.085f),
+    matrixNode = Color(0xFF00E5A3).copy(alpha = 0.18f)
+)
 
-val TextPrimary = Color(0xFFF1F5F9)
-val TextSecondary = Color(0xFF94A3B8)
-val TextMuted = Color(0xFF64748B)
-
-val SeverityCritical = Color(0xFFFF4D6D)
-val SeverityHigh = Color(0xFFFF7B54)
-val SeverityMedium = Color(0xFFF59E0B)
-val SeverityLow = Color(0xFF38BDF8)
-val SeverityPass = Color(0xFF00E5A3)
+val LightCyberPalette = CyberPalette(
+    isDark = false,
+    voidBg = Color(0xFFF3F6FA),
+    surface = Color(0xFFFFFFFF),
+    elevated = Color(0xFFE8EEF5),
+    codeBg = Color(0xFFEDF2F8),
+    terminalBg = Color(0xFF0B1220),
+    terminalText = Color(0xFFE2E8F0),
+    border = Color(0xFFCBD5E1),
+    emerald = Color(0xFF047857),
+    emeraldDim = Color(0xFFD1FAE5),
+    cyan = Color(0xFF0369A1),
+    cyanDim = Color(0xFFE0F2FE),
+    textPrimary = Color(0xFF0F172A),
+    textSecondary = Color(0xFF475569),
+    textMuted = Color(0xFF64748B),
+    onAccent = Color(0xFFFFFFFF),
+    crit = Color(0xFFDC2626),
+    high = Color(0xFFEA580C),
+    med = Color(0xFFB45309),
+    low = Color(0xFF0284C7),
+    pass = Color(0xFF047857),
+    matrixLine = Color(0xFF0369A1).copy(alpha = 0.06f),
+    matrixNode = Color(0xFF047857).copy(alpha = 0.14f)
+)

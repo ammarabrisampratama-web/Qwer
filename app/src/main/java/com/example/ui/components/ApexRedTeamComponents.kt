@@ -49,17 +49,7 @@ import com.example.domain.model.ApexAnalysisReport
 import com.example.domain.model.ApexCommand
 import com.example.domain.model.ApexLabPreset
 import com.example.domain.model.CvssMetricsInput
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityHigh
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -83,39 +73,39 @@ fun ApexRedTeamWorkbenchSection(
     onShareMarkdown: (String) -> Unit,
     onCopied: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     val clipboard = LocalClipboardManager.current
     var showTriageMarkdown by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Header & Ethical Scope Banner
-        CyberCard(highlightColor = SeverityCritical.copy(alpha = 0.55f)) {
+        CyberCard(highlightColor = colors.crit.copy(alpha = 0.55f)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(CyberIcons.Radar, contentDescription = "APEX Workbench", tint = CyberEmerald)
+                    Icon(CyberIcons.Radar, contentDescription = "APEX Workbench", tint = colors.emerald)
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
                             text = "APEX Bug Bounty & AI Red Team Master",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary,
+                            color = colors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "5-Phase Methodology • OWASP LLM Top 10 • CVSS v3.1 • Triage Report",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberCyan
+                            color = colors.cyan
                         )
                     }
                 }
                 val cvssColor = when {
-                    report.cvssSummary.score >= 9.0 -> SeverityCritical
-                    report.cvssSummary.score >= 7.0 -> SeverityHigh
-                    report.cvssSummary.score >= 4.0 -> SeverityMedium
-                    else -> CyberEmerald
+                    report.cvssSummary.score >= 9.0 -> colors.crit
+                    report.cvssSummary.score >= 7.0 -> colors.high
+                    report.cvssSummary.score >= 4.0 -> colors.med
+                    else -> colors.emerald
                 }
                 Box(
                     modifier = Modifier
@@ -135,16 +125,15 @@ fun ApexRedTeamWorkbenchSection(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Etika Wajib: Khusus program Bug Bounty in-scope, pentest berizin, dan lab legal (HTB/PortSwigger/TryHackMe/CTF). PoC minimal & non-destruktif.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(10.dp))
 
-            // 7 Slash Quick Commands
             Text(
                 text = "PERINTAH CEPAT (SLASH WORKFLOW)",
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberEmerald,
+                color = colors.emerald,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -166,10 +155,10 @@ fun ApexRedTeamWorkbenchSection(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                            selectedLabelColor = CyberEmerald,
-                            containerColor = CarbonElevated,
-                            labelColor = TextSecondary
+                            selectedContainerColor = colors.emeraldDim,
+                            selectedLabelColor = colors.emerald,
+                            containerColor = colors.elevated,
+                            labelColor = colors.textSecondary
                         ),
                         modifier = Modifier.testTag("apex_cmd_${cmd.name.lowercase()}")
                     )
@@ -179,16 +168,15 @@ fun ApexRedTeamWorkbenchSection(
             Text(
                 text = "${activeCommand.phaseLabel} — ${activeCommand.summary}",
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberCyan
+                color = colors.cyan
             )
         }
 
-        // Structured Target & Artifact Input Card
-        CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
+        CyberCard(highlightColor = colors.cyan.copy(alpha = 0.45f)) {
             Text(
                 text = "Preset Lab Legal & Data Bedah",
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(6.dp))
             Row(
@@ -203,8 +191,10 @@ fun ApexRedTeamWorkbenchSection(
                         onClick = { onLoadPreset(preset) },
                         label = { Text(preset.label, style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
-                            selectedLabelColor = CyberCyan
+                            selectedContainerColor = colors.cyanDim,
+                            selectedLabelColor = colors.cyan,
+                            containerColor = colors.elevated,
+                            labelColor = colors.textSecondary
                         ),
                         modifier = Modifier.testTag("apex_preset_${preset.id.lowercase()}")
                     )
@@ -217,12 +207,12 @@ fun ApexRedTeamWorkbenchSection(
                 label = { Text("Ruang Lingkup (In-Scope / Lab)") },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberEmerald,
-                    unfocusedBorderColor = CarbonBorder,
-                    focusedLabelColor = CyberEmerald,
-                    unfocusedLabelColor = TextSecondary,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = colors.emerald,
+                    unfocusedBorderColor = colors.border,
+                    focusedLabelColor = colors.emerald,
+                    unfocusedLabelColor = colors.textSecondary,
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -235,12 +225,12 @@ fun ApexRedTeamWorkbenchSection(
                 label = { Text("Teknologi / Stack (Node, LLM, Cloud, OAuth, dll)") },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberCyan,
-                    unfocusedBorderColor = CarbonBorder,
-                    focusedLabelColor = CyberCyan,
-                    unfocusedLabelColor = TextSecondary,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = colors.cyan,
+                    unfocusedBorderColor = colors.border,
+                    focusedLabelColor = colors.cyan,
+                    unfocusedLabelColor = colors.textSecondary,
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -254,12 +244,12 @@ fun ApexRedTeamWorkbenchSection(
                 minLines = 4,
                 maxLines = 8,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberEmerald,
-                    unfocusedBorderColor = CarbonBorder,
-                    focusedLabelColor = CyberEmerald,
-                    unfocusedLabelColor = TextSecondary,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = colors.emerald,
+                    unfocusedBorderColor = colors.border,
+                    focusedLabelColor = colors.emerald,
+                    unfocusedLabelColor = colors.textSecondary,
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -269,8 +259,8 @@ fun ApexRedTeamWorkbenchSection(
             Button(
                 onClick = onExecuteAnalysis,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberEmerald,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.emerald,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -283,16 +273,15 @@ fun ApexRedTeamWorkbenchSection(
             }
         }
 
-        // Phase 1: High-Value Attack Surface & Recon Workflow
         if (activeCommand == ApexCommand.RECON || report.highValueSurface.isNotEmpty()) {
-            CyberCard(highlightColor = CyberCyan.copy(alpha = 0.4f)) {
+            CyberCard(highlightColor = colors.cyan.copy(alpha = 0.4f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(CyberIcons.Dns, contentDescription = null, tint = CyberCyan)
+                    Icon(CyberIcons.Dns, contentDescription = null, tint = colors.cyan)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Fase 1: Attack Surface & Recon Workflow",
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -301,7 +290,7 @@ fun ApexRedTeamWorkbenchSection(
                         text = "• $target",
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
-                        color = CyberCyan,
+                        color = colors.cyan,
                         modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
@@ -314,22 +303,21 @@ fun ApexRedTeamWorkbenchSection(
             }
         }
 
-        // Phase 2 & 3: Findings (Web, API, Logic, AI/LLM Red Team)
-        CyberCard(highlightColor = SeverityHigh.copy(alpha = 0.45f)) {
+        CyberCard(highlightColor = colors.high.copy(alpha = 0.45f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(CyberIcons.Assessment, contentDescription = null, tint = SeverityHigh)
+                Icon(CyberIcons.Assessment, contentDescription = null, tint = colors.high)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Temuan Teknis & PoC Non-Destruktif (${report.findings.size})",
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             report.findings.forEachIndexed { idx, finding ->
                 if (idx > 0) {
                     HorizontalDivider(
-                        color = CarbonBorder,
+                        color = colors.border,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
@@ -342,54 +330,53 @@ fun ApexRedTeamWorkbenchSection(
                         Text(
                             text = finding.title,
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Text(
                             text = "${finding.phase} • ${finding.category} • CVSS ${finding.cvssScore}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberCyan
+                            color = colors.cyan
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     SeverityBadge(finding.severity)
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Bukti: ${finding.evidence}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "PoC Aman: ${finding.nonDestructivePoc}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CyberEmerald
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.emerald
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Mitigasi: ${finding.remediationPatch}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = colors.textMuted
                 )
             }
         }
 
-        // Phase 4: Vulnerability Chaining Matrix
-        CyberCard(highlightColor = SeverityCritical.copy(alpha = 0.42f)) {
+        CyberCard(highlightColor = colors.crit.copy(alpha = 0.42f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(CyberIcons.AccountTree, contentDescription = null, tint = SeverityCritical)
+                Icon(CyberIcons.AccountTree, contentDescription = null, tint = colors.crit)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Fase 4: Vulnerability Chaining & Escalation",
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Pilih 2+ temuan kecil untuk menyimulasikan rantai eskalasi ke dampak High/Critical:",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
             FlowRow(
@@ -403,8 +390,10 @@ fun ApexRedTeamWorkbenchSection(
                         onClick = { onToggleChainSignal(signal) },
                         label = { Text(signal, style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = SeverityCritical.copy(alpha = 0.22f),
-                            selectedLabelColor = SeverityCritical
+                            selectedContainerColor = colors.crit.copy(alpha = 0.18f),
+                            selectedLabelColor = colors.crit,
+                            containerColor = colors.elevated,
+                            labelColor = colors.textSecondary
                         ),
                         modifier = Modifier.testTag("apex_chain_${signal.take(12).lowercase().replace(" ", "_")}")
                     )
@@ -414,8 +403,8 @@ fun ApexRedTeamWorkbenchSection(
             if (report.chains.isEmpty()) {
                 Text(
                     text = "Pilih kombinasi sinyal seperti 'Open Redirect' + 'OAuth / SSO Misconfig' atau 'LLM Indirect Injection' + 'Agentic Excessive Agency' untuk melihat eskalasi.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted
                 )
             } else {
                 report.chains.forEach { chain ->
@@ -424,9 +413,9 @@ fun ApexRedTeamWorkbenchSection(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(ObsidianVoid)
-                            .border(1.dp, SeverityCritical.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
-                            .padding(10.dp)
+                            .background(colors.codeBg)
+                            .border(1.dp, colors.crit.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                            .padding(12.dp)
                     ) {
                         Column {
                             Row(
@@ -437,26 +426,26 @@ fun ApexRedTeamWorkbenchSection(
                                 Text(
                                     text = chain.title,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = SeverityCritical,
+                                    color = colors.crit,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
                                     text = "CVSS ${chain.combinedCvss}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = CyberEmerald,
+                                    color = colors.emerald,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             chain.steps.forEach { step ->
-                                Text(step, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                                Text(step, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Dampak Bisnis: ${chain.businessImpact}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CyberCyan
+                                color = colors.cyan
                             )
                         }
                     }
@@ -464,20 +453,19 @@ fun ApexRedTeamWorkbenchSection(
             }
         }
 
-        // Phase 5: Interactive CVSS v3.1 Calculator + Triage-Ready Report & Patch
-        CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.5f)) {
+        CyberCard(highlightColor = colors.emerald.copy(alpha = 0.5f)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(CyberIcons.VerifiedUser, contentDescription = null, tint = CyberEmerald)
+                    Icon(CyberIcons.VerifiedUser, contentDescription = null, tint = colors.emerald)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Fase 5: Kalkulator CVSS v3.1 & Triage Report",
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -526,7 +514,7 @@ fun ApexRedTeamWorkbenchSection(
             ) {
                 Text(
                     text = if (showTriageMarkdown) "Sembunyikan Preview Triage Markdown" else "Tampilkan Preview Triage Markdown",
-                    color = CyberCyan
+                    color = colors.cyan
                 )
             }
             AnimatedVisibility(visible = showTriageMarkdown) {
@@ -535,15 +523,15 @@ fun ApexRedTeamWorkbenchSection(
                         .fillMaxWidth()
                         .padding(top = 8.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianVoid)
-                        .border(1.dp, CarbonBorder, RoundedCornerShape(10.dp))
+                        .background(colors.codeBg)
+                        .border(1.dp, colors.border, RoundedCornerShape(10.dp))
                         .padding(12.dp)
                 ) {
                     Text(
                         text = report.triageMarkdown,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -555,8 +543,8 @@ fun ApexRedTeamWorkbenchSection(
                 Button(
                     onClick = onSaveToVault,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberEmerald,
-                        contentColor = ObsidianVoid
+                        containerColor = colors.emerald,
+                        contentColor = colors.onAccent
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -574,9 +562,9 @@ fun ApexRedTeamWorkbenchSection(
                         .height(48.dp)
                         .testTag("apex_copy_report_button")
                 ) {
-                    Icon(CyberIcons.ContentCopy, contentDescription = "Salin Triage", tint = CyberCyan, modifier = Modifier.size(18.dp))
+                    Icon(CyberIcons.ContentCopy, contentDescription = "Salin Triage", tint = colors.cyan, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Salin", color = CyberCyan)
+                    Text("Salin", color = colors.cyan)
                 }
                 OutlinedButton(
                     onClick = { onShareMarkdown(report.triageMarkdown) },
@@ -584,7 +572,7 @@ fun ApexRedTeamWorkbenchSection(
                         .height(48.dp)
                         .testTag("apex_share_report_button")
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = "Bagikan Laporan APEX", tint = CyberEmerald, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Share, contentDescription = "Bagikan Laporan APEX", tint = colors.emerald, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -598,6 +586,7 @@ private fun CvssMetricRow(
     selectedValue: String,
     onSelect: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -607,7 +596,7 @@ private fun CvssMetricRow(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = TextSecondary,
+            color = colors.textSecondary,
             modifier = Modifier.width(56.dp)
         )
         Row(
@@ -622,8 +611,10 @@ private fun CvssMetricRow(
                     onClick = { onSelect(opt) },
                     label = { Text(opt, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberCyan
+                        selectedContainerColor = colors.cyanDim,
+                        selectedLabelColor = colors.cyan,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     )
                 )
             }

@@ -86,17 +86,7 @@ import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberIcons
 import com.example.ui.components.PulsingTelemetryDot
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityHigh
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 import com.example.ui.viewmodel.ForumViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
@@ -183,13 +173,14 @@ private fun ForumAuthGateScreen(
     onSignInError: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.65f)) {
+            CyberCard(highlightColor = colors.emerald.copy(alpha = 0.65f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -199,7 +190,7 @@ private fun ForumAuthGateScreen(
                         Icon(
                             imageVector = CyberIcons.Forum,
                             contentDescription = "Forum Intel",
-                            tint = CyberEmerald,
+                            tint = colors.emerald,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -207,50 +198,50 @@ private fun ForumAuthGateScreen(
                             Text(
                                 text = "DARKNODE // FORUM INTEL ETIS",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary,
+                                color = colors.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "Node OSINT, CVE Watch, Bug Bounty & Triage AI",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CyberCyan
+                                color = colors.cyan
                             )
                         }
                     }
                     Icon(
                         imageVector = Icons.Filled.Lock,
                         contentDescription = "Terkunci sebelum masuk",
-                        tint = CyberEmerald,
+                        tint = colors.emerald,
                         modifier = Modifier.size(20.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "Ruang kolaborasi peneliti keamanan siber bergaya terminal bawah tanah. Kumpulkan intelijen ancaman, temuan OSINT, catatan CVE, dan ringkas setiap diskusi secara instan menggunakan Qwer AI.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianVoid)
-                        .border(1.dp, CarbonBorder, RoundedCornerShape(10.dp))
+                        .background(colors.codeBg)
+                        .border(1.dp, colors.border, RoundedCornerShape(10.dp))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "> PROTOKOL ETIKA NODE (RULES OF ENGAGEMENT):",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "• Khusus riset etis, OSINT, CTF, Bug Bounty & Blue Team.\n• Dilarang menyebarkan malware aktif, data curian/doxxing, atau akses tanpa izin.\n• Identitas publik memakai Alias Peneliti (email Google tidak dipublikasikan).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary
                     )
                 }
                 Spacer(modifier = Modifier.height(14.dp))
@@ -265,21 +256,21 @@ private fun ForumAuthGateScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(SeverityCritical.copy(alpha = 0.14f))
-                            .border(1.dp, SeverityCritical.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                            .background(colors.crit.copy(alpha = 0.14f))
+                            .border(1.dp, colors.crit.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
                             .padding(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = "Error masuk",
-                            tint = SeverityCritical,
+                            tint = colors.crit,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = errorMessage,
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                     }
                 }
@@ -295,6 +286,7 @@ private fun ForumScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val userAlias by viewModel.userAlias.collectAsStateWithLifecycle()
     val threads by viewModel.filteredThreads.collectAsStateWithLifecycle()
     val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
@@ -337,7 +329,7 @@ private fun ForumScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.6f)) {
+                CyberCard(highlightColor = colors.emerald.copy(alpha = 0.6f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -345,19 +337,19 @@ private fun ForumScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                PulsingTelemetryDot(color = CyberEmerald)
+                                PulsingTelemetryDot(color = colors.emerald)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "DARKNODE // INTEL COLLECTIVE",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = TextPrimary,
+                                    color = colors.textPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
                                 text = "Node aktif: @$activeAlias • ${userAlias?.specialty?.ifBlank { "OSINT & AppSec" } ?: "OSINT & AppSec"}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CyberCyan,
+                                color = colors.cyan,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -372,7 +364,7 @@ private fun ForumScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Edit,
                                     contentDescription = "Ubah Alias Hacker",
-                                    tint = CyberCyan
+                                    tint = colors.cyan
                                 )
                             }
                             IconButton(
@@ -384,7 +376,7 @@ private fun ForumScreen(
                                 Icon(
                                     imageVector = CyberIcons.Logout,
                                     contentDescription = "Keluar dari Forum",
-                                    tint = TextSecondary
+                                    tint = colors.textSecondary
                                 )
                             }
                         }
@@ -393,8 +385,8 @@ private fun ForumScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "Forum kolektif peneliti keamanan etis: berbagi informasi OSINT, CVE watch, bug bounty, dan ringkasan AI.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
@@ -404,8 +396,8 @@ private fun ForumScreen(
                         Button(
                             onClick = { showComposerDialog = true },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CyberEmerald,
-                                contentColor = ObsidianVoid
+                                containerColor = colors.emerald,
+                                contentColor = colors.onAccent
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -429,11 +421,11 @@ private fun ForumScreen(
                             Icon(
                                 imageVector = Icons.Filled.Person,
                                 contentDescription = null,
-                                tint = CyberCyan,
+                                tint = colors.cyan,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Alias", color = CyberCyan)
+                            Text("Alias", color = colors.cyan)
                         }
                     }
                 }
@@ -448,17 +440,17 @@ private fun ForumScreen(
                         Icon(
                             imageVector = Icons.Filled.Search,
                             contentDescription = "Cari intel",
-                            tint = CyberCyan
+                            tint = colors.cyan
                         )
                     },
                     label = { Text("Cari CVE, OSINT, domain riset, atau alias…") },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = CyberCyan,
-                        unfocusedBorderColor = CarbonBorder,
-                        focusedLabelColor = CyberCyan,
-                        unfocusedLabelColor = TextSecondary,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = colors.cyan,
+                        unfocusedBorderColor = colors.border,
+                        focusedLabelColor = colors.cyan,
+                        unfocusedLabelColor = colors.textSecondary,
+                        focusedTextColor = colors.textPrimary,
+                        unfocusedTextColor = colors.textPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -478,8 +470,8 @@ private fun ForumScreen(
                         onClick = { viewModel.selectCategory(null) },
                         label = { Text("ALL NODES", style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                            selectedLabelColor = CyberEmerald
+                            selectedContainerColor = colors.emeraldDim,
+                            selectedLabelColor = colors.emerald
                         ),
                         modifier = Modifier.testTag("forum_cat_all")
                     )
@@ -489,8 +481,8 @@ private fun ForumScreen(
                             onClick = { viewModel.selectCategory(cat) },
                             label = { Text(cat.nodeTag, style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan
                             ),
                             modifier = Modifier.testTag("forum_cat_${cat.wireValue.lowercase()}")
                         )
@@ -505,24 +497,24 @@ private fun ForumScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(SeverityCritical.copy(alpha = 0.14f))
-                            .border(1.dp, SeverityCritical.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                            .background(colors.crit.copy(alpha = 0.14f))
+                            .border(1.dp, colors.crit.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
                             .padding(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = "Peringatan Forum",
-                            tint = SeverityCritical
+                            tint = colors.crit
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = forumError.orEmpty(),
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary,
+                            color = colors.textPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = viewModel::clearForumError) {
-                            Text("Tutup", color = CyberCyan)
+                            Text("Tutup", color = colors.cyan)
                         }
                     }
                 }
@@ -538,28 +530,28 @@ private fun ForumScreen(
                             Icon(
                                 imageVector = CyberIcons.Terminal,
                                 contentDescription = null,
-                                tint = CyberCyan,
+                                tint = colors.cyan,
                                 modifier = Modifier.size(32.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = "Node Intel Masih Kosong",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary,
+                                color = colors.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Jadilah peneliti pertama yang membagikan ringkasan OSINT, catatan CVE, atau tips Bug Bounty etis. Setiap thread bisa langsung diringkas dengan Qwer AI.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Button(
                                 onClick = { showComposerDialog = true },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = CyberCyan,
-                                    contentColor = ObsidianVoid
+                                    containerColor = colors.cyan,
+                                    contentColor = colors.onAccent
                                 ),
                                 modifier = Modifier.height(48.dp)
                             ) {
@@ -624,6 +616,7 @@ private fun IntelThreadCard(
     onDelete: () -> Unit,
     onCopied: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     val cat = ForumCategory.fromWire(thread.category)
     val sev = ForumSeverity.fromWire(thread.severity)
     val sevColor = severityColor(sev)
@@ -647,13 +640,13 @@ private fun IntelThreadCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(CyberCyan.copy(alpha = 0.16f))
+                        .background(colors.cyanDim)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
                         text = cat.nodeTag,
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberCyan,
+                        color = colors.cyan,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     )
@@ -661,7 +654,7 @@ private fun IntelThreadCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(sevColor.copy(alpha = 0.18f))
+                        .background(sevColor.copy(alpha = 0.16f))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
@@ -680,7 +673,7 @@ private fun IntelThreadCard(
                     Icon(
                         imageVector = Icons.Filled.Delete,
                         contentDescription = "Hapus thread intel",
-                        tint = TextMuted,
+                        tint = colors.textMuted,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -690,15 +683,15 @@ private fun IntelThreadCard(
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = thread.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = TextPrimary,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary,
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "@${thread.authorAlias} • ${formatTimestamp(thread.createdAt)}",
             style = MaterialTheme.typography.labelSmall,
-            color = CyberEmerald,
+            color = colors.emerald,
             fontFamily = FontFamily.Monospace
         )
         if (thread.targetIndicator.isNotBlank()) {
@@ -706,15 +699,15 @@ private fun IntelThreadCard(
             Text(
                 text = "IOC/Scope: ${thread.targetIndicator}",
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberCyan,
+                color = colors.cyan,
                 fontFamily = FontFamily.Monospace
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = thread.body,
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
             maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
@@ -733,18 +726,18 @@ private fun IntelThreadCard(
                 Icon(
                     imageVector = CyberIcons.Forum,
                     contentDescription = null,
-                    tint = CyberEmerald,
+                    tint = colors.emerald,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Buka Diskusi", color = CyberEmerald)
+                Text("Buka Diskusi", color = colors.emerald)
             }
             Button(
                 onClick = onAnalyzeWithAi,
                 enabled = aiState !is ScanUiState.Loading,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberCyan,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.cyan,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -754,7 +747,7 @@ private fun IntelThreadCard(
                 if (aiState is ScanUiState.Loading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
-                        color = ObsidianVoid,
+                        color = colors.onAccent,
                         strokeWidth = 2.dp
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -795,6 +788,7 @@ private fun ForumThreadDetailView(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     var replyDraft by remember { mutableStateOf("") }
     val cat = ForumCategory.fromWire(thread.category)
     val sev = ForumSeverity.fromWire(thread.severity)
@@ -819,10 +813,10 @@ private fun ForumThreadDetailView(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Kembali ke daftar forum",
-                        tint = CyberCyan
+                        tint = colors.cyan
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Kembali ke Feed", color = CyberCyan)
+                    Text("Kembali ke Feed", color = colors.cyan)
                 }
                 if (thread.authorUid == currentUserId) {
                     IconButton(
@@ -832,7 +826,7 @@ private fun ForumThreadDetailView(
                         Icon(
                             imageVector = Icons.Filled.Delete,
                             contentDescription = "Hapus thread",
-                            tint = SeverityCritical
+                            tint = colors.crit
                         )
                     }
                 }
@@ -852,14 +846,14 @@ private fun ForumThreadDetailView(
                 Text(
                     text = thread.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = colors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Oleh @${thread.authorAlias} • ${formatTimestamp(thread.createdAt)}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberEmerald
+                    color = colors.emerald
                 )
                 if (thread.targetIndicator.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -873,15 +867,15 @@ private fun ForumThreadDetailView(
                 Text(
                     text = thread.body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = onAnalyzeWithAi,
                     enabled = aiState !is ScanUiState.Loading,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberCyan,
-                        contentColor = ObsidianVoid
+                        containerColor = colors.cyan,
+                        contentColor = colors.onAccent
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -891,7 +885,7 @@ private fun ForumThreadDetailView(
                     if (aiState is ScanUiState.Loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
-                            color = ObsidianVoid,
+                            color = colors.onAccent,
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -913,7 +907,7 @@ private fun ForumThreadDetailView(
             Text(
                 text = "Balasan Peneliti (${replies.size})",
                 style = MaterialTheme.typography.titleSmall,
-                color = CyberCyan,
+                color = colors.cyan,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -928,7 +922,7 @@ private fun ForumThreadDetailView(
                     Text(
                         text = "@${reply.authorAlias} • ${formatTimestamp(reply.createdAt)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontFamily = FontFamily.Monospace
                     )
                     if (reply.authorUid == currentUserId) {
@@ -939,7 +933,7 @@ private fun ForumThreadDetailView(
                             Icon(
                                 imageVector = Icons.Filled.Delete,
                                 contentDescription = "Hapus balasan",
-                                tint = TextMuted,
+                                tint = colors.textMuted,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -948,26 +942,26 @@ private fun ForumThreadDetailView(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = reply.body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextPrimary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textPrimary
                 )
             }
         }
 
         item {
-            CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+            CyberCard(highlightColor = colors.emerald.copy(alpha = 0.45f)) {
                 OutlinedTextField(
                     value = replyDraft,
                     onValueChange = { replyDraft = it },
                     label = { Text("Tulis catatan OSINT, verifikasi, atau mitigasi…") },
                     maxLines = 4,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = CyberEmerald,
-                        unfocusedBorderColor = CarbonBorder,
-                        focusedLabelColor = CyberEmerald,
-                        unfocusedLabelColor = TextSecondary,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = colors.emerald,
+                        unfocusedBorderColor = colors.border,
+                        focusedLabelColor = colors.emerald,
+                        unfocusedLabelColor = colors.textSecondary,
+                        focusedTextColor = colors.textPrimary,
+                        unfocusedTextColor = colors.textPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -980,8 +974,8 @@ private fun ForumThreadDetailView(
                     },
                     enabled = !isSubmitting && replyDraft.trim().length >= 2,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberEmerald,
-                        contentColor = ObsidianVoid
+                        containerColor = colors.emerald,
+                        contentColor = colors.onAccent
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1002,12 +996,13 @@ private fun ForumAiTriageCard(
     state: ScanUiState<ForumAiTriageResult>,
     onCopied: (String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     when (state) {
         is ScanUiState.Error -> {
             Text(
                 text = state.message,
                 style = MaterialTheme.typography.bodySmall,
-                color = SeverityCritical
+                color = colors.crit
             )
         }
         is ScanUiState.Success -> {
@@ -1016,8 +1011,8 @@ private fun ForumAiTriageCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ObsidianVoid)
-                    .border(1.dp, CyberCyan.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                    .background(colors.codeBg)
+                    .border(1.dp, colors.cyan.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -1029,44 +1024,44 @@ private fun ForumAiTriageCard(
                     Text(
                         text = "QWER AI // INTEL TRIAGE",
                         style = MaterialTheme.typography.labelMedium,
-                        color = CyberCyan,
+                        color = colors.cyan,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = res.riskAssessment,
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 if (res.summary.isNotBlank()) {
                     Text(
                         text = res.summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary
                     )
                 }
                 if (res.keySignals.isNotEmpty()) {
-                    HorizontalDivider(color = CarbonBorder)
+                    HorizontalDivider(color = colors.border)
                     Text(
                         text = "Sinyal & Indikator Kunci:",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberCyan,
+                        color = colors.cyan,
                         fontWeight = FontWeight.SemiBold
                     )
                     res.keySignals.forEach { sig ->
-                        Text("• $sig", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        Text("• $sig", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                     }
                 }
                 if (res.defensiveActions.isNotEmpty()) {
                     Text(
                         text = "Aksi Pertahanan & Verifikasi:",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontWeight = FontWeight.SemiBold
                     )
                     res.defensiveActions.forEachIndexed { idx, act ->
-                        Text("${idx + 1}. $act", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                        Text("${idx + 1}. $act", style = MaterialTheme.typography.bodySmall, color = colors.textPrimary)
                     }
                 }
                 if (res.verificationCommand.isNotBlank()) {
@@ -1088,6 +1083,7 @@ private fun NewIntelDialog(
     onDismiss: () -> Unit,
     onSubmit: (ForumCategory, ForumSeverity, String, String, String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     var category by remember { mutableStateOf(ForumCategory.OSINT) }
     var severity by remember { mutableStateOf(ForumSeverity.INFO) }
     var title by remember { mutableStateOf("") }
@@ -1096,11 +1092,11 @@ private fun NewIntelDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = CarbonElevated,
+        containerColor = colors.surface,
         title = {
             Text(
                 text = "Publikasikan Intel Riset Etis",
-                color = CyberEmerald,
+                color = colors.emerald,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -1114,7 +1110,7 @@ private fun NewIntelDialog(
                 Text(
                     text = "Pilih Node Kategori:",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 Row(
                     modifier = Modifier
@@ -1128,8 +1124,8 @@ private fun NewIntelDialog(
                             onClick = { category = cat },
                             label = { Text(cat.label, style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.25f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan
                             )
                         )
                     }
@@ -1137,7 +1133,7 @@ private fun NewIntelDialog(
                 Text(
                     text = "Prioritas / Tingkat Dampak:",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 Row(
                     modifier = Modifier
@@ -1188,8 +1184,8 @@ private fun NewIntelDialog(
                 onClick = { onSubmit(category, severity, title, indicator, body) },
                 enabled = !isSubmitting && title.trim().length >= 4 && body.trim().length >= 8,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberEmerald,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.emerald,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier.testTag("forum_composer_submit")
             ) {
@@ -1198,7 +1194,7 @@ private fun NewIntelDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = TextSecondary)
+                Text("Batal", color = colors.textSecondary)
             }
         }
     )
@@ -1212,16 +1208,17 @@ private fun EditAliasDialog(
     onDismiss: () -> Unit,
     onSave: (String, String) -> Unit
 ) {
+    val colors = CyberTheme.colors
     var alias by remember { mutableStateOf(initialAlias) }
     var specialty by remember { mutableStateOf(initialSpecialty) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = CarbonElevated,
+        containerColor = colors.surface,
         title = {
             Text(
                 text = "Identitas Alias Peneliti",
-                color = CyberCyan,
+                color = colors.cyan,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -1230,7 +1227,7 @@ private fun EditAliasDialog(
                 Text(
                     text = "Gunakan nama alias samaran. Email Google Anda tidak pernah ditampilkan di forum publik.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 OutlinedTextField(
                     value = alias,
@@ -1257,8 +1254,8 @@ private fun EditAliasDialog(
                 onClick = { onSave(alias, specialty) },
                 enabled = !isSubmitting && alias.trim().length >= 2,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberCyan,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.cyan,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier.testTag("forum_alias_save")
             ) {
@@ -1267,17 +1264,21 @@ private fun EditAliasDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = TextSecondary)
+                Text("Batal", color = colors.textSecondary)
             }
         }
     )
 }
 
-private fun severityColor(severity: ForumSeverity): Color = when (severity) {
-    ForumSeverity.CRITICAL -> SeverityCritical
-    ForumSeverity.HIGH -> SeverityHigh
-    ForumSeverity.MEDIUM -> SeverityMedium
-    ForumSeverity.INFO -> CyberEmerald
+@Composable
+private fun severityColor(severity: ForumSeverity): Color {
+    val colors = CyberTheme.colors
+    return when (severity) {
+        ForumSeverity.CRITICAL -> colors.crit
+        ForumSeverity.HIGH -> colors.high
+        ForumSeverity.MEDIUM -> colors.med
+        ForumSeverity.INFO -> colors.emerald
+    }
 }
 
 private fun formatTimestamp(timestamp: Timestamp?): String {

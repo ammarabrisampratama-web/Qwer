@@ -1,6 +1,7 @@
 package com.example.data.academy
 
 import com.example.domain.model.CtfMission
+import com.example.domain.model.CyberConceptGuide
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
@@ -222,6 +223,63 @@ class CyberAcademyEngine {
         )
     )
 
+    fun getCoreConceptGuides(): List<CyberConceptGuide> = listOf(
+        CyberConceptGuide(
+            id = "GUIDE_PHISH",
+            title = "Phishing & Social Engineering",
+            levelTag = "Dasar • Anti Penipuan",
+            simpleAnalogy = "Bayangkan ada penipu memakai seragam kurir palsu mengetuk rumah dan meminta kunci cadangan karena alasan darurat.",
+            whyDangerous = "Penipu tidak membobol server — mereka memanipulasi emosi panik atau iming-iming hadiah agar korban menyerahkan password dan kode OTP sendiri.",
+            howToProtect = "Periksa ejaan domain huruf per huruf, aktifkan Passkey/2FA berbasis aplikasi Authenticator, dan jangan pernah instal file .apk dari chat.",
+            quickExample = "g00gle-security.tk (palsu pakai angka nol) vs accounts.google.com (resmi)"
+        ),
+        CyberConceptGuide(
+            id = "GUIDE_HASH_TLS",
+            title = "Password, Hashing & Enkripsi TLS",
+            levelTag = "Fondasi • Kriptografi",
+            simpleAnalogy = "Enkripsi TLS itu seperti brankas berjalan di jalan raya, sedangkan Hashing password di database seperti mesin pencacah kertas yang tidak bisa disusun ulang.",
+            whyDangerous = "Password pendek seperti '123456' bisa ditebak GPU modern dalam milidetik, dan koneksi HTTP polos membuat data terbaca bebas di Wi-Fi umum.",
+            howToProtect = "Gunakan minimal 12–16 karakter acak (passphrase), hash server memakai Argon2id/bcrypt dengan salt, dan wajibkan HTTPS + HSTS.",
+            quickExample = "Gunakan 'Qwer!kopi-Sore#26' + Authenticator 2FA, hindari tanggal lahir."
+        ),
+        CyberConceptGuide(
+            id = "GUIDE_SQLI",
+            title = "SQL Injection & Validasi Input",
+            levelTag = "Web AppSec • OWASP A03",
+            simpleAnalogy = "Seperti menulis cek kosong lalu membiarkan orang lain menulis nominal dan instruksi tambahan sesuka hatinya di baris tanda tangan.",
+            whyDangerous = "Jika input pengguna digabung langsung ke string query SQL, penyerang bisa melewati login atau menyedot seluruh isi database.",
+            howToProtect = "Gunakan Prepared Statement / Parameterized Query (?) agar input selalu diperlakukan sebagai data teks murni, bukan perintah SQL.",
+            quickExample = "Salah: \"WHERE user='\" + u + \"'\" | Benar: db.prepare(\"WHERE user = ?\")"
+        ),
+        CyberConceptGuide(
+            id = "GUIDE_XSS",
+            title = "Cross-Site Scripting (XSS) & Cookie",
+            levelTag = "Browser • OWASP A03",
+            simpleAnalogy = "Seperti tamu yang menulis catatan biasa di papan tulis, tapi catatan itu berubah menjadi sihir yang mencuri kunci loker semua pembaca.",
+            whyDangerous = "Skrip JavaScript sisipan dapat membaca sesi login pengguna, memicu aksi tanpa izin, atau mengarahkan pengunjung ke situs berbahaya.",
+            howToProtect = "Render teks user via textContent (bukan innerHTML), setel cookie HttpOnly + Secure + SameSite, dan aktifkan Content-Security-Policy (CSP).",
+            quickExample = "Salah: el.innerHTML = bio | Benar: el.textContent = bio"
+        ),
+        CyberConceptGuide(
+            id = "GUIDE_SERVER",
+            title = "Firewall, Port & Hardening Server",
+            levelTag = "Infrastruktur • Linux SOC",
+            simpleAnalogy = "Server bagaikan gedung dengan 65.535 pintu (port). Semakin banyak pintu dibiarkan terbuka tanpa penjaga, semakin mudah pencuri masuk.",
+            whyDangerous = "Layanan lama seperti Telnet (port 23) mengirim password tanpa enkripsi, dan file .env yang terbuka bisa membocorkan kunci API cloud.",
+            howToProtect = "Tutup semua port kecuali yang wajib (mis. 443 HTTPS) dengan UFW, kunci izin .env (chmod 600), nonaktifkan root SSH login, dan pakai Fail2Ban.",
+            quickExample = "ufw deny 23/tcp && ufw allow 443/tcp && ufw enable && chmod 600 .env"
+        ),
+        CyberConceptGuide(
+            id = "GUIDE_ETHICS",
+            title = "Etika Hacker & Bug Bounty Legal",
+            levelTag = "Profesional • Rules of Engagement",
+            simpleAnalogy = "Seperti tukang kunci bersertifikat yang menguji keamanan rumah atas izin tertulis pemiliknya untuk memperbaiki engsel yang rapuh.",
+            whyDangerous = "Menguji atau memindai sistem orang lain tanpa izin resmi merupakan pelanggaran hukum (akses ilegal) dan dapat merusak layanan nyata.",
+            howToProtect = "Selalu uji hanya target milik sendiri, lab legal (CTF/TryHackMe/PortSwigger), atau program Bug Bounty in-scope dengan PoC non-destruktif.",
+            quickExample = "Cek /.well-known/security.txt sebelum melaporkan celah secara bertanggung jawab."
+        )
+    )
+
     fun getGlossaryTerms(): List<CyberTerm> = listOf(
         CyberTerm(
             term = "TLS / HTTPS (X.509)",
@@ -244,18 +302,43 @@ class CyberAcademyEngine {
             realWorldExample = "Tanpa DMARC, penipu bisa memalsukan alamat pengirim email resmi sekolah atau organisasi."
         ),
         CyberTerm(
-            term = "JWT & Hashing (SHA-256)",
-            simpleMeaning = "Tiket masuk digital (JWT) dan sidik jari satu arah (SHA-256) untuk menjaga password tidak pernah disimpan dalam bentuk teks polos.",
+            term = "JWT & Hashing (SHA-256 / Argon2)",
+            simpleMeaning = "Tiket masuk digital (JWT) dan sidik jari satu arah agar password tidak pernah disimpan dalam bentuk teks polos.",
             realWorldExample = "Token JWT dengan alg=none bisa dipalsukan oleh siapa saja menjadi admin jika server lalai."
+        ),
+        CyberTerm(
+            term = "2FA / MFA & Passkey",
+            simpleMeaning = "Kunci ganda: selain password, login membutuhkan bukti fisik dari HP atau sidik jari kamu.",
+            realWorldExample = "Meski password bocor dari web lain, pencuri tetap gagal masuk tanpa kode Authenticator/Passkey."
+        ),
+        CyberTerm(
+            term = "IDOR / BOLA (Broken Object Level Auth)",
+            simpleMeaning = "Celah ketika seseorang cukup mengganti angka ID di URL (mis. /invoice/102 jadi /101) dan data orang lain langsung terbuka.",
+            realWorldExample = "Server wajib memeriksa apakah user yang login benar-benar pemilik data ID tersebut di backend."
+        ),
+        CyberTerm(
+            term = "Firewall & Rate Limiting",
+            simpleMeaning = "Satpam jaringan yang menutup port tidak terpakai dan membatasi kecepatan request agar server tidak tumbang oleh bot.",
+            realWorldExample = "Membatasi percobaan login maksimal 5 kali per menit menghentikan serangan tebak password otomatis."
+        ),
+        CyberTerm(
+            term = "Zero-Trust Architecture",
+            simpleMeaning = "Prinsip 'jangan pernah langsung percaya, selalu verifikasi' — baik pengguna dari luar maupun dari dalam jaringan lokal.",
+            realWorldExample = "Setiap akses layanan server internal tetap memeriksa identitas token dan hak akses terkecil (least privilege)."
+        ),
+        CyberTerm(
+            term = "CVE & Patch Management",
+            simpleMeaning = "Daftar kode resmi celah keamanan dunia (CVE) beserta tambalan resminya agar admin cepat menutup lubang sebelum dieksploitasi.",
+            realWorldExample = "Memantau katalog CISA KEV membantu tim IT memprioritaskan update server yang sedang aktif diserang."
         )
     )
 
     fun getHygieneChecklist(): List<Pair<String, String>> = listOf(
-        "2fa" to "Aktifkan Autentikasi 2-Faktor (2FA / Passkey) di email utama, IG, dan akun sekolah.",
-        "unique_pass" to "Gunakan kata sandi unik ≥12 karakter (cek kekuatannya di Lab Kripto > Entropi).",
+        "2fa" to "Aktifkan Autentikasi 2-Faktor (Authenticator / Passkey) di email utama, media sosial, dan akun sekolah.",
+        "unique_pass" to "Gunakan kata sandi unik ≥12 karakter di tiap layanan (cek kekuatannya di Lab Kripto > Entropi).",
         "url_check" to "Selalu cek ejaan domain sebelum login — waspadai tautan .xyz/.tk atau iming-iming hadiah.",
-        "apk_safety" to "Jangan instal file .apk kiriman chat asing (undangan/kurir palsu) karena rawan spyware OTP.",
-        "public_wifi" to "Hindari transaksi atau login penting di Wi-Fi publik terbuka tanpa HTTPS."
+        "apk_safety" to "Jangan instal file .apk kiriman chat asing (undangan/kurir palsu) karena rawan spyware pencuri OTP.",
+        "public_wifi" to "Hindari login atau transaksi sensitif di Wi-Fi publik terbuka tanpa gembok HTTPS."
     )
 
     fun getEducationModule(level: EducationLevel): EducationModule = when (level) {
@@ -263,9 +346,9 @@ class CyberAcademyEngine {
             level = level,
             headline = "Misi Jagoan Internet Aman (SD / MI)",
             points = listOf(
-                "Jangan pernah kasih kode OTP, password, atau foto kartu pelajar ke siapa pun di chat.",
-                "Waspada link hadiah Robux/Diamond/Pulsa gratis — itu trik penipuan untuk mencuri akun!",
-                "Minta izin orang tua atau guru sebelum mengunduh aplikasi atau mengklik tautan dari orang asing."
+                "Jaga Rahasia Diri: Jangan pernah membagikan kode OTP, kata sandi, atau foto identitas ke siapa pun di chat.",
+                "Kenali Jebakan Hadiah: Tautan hadiah Robux, Diamond, atau pulsa gratis hampir selalu jebakan untuk mengambil alih akun.",
+                "Tanya Pendamping: Selalu minta izin orang tua atau guru sebelum mengunduh aplikasi baru atau membuka tautan asing."
             ),
             samplePhishingUrl = "http://robux-gratis-claim.xyz/login"
         )
@@ -273,9 +356,9 @@ class CyberAcademyEngine {
             level = level,
             headline = "Perisai Akun Sosmed & Chat (SMP)",
             points = listOf(
-                "Aktifkan Verifikasi 2 Langkah (2FA) di WhatsApp, Instagram, TikTok, dan email.",
-                "Cek ejaan domain sebelum login (bedakan google.com vs g00gle-security.tk).",
-                "Tolak file .apk berlabel undangan nikah, paket kurir, atau cheat game karena berisiko malware."
+                "Kunci Ganda 2FA: Aktifkan Verifikasi 2 Langkah di WhatsApp, Instagram, TikTok, dan email utama.",
+                "Teliti Ejaan Domain: Bedakan alamat asli (google.com) dengan domain tiruan memakai angka (g00gle-security.tk).",
+                "Tolak File .APK Asing: Undangan nikah, resi kurir, atau cheat game berformat .apk berisiko mencuri notifikasi SMS/OTP."
             ),
             samplePhishingUrl = "https://accounts.g00gle-security.tk/claim"
         )
@@ -283,9 +366,9 @@ class CyberAcademyEngine {
             level = level,
             headline = "Pelatihan Ethical Hacker & Klub IT (SMA / SMK)",
             points = listOf(
-                "Pelajari cara kerja enkripsi TLS HTTPS, Base64, Hex, dan ROT-13 lewat Lab Kripto & Misi CTF.",
-                "Pahami header keamanan web (HSTS, CSP, X-Frame-Options) untuk melindungi web sekolah/OSIS.",
-                "Terapkan etika Rules of Engagement: uji hanya sistem milik sendiri atau yang berizin resmi."
+                "Pahami Kriptografi Praktis: Pelajari cara kerja HTTPS TLS, Base64, Hex, Hash SHA-256, dan ROT-13 lewat Lab & Misi CTF.",
+                "Pasang Sabuk Pengaman Web: Kenali fungsi header OWASP (HSTS, CSP, X-Frame-Options) untuk melindungi web sekolah.",
+                "Patuhi Etika Siber (RoE): Uji keamanan hanya pada sistem milik sendiri, lab simulasi, atau target dengan izin tertulis."
             ),
             samplePhishingUrl = "http://login-dana-gratis.xyz/verify?kuota=1"
         )
@@ -293,9 +376,9 @@ class CyberAcademyEngine {
             level = level,
             headline = "AppSec, OWASP ASVS & PTES Audit (Kuliah / Kampus & Pro)",
             points = listOf(
-                "Audit CORS Origin reflection + Credentials, JWT alg=none, dan kebocoran banner server.",
-                "Verifikasi postur DNS/Email organisasi kampus: SPF, DMARC (p=reject), CAA, dan DNSSEC RDAP.",
-                "Dokumentasikan temuan dalam Ringkasan Eksekutif & Matriks 5-Dimensi di Brankas Audit."
+                "Audit Kelemahan Modern: Periksa pantulan CORS + Credentials, celah JWT alg=none, IDOR, serta kebocoran banner server.",
+                "Perkuat Postur DNS & Email: Validasi SPF, DMARC (p=reject), CAA, dan status DNSSEC agar domain bebas spoofing.",
+                "Susun Laporan Terstruktur: Dokumentasikan temuan teknis dengan skor CVSS v3.1, bukti PoC aman, dan patch konkret di Brankas."
             ),
             samplePhishingUrl = "https://portal-kampus-verify.top/sso/login"
         )

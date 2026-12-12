@@ -271,6 +271,16 @@ data class CyberTerm(
     val realWorldExample: String
 )
 
+data class CyberConceptGuide(
+    val id: String,
+    val title: String,
+    val levelTag: String,
+    val simpleAnalogy: String,
+    val whyDangerous: String,
+    val howToProtect: String,
+    val quickExample: String
+)
+
 enum class EducationLevel(val label: String, val badge: String) {
     SD_MI("SD / MI", "Dasar Keamanan Anak"),
     SMP("SMP", "Remaja & Sosmed Aman"),

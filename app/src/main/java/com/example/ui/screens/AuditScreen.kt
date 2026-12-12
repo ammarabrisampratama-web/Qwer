@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
-import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,6 +70,7 @@ import com.example.domain.model.WebAuditResult
 import com.example.ui.components.AcademyQuickLaunchBanner
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
+import com.example.ui.components.CyberIcons
 import com.example.ui.components.LiveTelemetryTerminal
 import com.example.ui.components.PulsingTelemetryDot
 import com.example.ui.components.RoeStatusPill
@@ -79,16 +79,7 @@ import com.example.ui.components.SecurityScoreRing
 import com.example.ui.components.SeverityBadge
 import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.components.TacticalRadarSweep
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 
 @Composable
 fun AuditScreen(
@@ -120,6 +111,7 @@ fun AuditScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val defaultPresets = listOf("qwer.dev", "cloudflare.com", "example.com")
 
     LazyColumn(
@@ -148,7 +140,7 @@ fun AuditScreen(
         }
 
         item {
-            CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
+            CyberCard(highlightColor = colors.cyan.copy(alpha = 0.45f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -157,15 +149,15 @@ fun AuditScreen(
                     Text(
                         text = "PTES Target Assessment Scope",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PulsingTelemetryDot(color = CyberEmerald)
+                        PulsingTelemetryDot(color = colors.emerald)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "SOC ONLINE",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberEmerald,
+                            color = colors.emerald,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -173,8 +165,8 @@ fun AuditScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Inspeksi TLS X.509, WAF & Tech Stack, CORS Preflight, header OWASP ASVS, serta API Endpoint Prober.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -189,7 +181,7 @@ fun AuditScreen(
                             Icon(
                                 imageVector = CyberIcons.Language,
                                 contentDescription = "Domain Web",
-                                tint = CyberEmerald
+                                tint = colors.emerald
                             )
                         },
                         singleLine = true,
@@ -199,13 +191,13 @@ fun AuditScreen(
                         ),
                         keyboardActions = KeyboardActions(onGo = { onRunAudit(null) }),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = CyberEmerald,
-                            unfocusedBorderColor = CarbonBorder,
-                            focusedLabelColor = CyberEmerald,
-                            unfocusedLabelColor = TextSecondary,
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            cursorColor = CyberEmerald
+                            focusedBorderColor = colors.emerald,
+                            unfocusedBorderColor = colors.border,
+                            focusedLabelColor = colors.emerald,
+                            unfocusedLabelColor = colors.textSecondary,
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary,
+                            cursorColor = colors.emerald
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -217,13 +209,13 @@ fun AuditScreen(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(CarbonElevated)
+                            .background(colors.elevated)
                             .testTag("save_custom_target_button")
                     ) {
                         Icon(
                             imageVector = CyberIcons.AddCircleOutline,
                             contentDescription = "Simpan Domain Kustom",
-                            tint = CyberEmerald
+                            tint = colors.emerald
                         )
                     }
                 }
@@ -250,10 +242,10 @@ fun AuditScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
-                                selectedLabelColor = CyberCyan,
-                                containerColor = CarbonElevated,
-                                labelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan,
+                                containerColor = colors.elevated,
+                                labelColor = colors.cyan
                             ),
                             modifier = Modifier.testTag("custom_preset_${custom.replace(".", "_")}")
                         )
@@ -269,10 +261,10 @@ fun AuditScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberEmerald.copy(alpha = 0.2f),
-                                selectedLabelColor = CyberEmerald,
-                                containerColor = CarbonElevated,
-                                labelColor = TextSecondary
+                                selectedContainerColor = colors.emeraldDim,
+                                selectedLabelColor = colors.emerald,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("preset_${preset.replace(".", "_")}")
                         )
@@ -284,8 +276,8 @@ fun AuditScreen(
                     onClick = { onRunAudit(null) },
                     enabled = auditState !is ScanUiState.Loading,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberEmerald,
-                        contentColor = ObsidianVoid
+                        containerColor = colors.emerald,
+                        contentColor = colors.onAccent
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -295,7 +287,7 @@ fun AuditScreen(
                     if (auditState is ScanUiState.Loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
-                            color = ObsidianVoid,
+                            color = colors.onAccent,
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -343,7 +335,7 @@ fun AuditScreen(
                                 Icon(
                                     imageVector = CyberIcons.Security,
                                     contentDescription = "Siap Audit",
-                                    tint = CyberCyan,
+                                    tint = colors.cyan,
                                     modifier = Modifier.size(28.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -351,12 +343,12 @@ fun AuditScreen(
                                     Text(
                                         text = "Pipeline Diagnostik PTES/OWASP Siap",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = TextPrimary
+                                        color = colors.textPrimary
                                     )
                                     Text(
                                         text = "Tentukan target domain berizin atau pilih preset qwer.dev lalu jalankan audit untuk memicu Radar Telemetry & Matriks Skor 5-Dimensi.",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary
+                                        color = colors.textSecondary
                                     )
                                 }
                             }
@@ -377,12 +369,12 @@ fun AuditScreen(
             is ScanUiState.Error -> {
                 item {
                     StaggeredCyberReveal(index = 0) {
-                        CyberCard(highlightColor = SeverityCritical) {
+                        CyberCard(highlightColor = colors.crit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Filled.Warning,
                                     contentDescription = "Error Audit",
-                                    tint = SeverityCritical,
+                                    tint = colors.crit,
                                     modifier = Modifier.size(26.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -390,12 +382,12 @@ fun AuditScreen(
                                     Text(
                                         text = "Audit Tidak Dapat Diselesaikan",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = SeverityCritical
+                                        color = colors.crit
                                     )
                                     Text(
                                         text = auditState.message,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary
+                                        color = colors.textSecondary
                                     )
                                 }
                             }
@@ -453,14 +445,14 @@ fun AuditScreen(
                                 Text(
                                     text = "Rantai Pengalihan (${result.redirectChain.size} Hop)",
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
+                                    color = colors.textPrimary
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 result.redirectChain.forEachIndexed { idx, hop ->
                                     Text(
                                         text = "${idx + 1}. [${hop.statusCode}] ${hop.url} → ${hop.location ?: "-"}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = CyberCyan,
+                                        color = colors.cyan,
                                         modifier = Modifier.padding(vertical = 2.dp)
                                     )
                                 }
@@ -473,7 +465,7 @@ fun AuditScreen(
                     Text(
                         text = "Analisis Header Keamanan OWASP (${result.headerChecks.size})",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        color = colors.textPrimary,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
@@ -498,12 +490,18 @@ private fun HeroCommandBanner(
     onToggleRoe: () -> Unit,
     onOpenQwerAi: () -> Unit
 ) {
+    val colors = CyberTheme.colors
+    // Always keep dark backdrop scrim and bright light labels over dark hero artwork
+    val scrimDark = Color(0xFF060A10)
+    val heroTextLight = Color(0xFFF1F5F9)
+    val heroCyanAccent = Color(0xFF38BDF8)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(166.dp)
             .clip(MaterialTheme.shapes.large)
-            .border(1.dp, CarbonBorder, MaterialTheme.shapes.large)
+            .border(1.dp, colors.border, MaterialTheme.shapes.large)
     ) {
         Image(
             painter = painterResource(id = R.drawable.img_qwer_hero_1796872714639),
@@ -517,8 +515,8 @@ private fun HeroCommandBanner(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            ObsidianVoid.copy(alpha = 0.35f),
-                            ObsidianVoid.copy(alpha = 0.92f)
+                            scrimDark.copy(alpha = 0.35f),
+                            scrimDark.copy(alpha = 0.92f)
                         )
                     )
                 )
@@ -550,20 +548,20 @@ private fun HeroCommandBanner(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(CyberCyan)
+                            .background(heroCyanAccent)
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Icon(
                             imageVector = CyberIcons.AutoAwesome,
                             contentDescription = "Buka Qwer AI",
-                            tint = ObsidianVoid,
+                            tint = scrimDark,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "Qwer AI",
                             style = MaterialTheme.typography.labelSmall,
-                            color = ObsidianVoid,
+                            color = scrimDark,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -573,12 +571,12 @@ private fun HeroCommandBanner(
                 Text(
                     text = stringResource(R.string.brand_header),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = TextPrimary
+                    color = heroTextLight
                 )
                 Text(
                     text = stringResource(R.string.brand_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = CyberCyan
+                    color = heroCyanAccent
                 )
             }
         }
@@ -591,7 +589,8 @@ private fun ScoreOverviewCard(
     onSaveToVault: () -> Unit,
     onShareReport: () -> Unit
 ) {
-    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.5f)) {
+    val colors = CyberTheme.colors
+    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.5f)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -602,18 +601,18 @@ private fun ScoreOverviewCard(
                 Text(
                     text = result.host,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = result.finalUrl,
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MetricChip("HTTP ${result.statusCode}", CyberEmerald)
-                    MetricChip(result.protocol, CyberCyan)
-                    MetricChip("${result.latencyMs}ms", TextSecondary)
+                    MetricChip("HTTP ${result.statusCode}", colors.emerald)
+                    MetricChip(result.protocol, colors.cyan)
+                    MetricChip("${result.latencyMs}ms", colors.textSecondary)
                 }
             }
         }
@@ -625,8 +624,8 @@ private fun ScoreOverviewCard(
             Button(
                 onClick = onSaveToVault,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CarbonElevated,
-                    contentColor = CyberEmerald
+                    containerColor = colors.elevated,
+                    contentColor = colors.emerald
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -654,10 +653,11 @@ private fun ScoreOverviewCard(
 
 @Composable
 private fun MetricChip(text: String, color: Color) {
+    val colors = CyberTheme.colors
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(CarbonElevated)
+            .background(colors.elevated)
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Text(
@@ -673,7 +673,8 @@ private fun TlsCertificateCard(
     tls: com.example.domain.model.TlsCertInfo,
     onCopied: (String) -> Unit
 ) {
-    CyberCard(highlightColor = if (tls.isStrongTls) CyberEmerald.copy(alpha = 0.4f) else SeverityMedium) {
+    val colors = CyberTheme.colors
+    CyberCard(highlightColor = if (tls.isStrongTls) colors.emerald.copy(alpha = 0.45f) else colors.med) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -683,13 +684,13 @@ private fun TlsCertificateCard(
                 Icon(
                     imageVector = CyberIcons.Https,
                     contentDescription = "TLS Certificate",
-                    tint = if (tls.isStrongTls) CyberEmerald else SeverityMedium
+                    tint = if (tls.isStrongTls) colors.emerald else colors.med
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Inspeksi TLS & Sertifikat X.509",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
             }
             SeverityBadge(if (tls.isStrongTls) Severity.PASS else Severity.MEDIUM)
@@ -708,7 +709,7 @@ private fun TlsCertificateCard(
                 Text(
                     text = "• $warn",
                     style = MaterialTheme.typography.bodySmall,
-                    color = SeverityMedium
+                    color = colors.med
                 )
             }
         }
@@ -723,6 +724,7 @@ private fun TlsCertificateCard(
 
 @Composable
 private fun HeaderCheckCard(check: HeaderCheckResult) {
+    val colors = CyberTheme.colors
     var expanded by remember { mutableStateOf(check.severity != Severity.PASS) }
     CyberCard {
         Row(
@@ -740,14 +742,14 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
                 Icon(
                     imageVector = if (check.severity == Severity.PASS) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                     contentDescription = check.severity.label,
-                    tint = if (check.severity == Severity.PASS) CyberEmerald else SeverityMedium,
+                    tint = if (check.severity == Severity.PASS) colors.emerald else colors.med,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = check.headerName,
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -756,7 +758,7 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
                 Icon(
                     imageVector = if (expanded) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                     contentDescription = "Detail Header",
-                    tint = TextMuted
+                    tint = colors.textMuted
                 )
             }
         }
@@ -765,18 +767,18 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
                 Text(
                     text = check.summary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 if (!check.value.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = check.value,
                         style = MaterialTheme.typography.labelMedium,
-                        color = CyberCyan,
+                        color = colors.cyan,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ObsidianVoid)
+                            .background(colors.codeBg)
                             .padding(8.dp)
                     )
                 }
@@ -785,7 +787,7 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
                     Text(
                         text = "Mitigasi: ${check.remediation}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = CyberEmerald
+                        color = colors.emerald
                     )
                 }
             }
@@ -795,14 +797,15 @@ private fun HeaderCheckCard(check: HeaderCheckResult) {
 
 @Composable
 private fun CookiesAndDisclosureCard(result: WebAuditResult) {
+    val colors = CyberTheme.colors
     CyberCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(CyberIcons.Cookie, contentDescription = null, tint = CyberCyan)
+            Icon(CyberIcons.Cookie, contentDescription = null, tint = colors.cyan)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Cookie & Passive Discovery",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary
+                color = colors.textPrimary
             )
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -810,7 +813,7 @@ private fun CookiesAndDisclosureCard(result: WebAuditResult) {
             Text(
                 text = "Tidak ada header Set-Cookie pada respons utama.",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = colors.textSecondary
             )
         } else {
             result.cookieFindings.forEach { c ->
@@ -822,18 +825,18 @@ private fun CookiesAndDisclosureCard(result: WebAuditResult) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(c.name, style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                        Text(c.name, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                         Text(
                             text = "Secure=${c.hasSecure} • HttpOnly=${c.hasHttpOnly} • SameSite=${c.sameSite ?: "NONE"}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary
+                            color = colors.textSecondary
                         )
                     }
                     SeverityBadge(if (c.isCompliant) Severity.PASS else Severity.MEDIUM)
                 }
             }
         }
-        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = CarbonBorder)
+        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = colors.border)
         KeyValueRow(
             "/.well-known/security.txt",
             if (result.disclosureFiles.hasSecurityTxt) "Tersedia (RFC 9116)" else "Tidak ditemukan"
@@ -843,11 +846,11 @@ private fun CookiesAndDisclosureCard(result: WebAuditResult) {
             Text(
                 text = preview,
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberCyan,
+                color = colors.cyan,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(ObsidianVoid)
+                    .background(colors.codeBg)
                     .padding(8.dp)
             )
         }
@@ -864,7 +867,7 @@ private fun CookiesAndDisclosureCard(result: WebAuditResult) {
             Text(
                 text = "Path Disallow: ${result.disclosureFiles.robotsInterestingPaths.joinToString()}",
                 style = MaterialTheme.typography.labelSmall,
-                color = TextMuted
+                color = colors.textMuted
             )
         }
     }
@@ -872,6 +875,7 @@ private fun CookiesAndDisclosureCard(result: WebAuditResult) {
 
 @Composable
 private fun KeyValueRow(label: String, value: String) {
+    val colors = CyberTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -881,13 +885,13 @@ private fun KeyValueRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = TextMuted,
+            color = colors.textMuted,
             modifier = Modifier.weight(0.38f)
         )
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,
-            color = TextPrimary,
+            color = colors.textPrimary,
             modifier = Modifier.weight(0.62f)
         )
     }

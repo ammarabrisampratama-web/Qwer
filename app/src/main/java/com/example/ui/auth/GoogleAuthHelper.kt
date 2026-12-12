@@ -34,8 +34,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.ui.components.CyberIcons
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CyberTheme
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -176,6 +175,7 @@ fun GoogleSignInButton(
     onError: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isLoading by remember { mutableStateOf(false) }
@@ -199,8 +199,8 @@ fun GoogleSignInButton(
         },
         enabled = !isLoading,
         colors = ButtonDefaults.buttonColors(
-            containerColor = CyberEmerald,
-            contentColor = ObsidianVoid
+            containerColor = colors.emerald,
+            contentColor = colors.onAccent
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -210,7 +210,7 @@ fun GoogleSignInButton(
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
-                color = ObsidianVoid,
+                color = colors.onAccent,
                 strokeWidth = 2.dp
             )
             Spacer(modifier = Modifier.width(10.dp))

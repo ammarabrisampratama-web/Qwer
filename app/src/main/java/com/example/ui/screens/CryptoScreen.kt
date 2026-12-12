@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -41,18 +40,10 @@ import com.example.domain.model.JwtAuditResult
 import com.example.domain.model.PasswordAuditResult
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
+import com.example.ui.components.CyberIcons
 import com.example.ui.components.SeverityBadge
 import com.example.ui.components.StaggeredCyberReveal
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 import com.example.ui.viewmodel.CodecMode
 import com.example.ui.viewmodel.CryptoSubTab
 
@@ -81,6 +72,8 @@ fun CryptoScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -127,17 +120,17 @@ fun CryptoScreen(
         when (activeSubTab) {
             CryptoSubTab.JWT -> {
                 item {
-                    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+                    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.45f)) {
                         Text(
                             text = "JWT Security & Claim Auditor",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Mendekode Header/Payload Base64URL secara lokal dan mendeteksi kerentanan alg=none, klaim exp hilang, atau data sensitif.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
@@ -157,36 +150,36 @@ fun CryptoScreen(
                     item {
                         StaggeredCyberReveal(index = 0) {
                             CyberCard {
-                            Text(
-                                text = "Temuan Keamanan Token (${audit.algorithm})",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            audit.findings.forEach { finding ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = finding.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = TextPrimary,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    SeverityBadge(finding.severity)
-                                }
                                 Text(
-                                    text = finding.detail,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
+                                    text = "Temuan Keamanan Token (${audit.algorithm})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = colors.textPrimary
                                 )
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
+                                audit.findings.forEach { finding ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = finding.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = colors.textPrimary,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        SeverityBadge(finding.severity)
+                                    }
+                                    Text(
+                                        text = finding.detail,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textSecondary
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                }
                             }
-                        }
                         }
                     }
                     if (audit.validStructure) {
@@ -202,11 +195,11 @@ fun CryptoScreen(
 
             CryptoSubTab.HASH -> {
                 item {
-                    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
+                    CyberCard(highlightColor = colors.cyan.copy(alpha = 0.45f)) {
                         Text(
                             text = "Generator Hash Kriptografi & HMAC-SHA256",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
@@ -251,11 +244,11 @@ fun CryptoScreen(
 
             CryptoSubTab.ENTROPY -> {
                 item {
-                    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+                    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.45f)) {
                         Text(
                             text = "Audit Entropi Sandi & CSPRNG Generator",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
@@ -272,8 +265,8 @@ fun CryptoScreen(
                         Button(
                             onClick = onGeneratePassword,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CyberEmerald,
-                                contentColor = ObsidianVoid
+                                containerColor = colors.emerald,
+                                contentColor = colors.onAccent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -289,9 +282,9 @@ fun CryptoScreen(
                 item {
                     val progress = (passwordAudit.entropyBits / 128.0).toFloat().coerceIn(0f, 1f)
                     val meterColor = when {
-                        passwordAudit.entropyBits >= 80 -> CyberEmerald
-                        passwordAudit.entropyBits >= 50 -> SeverityMedium
-                        else -> SeverityCritical
+                        passwordAudit.entropyBits >= 80 -> colors.emerald
+                        passwordAudit.entropyBits >= 50 -> colors.med
+                        else -> colors.crit
                     }
                     CyberCard {
                         Row(
@@ -307,14 +300,14 @@ fun CryptoScreen(
                             Text(
                                 text = "${"%.1f".format(passwordAudit.entropyBits)} bits",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = CyberCyan
+                                color = colors.cyan
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         LinearProgressIndicator(
                             progress = { progress },
                             color = meterColor,
-                            trackColor = CarbonElevated,
+                            trackColor = colors.elevated,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
@@ -322,20 +315,20 @@ fun CryptoScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "Estimasi ketahanan brute-force (10B tebakan/dtk): ${passwordAudit.crackTimeEstimate}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textPrimary
                         )
                         Text(
                             text = "Panjang: ${passwordAudit.length} • Pool Karakter: ${passwordAudit.charsetSize}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextMuted
+                            color = colors.textMuted
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         passwordAudit.recommendations.forEach { rec ->
                             Text(
                                 text = "• $rec",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary
                             )
                         }
                     }
@@ -344,11 +337,11 @@ fun CryptoScreen(
 
             CryptoSubTab.CODEC -> {
                 item {
-                    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
+                    CyberCard(highlightColor = colors.cyan.copy(alpha = 0.45f)) {
                         Text(
                             text = "Security Payload Encoder / Decoder",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(
@@ -363,8 +356,10 @@ fun CryptoScreen(
                                     onClick = { onSelectCodecMode(mode) },
                                     label = { Text(mode.name, style = MaterialTheme.typography.labelSmall) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
-                                        selectedLabelColor = CyberCyan
+                                        selectedContainerColor = colors.cyanDim,
+                                        selectedLabelColor = colors.cyan,
+                                        containerColor = colors.elevated,
+                                        labelColor = colors.textSecondary
                                     ),
                                     modifier = Modifier.testTag("codec_mode_${mode.name.lowercase()}")
                                 )
@@ -389,8 +384,8 @@ fun CryptoScreen(
                             Button(
                                 onClick = onEncodeCodec,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = CyberCyan,
-                                    contentColor = ObsidianVoid
+                                    containerColor = colors.cyan,
+                                    contentColor = colors.onAccent
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
@@ -406,7 +401,7 @@ fun CryptoScreen(
                                     .height(48.dp)
                                     .testTag("codec_decode_button")
                             ) {
-                                Text("Decode")
+                                Text("Decode", color = colors.textPrimary)
                             }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -426,6 +421,7 @@ private fun SubTabChip(
     tag: String,
     onClick: () -> Unit
 ) {
+    val colors = CyberTheme.colors
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -434,11 +430,11 @@ private fun SubTabChip(
         },
         label = { Text(label) },
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = CyberEmerald.copy(alpha = 0.2f),
-            selectedLabelColor = CyberEmerald,
-            selectedLeadingIconColor = CyberEmerald,
-            containerColor = CarbonElevated,
-            labelColor = TextSecondary
+            selectedContainerColor = colors.emeraldDim,
+            selectedLabelColor = colors.emerald,
+            selectedLeadingIconColor = colors.emerald,
+            containerColor = colors.elevated,
+            labelColor = colors.textSecondary
         ),
         modifier = Modifier.testTag(tag)
     )
@@ -446,10 +442,10 @@ private fun SubTabChip(
 
 @Composable
 private fun cryptoFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = CyberEmerald,
-    unfocusedBorderColor = CarbonBorder,
-    focusedLabelColor = CyberEmerald,
-    unfocusedLabelColor = TextSecondary,
-    focusedTextColor = TextPrimary,
-    unfocusedTextColor = TextPrimary
+    focusedBorderColor = CyberTheme.colors.emerald,
+    unfocusedBorderColor = CyberTheme.colors.border,
+    focusedLabelColor = CyberTheme.colors.emerald,
+    unfocusedLabelColor = CyberTheme.colors.textSecondary,
+    focusedTextColor = CyberTheme.colors.textPrimary,
+    unfocusedTextColor = CyberTheme.colors.textPrimary
 )

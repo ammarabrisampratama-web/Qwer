@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.ui.components.CyberIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -47,6 +47,7 @@ import com.example.domain.model.ApexLabPreset
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.CtfMission
 import com.example.domain.model.CvssMetricsInput
+import com.example.domain.model.CyberConceptGuide
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.EducationLevel
 import com.example.domain.model.EducationModule
@@ -67,6 +68,8 @@ import com.example.domain.model.VirtualServerDefenseState
 import com.example.ui.components.ApexRedTeamWorkbenchSection
 import com.example.ui.components.CtfMissionCard
 import com.example.ui.components.CyberCard
+import com.example.ui.components.CyberConceptGuideCard
+import com.example.ui.components.CyberIcons
 import com.example.ui.components.EducationLevelCard
 import com.example.ui.components.GlobalThreatCommandMapCard
 import com.example.ui.components.HackerReelsFeedSection
@@ -79,16 +82,7 @@ import com.example.ui.components.ServerEduGuideCard
 import com.example.ui.components.SeverityBadge
 import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.components.ViralAutoTypingTerminalCard
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 
 @Composable
 fun CyberAcademyScreen(
@@ -107,6 +101,7 @@ fun CyberAcademyScreen(
     academyXp: Int,
     rankTitle: String,
     glossaryTerms: List<CyberTerm>,
+    coreConceptGuides: List<CyberConceptGuide>,
     hygieneChecklist: List<Pair<String, String>>,
     checkedHygieneIds: Set<String>,
     hackerReels: List<HackerReelEpisode>,
@@ -168,6 +163,7 @@ fun CyberAcademyScreen(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val maxXp = remember(ctfMissions, codingLessons) {
         (ctfMissions.sumOf { it.xpReward } + codingLessons.sumOf { it.xpReward } + 150).coerceAtLeast(1)
     }
@@ -184,36 +180,36 @@ fun CyberAcademyScreen(
     ) {
         item {
             StaggeredCyberReveal(index = 0) {
-                CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
+                CyberCard(highlightColor = colors.emerald.copy(alpha = 0.55f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(CyberIcons.EmojiEvents, contentDescription = null, tint = CyberEmerald)
+                            Icon(CyberIcons.EmojiEvents, contentDescription = null, tint = colors.emerald)
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
                                     text = "QWER Cyber Academy & Coding Lab",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = TextPrimary
+                                    color = colors.textPrimary
                                 )
                                 Text(
                                     text = "Rank: $rankTitle • ${solvedCtfIds.size}/${ctfMissions.size} CTF • ${solvedCodingIds.size}/${codingLessons.size} Coding",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = CyberCyan
+                                    color = colors.cyan
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            PulsingTelemetryDot(color = CyberEmerald)
+                            PulsingTelemetryDot(color = colors.emerald)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "$academyXp XP",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = CyberEmerald,
+                                color = colors.emerald,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -221,8 +217,8 @@ fun CyberAcademyScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     LinearProgressIndicator(
                         progress = { (academyXp.toFloat() / maxXp.toFloat()).coerceIn(0f, 1f) },
-                        color = CyberEmerald,
-                        trackColor = CarbonElevated,
+                        color = colors.emerald,
+                        trackColor = colors.elevated,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(7.dp)
@@ -241,8 +237,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.School, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Akademi", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_general")
                         )
@@ -252,8 +250,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Qwer AI", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.26f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_ai")
                         )
@@ -263,8 +263,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.Code, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Lab Coding", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                                selectedLabelColor = CyberEmerald
+                                selectedContainerColor = colors.emeraldDim,
+                                selectedLabelColor = colors.emerald,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_coding")
                         )
@@ -274,8 +276,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.PlayCircle, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("Reels Hacking", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberEmerald.copy(alpha = 0.24f),
-                                selectedLabelColor = CyberEmerald
+                                selectedContainerColor = colors.emeraldDim,
+                                selectedLabelColor = colors.emerald,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_reels")
                         )
@@ -285,8 +289,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.Storage, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("IT Server & Peta", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CyberCyan.copy(alpha = 0.24f),
-                                selectedLabelColor = CyberCyan
+                                selectedContainerColor = colors.cyanDim,
+                                selectedLabelColor = colors.cyan,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_server")
                         )
@@ -296,8 +302,10 @@ fun CyberAcademyScreen(
                             leadingIcon = { Icon(CyberIcons.Radar, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("APEX Master", style = MaterialTheme.typography.labelSmall) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = SeverityCritical.copy(alpha = 0.24f),
-                                selectedLabelColor = SeverityCritical
+                                selectedContainerColor = colors.crit.copy(alpha = 0.18f),
+                                selectedLabelColor = colors.crit,
+                                containerColor = colors.elevated,
+                                labelColor = colors.textSecondary
                             ),
                             modifier = Modifier.testTag("academy_subtab_apex")
                         )
@@ -434,22 +442,47 @@ fun CyberAcademyScreen(
             }
 
             item {
-                StaggeredCyberReveal(index = 2) {
-                    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.5f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Icon(CyberIcons.MenuBook, contentDescription = null, tint = colors.emerald, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = "Materi Inti Keamanan Siber (Mudah Dipahami)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = "Analogi nyata, bahaya, dan langkah perlindungan praktis",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary
+                        )
+                    }
+                }
+            }
+
+            itemsIndexed(coreConceptGuides, key = { _, g -> g.id }) { idx, guide ->
+                StaggeredCyberReveal(index = idx + 2) {
+                    CyberConceptGuideCard(guide = guide)
+                }
+            }
+
+            item {
+                StaggeredCyberReveal(index = 3) {
+                    CyberCard(highlightColor = colors.cyan.copy(alpha = 0.5f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(CyberIcons.LinkOff, contentDescription = null, tint = CyberCyan)
+                            Icon(CyberIcons.LinkOff, contentDescription = null, tint = colors.cyan)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Detektor Tautan Phishing & Link Palsu",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary
+                                color = colors.textPrimary
                             )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Tempel tautan mencurigakan dari WhatsApp/DM (hadiah kuota, game, login palsu, APK) untuk mendeteksi typosquatting, trik '@', dan TLD berisiko.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
@@ -458,12 +491,12 @@ fun CyberAcademyScreen(
                             label = { Text("Tempel Tautan / URL Mencurigakan") },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = CyberCyan,
-                                unfocusedBorderColor = CarbonBorder,
-                                focusedLabelColor = CyberCyan,
-                                unfocusedLabelColor = TextSecondary,
-                                focusedTextColor = TextPrimary,
-                                unfocusedTextColor = TextPrimary
+                                focusedBorderColor = colors.cyan,
+                                unfocusedBorderColor = colors.border,
+                                focusedLabelColor = colors.cyan,
+                                unfocusedLabelColor = colors.textSecondary,
+                                focusedTextColor = colors.textPrimary,
+                                unfocusedTextColor = colors.textPrimary
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -487,8 +520,10 @@ fun CyberAcademyScreen(
                                     onClick = { onRunPhishingCheck(sample) },
                                     label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
-                                        selectedLabelColor = CyberCyan
+                                        selectedContainerColor = colors.cyanDim,
+                                        selectedLabelColor = colors.cyan,
+                                        containerColor = colors.elevated,
+                                        labelColor = colors.textSecondary
                                     )
                                 )
                             }
@@ -497,8 +532,8 @@ fun CyberAcademyScreen(
                         Button(
                             onClick = { onRunPhishingCheck(null) },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CyberCyan,
-                                contentColor = ObsidianVoid
+                                containerColor = colors.cyan,
+                                contentColor = colors.onAccent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -511,15 +546,16 @@ fun CyberAcademyScreen(
                         phishingAnalysis?.let { res ->
                             Spacer(modifier = Modifier.height(12.dp))
                             val riskColor = when {
-                                res.riskScore >= 55 -> SeverityCritical
-                                res.riskScore >= 22 -> SeverityMedium
-                                else -> CyberEmerald
+                                res.riskScore >= 55 -> colors.crit
+                                res.riskScore >= 22 -> colors.med
+                                else -> colors.emerald
                             }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(ObsidianVoid)
+                                    .background(colors.codeBg)
+                                    .border(1.dp, riskColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                                     .padding(12.dp)
                             ) {
                                 Column {
@@ -545,21 +581,21 @@ fun CyberAcademyScreen(
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         text = res.advice,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = TextPrimary
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textPrimary
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     res.indicators.forEach { ind ->
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(vertical = 3.dp),
+                                                .padding(vertical = 4.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(ind.title, style = MaterialTheme.typography.labelMedium, color = TextPrimary)
-                                                Text(ind.detail, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                                Text(ind.title, style = MaterialTheme.typography.labelMedium, color = colors.textPrimary)
+                                                Text(ind.detail, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                                             }
                                             Spacer(modifier = Modifier.width(8.dp))
                                             SeverityBadge(ind.severity)
@@ -574,12 +610,12 @@ fun CyberAcademyScreen(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(CyberIcons.Flag, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(20.dp))
+                    Icon(CyberIcons.Flag, contentDescription = null, tint = colors.emerald, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Misi Tantangan CTF (Capture The Flag)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -597,14 +633,14 @@ fun CyberAcademyScreen(
 
             item {
                 StaggeredCyberReveal(index = 4) {
-                    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+                    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.45f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(CyberIcons.VerifiedUser, contentDescription = null, tint = CyberEmerald)
+                            Icon(CyberIcons.VerifiedUser, contentDescription = null, tint = colors.emerald)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Checklist Keamanan Akun & HP (${checkedHygieneIds.size}/${hygieneChecklist.size})",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary
+                                color = colors.textPrimary
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -621,14 +657,14 @@ fun CyberAcademyScreen(
                                     checked = checked,
                                     onCheckedChange = { onToggleHygiene(id) },
                                     colors = CheckboxDefaults.colors(
-                                        checkedColor = CyberEmerald,
-                                        uncheckedColor = TextSecondary
+                                        checkedColor = colors.emerald,
+                                        uncheckedColor = colors.textSecondary
                                     )
                                 )
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (checked) CyberEmerald else TextSecondary,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (checked) colors.emerald else colors.textPrimary,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -639,23 +675,23 @@ fun CyberAcademyScreen(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(CyberIcons.MenuBook, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(20.dp))
+                    Icon(CyberIcons.MenuBook, contentDescription = null, tint = colors.cyan, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Kamus Hacker Etis (Bahasa Simpel)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                 }
             }
 
             itemsIndexed(glossaryTerms, key = { _, t -> t.term }) { _, item ->
                 CyberCard {
-                    Text(item.term, style = MaterialTheme.typography.titleSmall, color = CyberCyan)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(item.simpleMeaning, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("Contoh nyata: ${item.realWorldExample}", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text(item.term, style = MaterialTheme.typography.titleSmall, color = colors.cyan, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(item.simpleMeaning, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Contoh nyata: ${item.realWorldExample}", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                 }
             }
         }

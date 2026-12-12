@@ -62,22 +62,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.CodingLesson
 import com.example.domain.model.SandboxRunResult
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberPalette
+import com.example.ui.theme.CyberTheme
+import com.example.ui.theme.DarkCyberPalette
 
 @Composable
 fun ViralAutoTypingTerminalCard(
     lesson: CodingLesson,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     var speedMultiplier by remember { mutableIntStateOf(1) }
     var replayTrigger by remember(lesson.id) { mutableIntStateOf(0) }
     var visibleChars by remember(lesson.id, replayTrigger) { mutableIntStateOf(0) }
@@ -119,7 +113,7 @@ fun ViralAutoTypingTerminalCard(
 
     CyberCard(
         modifier = modifier,
-        highlightColor = CyberEmerald.copy(alpha = 0.6f)
+        highlightColor = colors.emerald.copy(alpha = 0.6f)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -127,34 +121,34 @@ fun ViralAutoTypingTerminalCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(SeverityCritical))
+                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(colors.crit))
                 Spacer(modifier = Modifier.width(5.dp))
-                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(SeverityMedium))
+                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(colors.med))
                 Spacer(modifier = Modifier.width(5.dp))
-                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(CyberEmerald))
+                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(colors.emerald))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "LIVE REEL • ${lesson.language.label}${lesson.language.fileExt}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CyberCyan,
+                    color = colors.cyan,
                     fontWeight = FontWeight.Bold
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PulsingTelemetryDot(color = if (isFinished) CyberEmerald else CyberCyan)
+                PulsingTelemetryDot(color = if (isFinished) colors.emerald else colors.cyan)
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = if (isFinished) "COMPLETE" else "TYPING",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isFinished) CyberEmerald else CyberCyan
+                    color = if (isFinished) colors.emerald else colors.cyan
                 )
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { progress },
-            color = CyberEmerald,
-            trackColor = CarbonElevated,
+            color = colors.emerald,
+            trackColor = colors.elevated,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(4.dp)
@@ -165,12 +159,15 @@ fun ViralAutoTypingTerminalCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(ObsidianVoid)
-                .border(1.dp, CarbonBorder, RoundedCornerShape(12.dp))
+                .background(colors.codeBg)
+                .border(1.dp, colors.border, RoundedCornerShape(12.dp))
                 .padding(12.dp)
         ) {
             Text(
-                text = highlightCyberCode(typedText + if (!isFinished && cursorAlpha > 0.45f) " █" else ""),
+                text = highlightCyberCode(
+                    code = typedText + if (!isFinished && cursorAlpha > 0.45f) " █" else "",
+                    palette = colors
+                ),
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -186,8 +183,10 @@ fun ViralAutoTypingTerminalCard(
                     onClick = { speedMultiplier = spd },
                     label = { Text(lbl, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberCyan
+                        selectedContainerColor = colors.cyanDim,
+                        selectedLabelColor = colors.cyan,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     )
                 )
             }
@@ -195,12 +194,12 @@ fun ViralAutoTypingTerminalCard(
             OutlinedButton(
                 onClick = { replayTrigger++ },
                 modifier = Modifier
-                    .height(44.dp)
+                    .height(48.dp)
                     .testTag("replay_viral_demo_button")
             ) {
-                Icon(Icons.Filled.Refresh, contentDescription = "Putar Ulang Demo", tint = CyberEmerald, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Refresh, contentDescription = "Putar Ulang Demo", tint = colors.emerald, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(5.dp))
-                Text("Putar Ulang", color = CyberEmerald)
+                Text("Putar Ulang", color = colors.emerald)
             }
         }
     }
@@ -218,10 +217,10 @@ fun InteractiveCodingSandboxCard(
     onRunCode: () -> Unit,
     onLoadViralDemo: () -> Unit
 ) {
+    val colors = CyberTheme.colors
     var showHint by remember(selectedLesson.id) { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Lesson Selector Chips across SD/MI - Campus
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -239,7 +238,7 @@ fun InteractiveCodingSandboxCard(
                             Icon(
                                 Icons.Filled.CheckCircle,
                                 contentDescription = "Selesai",
-                                tint = CyberEmerald,
+                                tint = colors.emerald,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -251,35 +250,36 @@ fun InteractiveCodingSandboxCard(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberEmerald
+                        selectedContainerColor = colors.emeraldDim,
+                        selectedLabelColor = colors.emerald,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     ),
                     modifier = Modifier.testTag("coding_lesson_${lesson.id.lowercase()}")
                 )
             }
         }
 
-        // Lesson Briefing + Interactive Code Editor
-        CyberCard(highlightColor = CyberCyan.copy(alpha = 0.5f)) {
+        CyberCard(highlightColor = colors.cyan.copy(alpha = 0.5f)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(CyberIcons.Code, contentDescription = null, tint = CyberCyan)
+                    Icon(CyberIcons.Code, contentDescription = null, tint = colors.cyan)
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
                             text = selectedLesson.title,
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary,
+                            color = colors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${selectedLesson.level.label} • +${selectedLesson.xpReward} XP",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberEmerald
+                            color = colors.emerald
                         )
                     }
                 }
@@ -287,7 +287,7 @@ fun InteractiveCodingSandboxCard(
                     Text(
                         text = "SOLVED",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = colors.emerald,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -298,26 +298,28 @@ fun InteractiveCodingSandboxCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ObsidianVoid)
-                    .padding(10.dp)
+                    .background(colors.codeBg)
+                    .border(1.dp, colors.border.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                    .padding(12.dp)
             ) {
                 Column {
                     Text(
-                        text = "🐣 Penjelasan Simpel:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = CyberCyan,
+                        text = "Penjelasan Simpel:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.cyan,
                         fontWeight = FontWeight.Bold
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = selectedLesson.simpleSummary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "⚡ Teknis Pro: ${selectedLesson.proSummary}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondary
+                        text = "Teknis Pro: ${selectedLesson.proSummary}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -331,12 +333,12 @@ fun InteractiveCodingSandboxCard(
                 maxLines = 10,
                 textStyle = MaterialTheme.typography.labelMedium,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberEmerald,
-                    unfocusedBorderColor = CarbonBorder,
-                    focusedLabelColor = CyberEmerald,
-                    unfocusedLabelColor = TextSecondary,
-                    focusedTextColor = CyberEmerald,
-                    unfocusedTextColor = TextPrimary
+                    focusedBorderColor = colors.emerald,
+                    unfocusedBorderColor = colors.border,
+                    focusedLabelColor = colors.emerald,
+                    unfocusedLabelColor = colors.textSecondary,
+                    focusedTextColor = colors.emerald,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -351,8 +353,8 @@ fun InteractiveCodingSandboxCard(
                 Button(
                     onClick = onRunCode,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberEmerald,
-                        contentColor = ObsidianVoid
+                        containerColor = colors.emerald,
+                        contentColor = colors.onAccent
                     ),
                     modifier = Modifier
                         .weight(1.3f)
@@ -370,7 +372,7 @@ fun InteractiveCodingSandboxCard(
                         .height(48.dp)
                         .testTag("load_viral_solution_button")
                 ) {
-                    Text("Lihat Solusi", color = CyberCyan)
+                    Text("Lihat Solusi", color = colors.cyan)
                 }
             }
 
@@ -378,20 +380,19 @@ fun InteractiveCodingSandboxCard(
                 Icon(
                     imageVector = if (showHint) CyberIcons.ExpandLess else CyberIcons.ExpandMore,
                     contentDescription = null,
-                    tint = CyberCyan,
+                    tint = colors.cyan,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(if (showHint) "Tutup Petunjuk" else "Lihat Petunjuk Coding", color = CyberCyan)
+                Text(if (showHint) "Tutup Petunjuk" else "Lihat Petunjuk Coding", color = colors.cyan)
             }
             AnimatedVisibility(visible = showHint) {
-                Text(selectedLesson.hint, style = MaterialTheme.typography.bodySmall, color = CyberCyan)
+                Text(selectedLesson.hint, style = MaterialTheme.typography.bodyMedium, color = colors.cyan)
             }
         }
 
-        // Console Output Card
         runResult?.let { res ->
-            val borderClr = if (res.passed) CyberEmerald else SeverityMedium
+            val borderClr = if (res.passed) colors.emerald else colors.med
             CyberCard(highlightColor = borderClr.copy(alpha = 0.7f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(CyberIcons.Terminal, contentDescription = null, tint = borderClr)
@@ -408,15 +409,16 @@ fun InteractiveCodingSandboxCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianVoid)
+                        .background(colors.codeBg)
+                        .border(1.dp, colors.border.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
                         .padding(10.dp)
                 ) {
                     Column {
                         res.consoleLines.forEach { line ->
                             val clr = when {
-                                line.contains("BAHAYA") || line.contains("KRITIS") || line.contains("FAIL") || line.contains("ERROR") -> SeverityCritical
-                                line.contains("PASS") || line.contains("SAFE") || line.contains("OK") || line.contains("AMAN") -> CyberEmerald
-                                else -> TextPrimary
+                                line.contains("BAHAYA") || line.contains("KRITIS") || line.contains("FAIL") || line.contains("ERROR") -> colors.crit
+                                line.contains("PASS") || line.contains("SAFE") || line.contains("OK") || line.contains("AMAN") -> colors.emerald
+                                else -> colors.textPrimary
                             }
                             Text(
                                 text = "> $line",
@@ -429,22 +431,25 @@ fun InteractiveCodingSandboxCard(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "🐣 ${res.feedbackSimple}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextPrimary
+                    text = res.feedbackSimple,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textPrimary
                 )
                 Text(
-                    text = "⚡ ${res.feedbackPro}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary,
-                    modifier = Modifier.padding(top = 2.dp)
+                    text = "Teknis Pro: ${res.feedbackPro}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
         }
     }
 }
 
-internal fun highlightCyberCode(code: String): AnnotatedString = buildAnnotatedString {
+internal fun highlightCyberCode(
+    code: String,
+    palette: CyberPalette = DarkCyberPalette
+): AnnotatedString = buildAnnotatedString {
     val keywords = setOf(
         "for", "in", "range", "const", "let", "var", "print", "console", "log",
         "document", "true", "false", "SELECT", "FROM", "WHERE",
@@ -456,29 +461,29 @@ internal fun highlightCyberCode(code: String): AnnotatedString = buildAnnotatedS
         if (idx > 0) append('\n')
         val trimmed = line.trimStart()
         if (trimmed.startsWith("#") || trimmed.startsWith("//") || trimmed.startsWith("--")) {
-            withStyle(SpanStyle(color = TextMuted)) { append(line) }
+            withStyle(SpanStyle(color = palette.textMuted)) { append(line) }
         } else {
             var i = 0
             while (i < line.length) {
                 val ch = line[i]
                 if (ch == '"' || ch == '\'') {
                     val end = line.indexOf(ch, i + 1).let { if (it == -1) line.length else it + 1 }
-                    withStyle(SpanStyle(color = CyberEmerald)) { append(line.substring(i, end)) }
+                    withStyle(SpanStyle(color = palette.emerald)) { append(line.substring(i, end)) }
                     i = end
                 } else if (ch.isLetter() || ch == '_') {
                     var j = i
                     while (j < line.length && (line[j].isLetterOrDigit() || line[j] == '_')) j++
                     val word = line.substring(i, j)
-                    val color: Color = if (word in keywords) CyberCyan else TextPrimary
+                    val color: Color = if (word in keywords) palette.cyan else palette.textPrimary
                     withStyle(SpanStyle(color = color)) { append(word) }
                     i = j
                 } else if (ch.isDigit()) {
                     var j = i
                     while (j < line.length && line[j].isDigit()) j++
-                    withStyle(SpanStyle(color = SeverityMedium)) { append(line.substring(i, j)) }
+                    withStyle(SpanStyle(color = palette.med)) { append(line.substring(i, j)) }
                     i = j
                 } else {
-                    withStyle(SpanStyle(color = TextSecondary)) { append(ch) }
+                    withStyle(SpanStyle(color = palette.textSecondary)) { append(ch) }
                     i++
                 }
             }

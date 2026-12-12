@@ -25,6 +25,7 @@ import com.example.domain.model.CvssMetricsInput
 import com.example.domain.model.CvssScoreResult
 import com.example.domain.model.CtSubdomainResult
 import com.example.domain.model.CtfMission
+import com.example.domain.model.CyberConceptGuide
 import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
 import com.example.domain.model.EducationLevel
@@ -86,6 +87,23 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
     )
+
+    val isDarkTheme: StateFlow<Boolean> = repository.isDarkTheme.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
+    fun setThemeMode(isDark: Boolean) {
+        viewModelScope.launch {
+            repository.setDarkTheme(isDark)
+            appendTelemetry(if (isDark) "[THEME] Mode Layar Hitam (Dark SOC) aktif." else "[THEME] Mode Layar Putih (Daylight Paper) aktif.")
+        }
+    }
+
+    fun toggleThemeMode() {
+        setThemeMode(!isDarkTheme.value)
+    }
 
     val customTargets: StateFlow<List<String>> = repository.customTargets.stateIn(
         scope = viewModelScope,
@@ -185,6 +203,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     val ctfMissions: List<CtfMission> = repository.getCtfMissions()
     val codingLessons: List<CodingLesson> = repository.getCodingLessons()
     val hackerReels: List<HackerReelEpisode> = repository.getHackerReels()
+    val coreConceptGuides: List<CyberConceptGuide> = repository.getCoreConceptGuides()
     val glossaryTerms: List<CyberTerm> = repository.getGlossaryTerms()
     val hygieneChecklist: List<Pair<String, String>> = repository.getHygieneChecklist()
 

@@ -80,16 +80,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.domain.model.HackerReelEpisode
 import com.example.domain.model.ReelVisualMode
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
+import com.example.ui.theme.DarkCyberPalette
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -103,6 +95,7 @@ fun HackerReelsFeedSection(
 ) {
     if (reels.isEmpty()) return
 
+    val colors = CyberTheme.colors
     var speedFactor by remember { mutableFloatStateOf(1f) }
     var simpleMode by remember { mutableStateOf(true) }
     var fullScreenOpen by remember { mutableStateOf(false) }
@@ -114,7 +107,7 @@ fun HackerReelsFeedSection(
 
     CyberCard(
         modifier = modifier,
-        highlightColor = CyberEmerald.copy(alpha = 0.65f)
+        highlightColor = colors.emerald.copy(alpha = 0.65f)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -123,28 +116,27 @@ fun HackerReelsFeedSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "🎬 Reels Edukasi Hacking (Swipe 60fps)",
+                    text = "Reels Edukasi Hacking (Swipe 60fps)",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = colors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "Geser atas/bawah seperti TikTok — simulasi visual aman & halus",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = CyberCyan
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.cyan
                 )
             }
             IconButton(
                 onClick = { fullScreenOpen = true },
                 modifier = Modifier.testTag("open_fullscreen_reels_button")
             ) {
-                Icon(CyberIcons.Fullscreen, contentDescription = "Layar Penuh Reels", tint = CyberEmerald)
+                Icon(CyberIcons.Fullscreen, contentDescription = "Layar Penuh Reels", tint = colors.emerald)
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Speed & Language Selector Row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -156,8 +148,10 @@ fun HackerReelsFeedSection(
                     onClick = { speedFactor = spd },
                     label = { Text(lbl, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                        selectedLabelColor = CyberCyan
+                        selectedContainerColor = colors.cyanDim,
+                        selectedLabelColor = colors.cyan,
+                        containerColor = colors.elevated,
+                        labelColor = colors.textSecondary
                     )
                 )
             }
@@ -165,10 +159,12 @@ fun HackerReelsFeedSection(
             FilterChip(
                 selected = simpleMode,
                 onClick = { simpleMode = !simpleMode },
-                label = { Text(if (simpleMode) "🐣 SD–SMP" else "⚡ SOC Pro", style = MaterialTheme.typography.labelSmall) },
+                label = { Text(if (simpleMode) "Pemula" else "SOC Pro", style = MaterialTheme.typography.labelSmall) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                    selectedLabelColor = CyberEmerald
+                    selectedContainerColor = colors.emeraldDim,
+                    selectedLabelColor = colors.emerald,
+                    containerColor = colors.elevated,
+                    labelColor = colors.textSecondary
                 )
             )
         }
@@ -180,8 +176,8 @@ fun HackerReelsFeedSection(
                 .fillMaxWidth()
                 .height(480.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(ObsidianVoid)
-                .border(1.2.dp, CyberEmerald.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                .background(DarkCyberPalette.voidBg)
+                .border(1.2.dp, colors.emerald.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
         ) {
             VerticalPager(
                 state = pagerState,
@@ -272,9 +268,9 @@ fun HackerReelsFeedSection(
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
                         .clip(CircleShape)
-                        .background(ObsidianVoid.copy(alpha = 0.85f))
+                        .background(DarkCyberPalette.voidBg.copy(alpha = 0.85f))
                 ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Tutup Reels", tint = SeverityCritical)
+                    Icon(Icons.Filled.Close, contentDescription = "Tutup Reels", tint = DarkCyberPalette.crit)
                 }
             }
         }
@@ -297,11 +293,11 @@ private fun HackerReelSlideCard(
     onNext: () -> Unit,
     onPractice: () -> Unit
 ) {
+    val stage = DarkCyberPalette
     var replaySeed by remember(episode.id) { mutableIntStateOf(0) }
     var visibleChars by remember(episode.id, replaySeed, isActive) { mutableIntStateOf(0) }
     val script = episode.terminalScript
 
-    // 60fps time-based interpolation via withFrameNanos for ultra-smooth character flow
     LaunchedEffect(episode.id, replaySeed, isActive, speedFactor) {
         if (!isActive) return@LaunchedEffect
         visibleChars = 0
@@ -348,51 +344,47 @@ private fun HackerReelSlideCard(
             .padding(12.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top Creator & Episode HUD
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PulsingTelemetryDot(color = CyberEmerald)
+                    PulsingTelemetryDot(color = stage.emerald)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "${episode.creatorHandle} • ${episode.badgeTag}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CyberEmerald,
+                        color = stage.emerald,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${pageIndex + 1}/$totalPages",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted
+                    color = stage.textMuted
                 )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 60fps Animated Visual Defense Stage
             HackerReelVisualCanvas(
                 mode = episode.visualMode,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(106.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, CyberCyan.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                    .border(1.dp, stage.cyan.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Main Content Row: Terminal + TikTok Action Rail
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Left 82%: Live 60fps Terminal + Hook Caption
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -405,13 +397,13 @@ private fun HackerReelSlideCard(
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFF03060B))
-                            .border(1.dp, CarbonBorder, RoundedCornerShape(12.dp))
+                            .border(1.dp, stage.border, RoundedCornerShape(12.dp))
                             .padding(10.dp)
                     ) {
                         val typed = script.substring(0, visibleChars)
                         val cursorText = if (visibleChars < script.length && cursorAlpha > 0.45f) " █" else ""
                         Text(
-                            text = highlightCyberCode(typed + cursorText),
+                            text = highlightCyberCode(typed + cursorText, palette = stage),
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
@@ -421,7 +413,7 @@ private fun HackerReelSlideCard(
                     Text(
                         text = episode.title,
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary,
+                        color = stage.textPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -435,9 +427,9 @@ private fun HackerReelSlideCard(
                         label = "caption_mode"
                     ) { isSimple ->
                         Text(
-                            text = if (isSimple) "🐣 ${episode.captionSimple}" else "⚡ ${episode.captionPro}",
+                            text = if (isSimple) episode.captionSimple else episode.captionPro,
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
+                            color = stage.textSecondary,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -451,12 +443,12 @@ private fun HackerReelSlideCard(
                         Button(
                             onClick = onPractice,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CyberEmerald,
-                                contentColor = ObsidianVoid
+                                containerColor = stage.emerald,
+                                contentColor = stage.onAccent
                             ),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(40.dp)
+                                .height(44.dp)
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -465,7 +457,6 @@ private fun HackerReelSlideCard(
                     }
                 }
 
-                // Right TikTok Action Rail
                 Column(
                     modifier = Modifier
                         .width(52.dp)
@@ -483,7 +474,7 @@ private fun HackerReelSlideCard(
                         Icon(
                             imageVector = if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                             contentDescription = "Suka",
-                            tint = if (liked) SeverityCritical else TextPrimary,
+                            tint = if (liked) stage.crit else stage.textPrimary,
                             modifier = Modifier
                                 .size(24.dp)
                                 .scale(likeScale)
@@ -492,27 +483,27 @@ private fun HackerReelSlideCard(
                         Text(
                             text = "${count / 1000}.${(count % 1000) / 100}K",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary
+                            color = stage.textSecondary
                         )
                     }
 
-                    IconButton(onClick = onToggleSave, modifier = Modifier.size(38.dp)) {
+                    IconButton(onClick = onToggleSave, modifier = Modifier.size(44.dp)) {
                         Icon(
                             imageVector = if (saved) CyberIcons.Bookmark else CyberIcons.BookmarkBorder,
                             contentDescription = "Simpan",
-                            tint = if (saved) SeverityMedium else TextPrimary
+                            tint = if (saved) stage.med else stage.textPrimary
                         )
                     }
 
-                    IconButton(onClick = { replaySeed++ }, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Putar Ulang", tint = CyberCyan)
+                    IconButton(onClick = { replaySeed++ }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "Putar Ulang", tint = stage.cyan)
                     }
 
-                    IconButton(onClick = onPrev, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Sebelumnya", tint = TextSecondary)
+                    IconButton(onClick = onPrev, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Sebelumnya", tint = stage.textSecondary)
                     }
-                    IconButton(onClick = onNext, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Berikutnya", tint = CyberEmerald)
+                    IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Berikutnya", tint = stage.emerald)
                     }
                 }
             }
@@ -520,8 +511,8 @@ private fun HackerReelSlideCard(
             Spacer(modifier = Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { smoothProgress },
-                color = CyberEmerald,
-                trackColor = CarbonElevated,
+                color = stage.emerald,
+                trackColor = stage.elevated,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(3.5.dp)
@@ -536,6 +527,7 @@ private fun HackerReelVisualCanvas(
     mode: ReelVisualMode,
     modifier: Modifier = Modifier
 ) {
+    val stage = DarkCyberPalette
     val infinite = rememberInfiniteTransition(label = "reel_canvas_${mode.name}")
     val t by infinite.animateFloat(
         initialValue = 0f,
@@ -568,7 +560,6 @@ private fun HackerReelVisualCanvas(
             val h = size.height
             val cy = h / 2f
 
-            // Subtle smooth grid lines
             val gridStep = 36f
             var gx = (t * gridStep) % gridStep
             while (gx < w) {
@@ -578,38 +569,35 @@ private fun HackerReelVisualCanvas(
 
             when (mode) {
                 ReelVisualMode.PASSWORD_CRACK -> {
-                    // Weak lane cracking quickly vs Strong locked lane
                     drawRoundRect(
-                        color = SeverityCritical.copy(alpha = 0.25f),
+                        color = stage.crit.copy(alpha = 0.25f),
                         topLeft = Offset(18f, h * 0.16f),
                         size = Size((w - 36f) * t, h * 0.24f),
                         cornerRadius = CornerRadius(10f, 10f)
                     )
                     drawRoundRect(
-                        color = CyberEmerald.copy(alpha = 0.22f + 0.15f * breath),
+                        color = stage.emerald.copy(alpha = 0.22f + 0.15f * breath),
                         topLeft = Offset(18f, h * 0.56f),
                         size = Size(w - 36f, h * 0.26f),
                         cornerRadius = CornerRadius(10f, 10f),
                         style = Stroke(width = 2.5f)
                     )
                     val shieldX = 28f + (w - 56f) * (0.15f + 0.12f * breath)
-                    drawCircle(CyberEmerald, radius = 9f, center = Offset(shieldX, h * 0.69f))
+                    drawCircle(stage.emerald, radius = 9f, center = Offset(shieldX, h * 0.69f))
                 }
                 ReelVisualMode.SQL_INJECTION, ReelVisualMode.XSS_BLOCK -> {
-                    // Smooth incoming payload deflected by emerald Forcefield
                     val shieldX = w * 0.68f
                     val laserX = (t * shieldX * 1.15f).coerceAtMost(shieldX - 10f)
                     drawLine(
-                        color = SeverityCritical,
+                        color = stage.crit,
                         start = Offset(20f, cy),
                         end = Offset(laserX, cy),
                         strokeWidth = 4f,
                         cap = StrokeCap.Round
                     )
-                    drawCircle(SeverityCritical, radius = 6f, center = Offset(laserX, cy))
-                    // Curved emerald shield arc
+                    drawCircle(stage.crit, radius = 6f, center = Offset(laserX, cy))
                     drawArc(
-                        color = CyberEmerald,
+                        color = stage.emerald,
                         startAngle = 115f,
                         sweepAngle = 130f,
                         useCenter = false,
@@ -618,46 +606,43 @@ private fun HackerReelVisualCanvas(
                         style = Stroke(width = 4.5f, cap = StrokeCap.Round)
                     )
                     drawCircle(
-                        color = CyberEmerald.copy(alpha = 0.2f * breath),
+                        color = stage.emerald.copy(alpha = 0.2f * breath),
                         radius = 22f + 8f * breath,
                         center = Offset(shieldX + 18f, cy)
                     )
                 }
                 ReelVisualMode.PACKET_TLS -> {
-                    // Two parallel streams: red plaintext leaked, emerald TLS tunnel protected
-                    drawLine(SeverityCritical.copy(alpha = 0.35f), Offset(20f, h * 0.3f), Offset(w - 20f, h * 0.3f), 2f)
-                    drawLine(CyberEmerald.copy(alpha = 0.45f), Offset(20f, h * 0.72f), Offset(w - 20f, h * 0.72f), 3f)
+                    drawLine(stage.crit.copy(alpha = 0.35f), Offset(20f, h * 0.3f), Offset(w - 20f, h * 0.3f), 2f)
+                    drawLine(stage.emerald.copy(alpha = 0.45f), Offset(20f, h * 0.72f), Offset(w - 20f, h * 0.72f), 3f)
                     for (i in 0..3) {
                         val phase = (t + i * 0.25f) % 1f
                         val x = 20f + (w - 40f) * phase
-                        drawCircle(SeverityCritical, radius = 5.5f, center = Offset(x, h * 0.3f))
-                        drawCircle(CyberEmerald, radius = 6.5f, center = Offset(x, h * 0.72f))
+                        drawCircle(stage.crit, radius = 5.5f, center = Offset(x, h * 0.3f))
+                        drawCircle(stage.emerald, radius = 6.5f, center = Offset(x, h * 0.72f))
                     }
                 }
                 ReelVisualMode.PORT_SCAN -> {
-                    // Smooth rotating radar sweep on left + 3 port nodes on right
                     val rc = Offset(w * 0.28f, cy)
                     val rr = (h * 0.38f)
-                    drawCircle(CyberCyan.copy(alpha = 0.3f), rr, rc, style = Stroke(1.8f))
-                    drawCircle(CyberCyan.copy(alpha = 0.2f), rr * 0.55f, rc, style = Stroke(1.2f))
+                    drawCircle(stage.cyan.copy(alpha = 0.3f), rr, rc, style = Stroke(1.8f))
+                    drawCircle(stage.cyan.copy(alpha = 0.2f), rr * 0.55f, rc, style = Stroke(1.2f))
                     val angle = t * 2f * PI.toFloat()
-                    drawLine(CyberEmerald, rc, Offset(rc.x + cos(angle) * rr, rc.y + sin(angle) * rr), 3f, StrokeCap.Round)
-                    listOf(0.24f to CyberEmerald, 0.5f to SeverityMedium, 0.76f to SeverityCritical).forEach { (yr, clr) ->
+                    drawLine(stage.emerald, rc, Offset(rc.x + cos(angle) * rr, rc.y + sin(angle) * rr), 3f, StrokeCap.Round)
+                    listOf(0.24f to stage.emerald, 0.5f to stage.med, 0.76f to stage.crit).forEach { (yr, clr) ->
                         drawCircle(clr.copy(alpha = 0.35f + 0.45f * breath), 7f, Offset(w * 0.74f, h * yr))
                     }
                 }
                 ReelVisualMode.PHISHING_SCAN -> {
-                    // Laser inspection bar sweeping smoothly back and forth
                     val lx = 24f + (w - 48f) * breath
                     drawRoundRect(
-                        color = CyberCyan.copy(alpha = 0.16f),
+                        color = stage.cyan.copy(alpha = 0.16f),
                         topLeft = Offset(24f, h * 0.28f),
                         size = Size(w - 48f, h * 0.44f),
                         cornerRadius = CornerRadius(12f, 12f),
                         style = Stroke(width = 1.8f)
                     )
                     drawLine(
-                        color = SeverityCritical,
+                        color = stage.crit,
                         start = Offset(lx, h * 0.15f),
                         end = Offset(lx, h * 0.85f),
                         strokeWidth = 3.5f,
@@ -672,7 +657,7 @@ private fun HackerReelVisualCanvas(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(CyberIcons.Security, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(13.dp))
+            Icon(CyberIcons.Security, contentDescription = null, tint = stage.cyan, modifier = Modifier.size(13.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = when (mode) {
@@ -684,7 +669,7 @@ private fun HackerReelVisualCanvas(
                     ReelVisualMode.XSS_BLOCK -> "XSS PAYLOAD VS TEXTCONTENT"
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberCyan,
+                color = stage.cyan,
                 fontWeight = FontWeight.Bold
             )
         }

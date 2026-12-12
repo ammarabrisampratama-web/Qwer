@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,20 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.ScoreMatrix
 import com.example.domain.model.Severity
-import com.example.ui.theme.CarbonBorder
-import com.example.ui.theme.CarbonElevated
-import com.example.ui.theme.CarbonSurface
-import com.example.ui.theme.CyberCyan
-import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SeverityCritical
-import com.example.ui.theme.SeverityHigh
-import com.example.ui.theme.SeverityLow
-import com.example.ui.theme.SeverityMedium
-import com.example.ui.theme.SeverityPass
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.CyberTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -74,15 +60,21 @@ import kotlin.math.sin
 @Composable
 fun CyberCard(
     modifier: Modifier = Modifier,
-    highlightColor: Color = CarbonBorder,
+    highlightColor: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val colors = CyberTheme.colors
+    val effectiveBorder = if (highlightColor == Color.Unspecified) colors.border else highlightColor
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = CarbonSurface,
-        border = BorderStroke(1.dp, highlightColor.copy(alpha = 0.65f)),
-        tonalElevation = 2.dp
+        color = colors.surface,
+        border = BorderStroke(
+            width = 1.dp,
+            color = effectiveBorder.copy(alpha = if (colors.isDark) 0.65f else 0.78f)
+        ),
+        tonalElevation = if (colors.isDark) 2.dp else 0.dp,
+        shadowElevation = if (colors.isDark) 0.dp else 2.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -97,7 +89,7 @@ fun SeverityBadge(severity: Severity, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(color.copy(alpha = 0.16f))
+            .background(color.copy(alpha = 0.14f))
             .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
@@ -110,12 +102,16 @@ fun SeverityBadge(severity: Severity, modifier: Modifier = Modifier) {
     }
 }
 
-fun severityColor(severity: Severity): Color = when (severity) {
-    Severity.CRITICAL -> SeverityCritical
-    Severity.HIGH -> SeverityHigh
-    Severity.MEDIUM -> SeverityMedium
-    Severity.LOW -> SeverityLow
-    Severity.PASS -> SeverityPass
+@Composable
+fun severityColor(severity: Severity): Color {
+    val colors = CyberTheme.colors
+    return when (severity) {
+        Severity.CRITICAL -> colors.crit
+        Severity.HIGH -> colors.high
+        Severity.MEDIUM -> colors.med
+        Severity.LOW -> colors.low
+        Severity.PASS -> colors.pass
+    }
 }
 
 @Composable
@@ -124,15 +120,16 @@ fun SecurityScoreRing(
     grade: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val animatedProgress by animateFloatAsState(
         targetValue = (score / 100f).coerceIn(0f, 1f),
         animationSpec = tween(durationMillis = 900),
         label = "score_ring"
     )
     val accent = when {
-        score >= 85 -> CyberEmerald
-        score >= 65 -> SeverityMedium
-        else -> SeverityCritical
+        score >= 85 -> colors.emerald
+        score >= 65 -> colors.med
+        else -> colors.crit
     }
 
     Box(
@@ -142,7 +139,7 @@ fun SecurityScoreRing(
         Canvas(modifier = Modifier.size(112.dp)) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent),
+                    colors = listOf(accent.copy(alpha = 0.2f), Color.Transparent),
                     center = center,
                     radius = size.minDimension / 2f
                 )
@@ -153,7 +150,7 @@ fun SecurityScoreRing(
             val topLeft = Offset(strokeWidth / 2f + inset, strokeWidth / 2f + inset)
 
             drawArc(
-                color = CarbonElevated,
+                color = colors.elevated,
                 startAngle = 135f,
                 sweepAngle = 270f,
                 useCenter = false,
@@ -162,7 +159,7 @@ fun SecurityScoreRing(
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
             drawArc(
-                brush = Brush.sweepGradient(listOf(accent, CyberCyan, accent)),
+                brush = Brush.sweepGradient(listOf(accent, colors.cyan, accent)),
                 startAngle = 135f,
                 sweepAngle = 270f * animatedProgress,
                 useCenter = false,
@@ -180,7 +177,7 @@ fun SecurityScoreRing(
             Text(
                 text = "$score/100",
                 style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary
+                color = colors.textSecondary
             )
         }
     }
@@ -191,6 +188,7 @@ fun SecurityScoreMatrixView(
     matrix: ScoreMatrix,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
     val axes = listOf(
         "TLS" to matrix.tlsScore,
         "Headers" to matrix.headersScore,
@@ -201,12 +199,12 @@ fun SecurityScoreMatrixView(
 
     CyberCard(
         modifier = modifier,
-        highlightColor = CyberEmerald.copy(alpha = 0.5f)
+        highlightColor = colors.emerald.copy(alpha = 0.5f)
     ) {
         Text(
             text = "Matriks Skor Keamanan 5-Dimensi",
             style = MaterialTheme.typography.titleMedium,
-            color = TextPrimary
+            color = colors.textPrimary
         )
         Spacer(modifier = Modifier.height(12.dp))
         Row(
@@ -224,13 +222,12 @@ fun SecurityScoreMatrixView(
 
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(CyberEmerald.copy(alpha = 0.16f), Color.Transparent),
+                        colors = listOf(colors.emerald.copy(alpha = 0.14f), Color.Transparent),
                         center = center,
                         radius = maxRadius * 1.15f
                     )
                 )
 
-                // Web rings
                 listOf(0.33f, 0.66f, 1.0f).forEach { factor ->
                     val ringPath = Path()
                     for (i in 0 until count) {
@@ -242,20 +239,18 @@ fun SecurityScoreMatrixView(
                         if (i == 0) ringPath.moveTo(pt.x, pt.y) else ringPath.lineTo(pt.x, pt.y)
                     }
                     ringPath.close()
-                    drawPath(ringPath, color = CarbonBorder.copy(alpha = 0.7f), style = Stroke(width = 1.dp.toPx()))
+                    drawPath(ringPath, color = colors.border.copy(alpha = 0.7f), style = Stroke(width = 1.dp.toPx()))
                 }
 
-                // Spokes
                 for (i in 0 until count) {
                     val angle = (-PI / 2.0) + (2.0 * PI * i / count)
                     val end = Offset(
                         x = center.x + (maxRadius * cos(angle)).toFloat(),
                         y = center.y + (maxRadius * sin(angle)).toFloat()
                     )
-                    drawLine(CarbonBorder.copy(alpha = 0.6f), center, end, strokeWidth = 1.dp.toPx())
+                    drawLine(colors.border.copy(alpha = 0.6f), center, end, strokeWidth = 1.dp.toPx())
                 }
 
-                // Filled score polygon
                 val scorePath = Path()
                 val vertices = axes.mapIndexed { i, (_, value) ->
                     val ratio = (value / 100f).coerceIn(0.12f, 1f)
@@ -273,18 +268,18 @@ fun SecurityScoreMatrixView(
                 drawPath(
                     path = scorePath,
                     brush = Brush.radialGradient(
-                        colors = listOf(CyberEmerald.copy(alpha = 0.45f), CyberCyan.copy(alpha = 0.22f)),
+                        colors = listOf(colors.emerald.copy(alpha = 0.42f), colors.cyan.copy(alpha = 0.2f)),
                         center = center,
                         radius = maxRadius
                     )
                 )
                 drawPath(
                     path = scorePath,
-                    color = CyberEmerald,
+                    color = colors.emerald,
                     style = Stroke(width = 2.dp.toPx())
                 )
                 vertices.forEach { pt ->
-                    drawCircle(color = CyberCyan, radius = 3.5.dp.toPx(), center = pt)
+                    drawCircle(color = colors.cyan, radius = 3.5.dp.toPx(), center = pt)
                 }
             }
 
@@ -295,23 +290,23 @@ fun SecurityScoreMatrixView(
             ) {
                 axes.forEach { (label, value) ->
                     val barColor = when {
-                        value >= 85 -> CyberEmerald
-                        value >= 65 -> SeverityMedium
-                        else -> SeverityCritical
+                        value >= 85 -> colors.emerald
+                        value >= 65 -> colors.med
+                        else -> colors.crit
                     }
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
                             Text("$value", style = MaterialTheme.typography.labelSmall, color = barColor, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(3.dp))
                         LinearProgressIndicator(
                             progress = { (value / 100f).coerceIn(0f, 1f) },
                             color = barColor,
-                            trackColor = CarbonElevated,
+                            trackColor = colors.elevated,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(5.dp)
@@ -330,9 +325,10 @@ fun ScoreTrendChart(
     modifier: Modifier = Modifier
 ) {
     if (points.size < 2) return
+    val colors = CyberTheme.colors
     CyberCard(
         modifier = modifier,
-        highlightColor = CyberCyan.copy(alpha = 0.45f)
+        highlightColor = colors.cyan.copy(alpha = 0.45f)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -342,11 +338,11 @@ fun ScoreTrendChart(
             Text(
                 text = "Tren Skor Keamanan Historis",
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary
+                color = colors.textPrimary
             )
             val delta = points.last().second - points.first().second
             val deltaText = if (delta >= 0) "+$delta pts" else "$delta pts"
-            val deltaColor = if (delta >= 0) CyberEmerald else SeverityCritical
+            val deltaColor = if (delta >= 0) colors.emerald else colors.crit
             Text(
                 text = deltaText,
                 style = MaterialTheme.typography.labelMedium,
@@ -365,11 +361,10 @@ fun ScoreTrendChart(
             val chartW = (size.width - padX * 2).coerceAtLeast(1f)
             val chartH = (size.height - padY * 2).coerceAtLeast(1f)
 
-            // Reference horizontal grid lines (25, 50, 75)
             listOf(0.25f, 0.5f, 0.75f).forEach { yRatio ->
                 val y = padY + chartH * yRatio
                 drawLine(
-                    color = CarbonBorder.copy(alpha = 0.45f),
+                    color = colors.border.copy(alpha = 0.55f),
                     start = Offset(padX, y),
                     end = Offset(size.width - padX, y),
                     strokeWidth = 1.dp.toPx()
@@ -400,17 +395,17 @@ fun ScoreTrendChart(
             drawPath(
                 path = fillPath,
                 brush = Brush.verticalGradient(
-                    colors = listOf(CyberEmerald.copy(alpha = 0.35f), Color.Transparent)
+                    colors = listOf(colors.emerald.copy(alpha = 0.32f), Color.Transparent)
                 )
             )
             drawPath(
                 path = linePath,
-                color = CyberEmerald,
+                color = colors.emerald,
                 style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
             )
             coords.forEach { pt ->
-                drawCircle(color = ObsidianVoid, radius = 5.dp.toPx(), center = pt)
-                drawCircle(color = CyberCyan, radius = 3.2.dp.toPx(), center = pt)
+                drawCircle(color = colors.surface, radius = 5.dp.toPx(), center = pt)
+                drawCircle(color = colors.cyan, radius = 3.2.dp.toPx(), center = pt)
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
@@ -421,12 +416,12 @@ fun ScoreTrendChart(
             Text(
                 text = "${points.first().first} (${points.first().second})",
                 style = MaterialTheme.typography.labelSmall,
-                color = TextMuted
+                color = colors.textMuted
             )
             Text(
                 text = "Terbaru: ${points.last().first} (${points.last().second})",
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberEmerald
+                color = colors.emerald
             )
         }
     }
@@ -439,13 +434,15 @@ fun CopyableMonoBlock(
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CyberTheme.colors
+    @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
-            .background(ObsidianVoid)
-            .border(1.dp, CarbonBorder.copy(alpha = 0.6f), MaterialTheme.shapes.small)
+            .background(colors.codeBg)
+            .border(1.dp, colors.border.copy(alpha = 0.7f), MaterialTheme.shapes.small)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Row(
@@ -456,7 +453,8 @@ fun CopyableMonoBlock(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = CyberCyan
+                color = colors.cyan,
+                fontWeight = FontWeight.SemiBold
             )
             IconButton(
                 onClick = {
@@ -464,13 +462,13 @@ fun CopyableMonoBlock(
                     onCopied(label)
                 },
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(48.dp)
                     .testTag("copy_${label.lowercase().replace(" ", "_")}")
             ) {
                 Icon(
                     imageVector = CyberIcons.ContentCopy,
                     contentDescription = "Salin $label",
-                    tint = TextSecondary,
+                    tint = colors.textSecondary,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -479,8 +477,8 @@ fun CopyableMonoBlock(
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,
-            color = TextPrimary,
-            maxLines = 4,
+            color = colors.textPrimary,
+            maxLines = 5,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -492,12 +490,13 @@ fun RoeStatusPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val color = if (isAuthorized) CyberEmerald else SeverityMedium
+    val colors = CyberTheme.colors
+    val color = if (isAuthorized) colors.emerald else colors.med
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(ObsidianVoid.copy(alpha = 0.78f))
-            .border(1.dp, color.copy(alpha = 0.65f), CircleShape)
+            .background(colors.surface.copy(alpha = 0.92f))
+            .border(1.dp, color.copy(alpha = 0.7f), CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("roe_status_pill"),
@@ -528,16 +527,17 @@ fun RoeAuthorizationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = CyberTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = CarbonSurface,
-        titleContentColor = TextPrimary,
-        textContentColor = TextSecondary,
+        containerColor = colors.surface,
+        titleContentColor = colors.textPrimary,
+        textContentColor = colors.textSecondary,
         icon = {
             Icon(
                 imageVector = CyberIcons.GppGood,
                 contentDescription = "Otorisasi Keamanan Berizin",
-                tint = CyberEmerald,
+                tint = colors.emerald,
                 modifier = Modifier.size(32.dp)
             )
         },
@@ -557,8 +557,8 @@ fun RoeAuthorizationDialog(
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CyberEmerald,
-                    contentColor = ObsidianVoid
+                    containerColor = colors.emerald,
+                    contentColor = colors.onAccent
                 ),
                 modifier = Modifier.testTag("confirm_roe_button")
             ) {
@@ -570,7 +570,7 @@ fun RoeAuthorizationDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("cancel_roe_button")
             ) {
-                Text(stringResource(R.string.roe_cancel_button), color = TextSecondary)
+                Text(stringResource(R.string.roe_cancel_button), color = colors.textSecondary)
             }
         }
     )
