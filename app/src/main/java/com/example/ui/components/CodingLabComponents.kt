@@ -159,14 +159,14 @@ fun ViralAutoTypingTerminalCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(colors.codeBg)
-                .border(1.dp, colors.border, RoundedCornerShape(12.dp))
+                .background(colors.terminalBg)
+                .border(1.dp, colors.terminalCyan.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
                 .padding(12.dp)
         ) {
             Text(
                 text = highlightCyberCode(
                     code = typedText + if (!isFinished && cursorAlpha > 0.45f) " █" else "",
-                    palette = colors
+                    palette = DarkCyberPalette
                 ),
                 style = MaterialTheme.typography.labelMedium
             )
@@ -409,16 +409,16 @@ fun InteractiveCodingSandboxCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(colors.codeBg)
-                        .border(1.dp, colors.border.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                        .background(colors.terminalBg)
+                        .border(1.dp, colors.terminalCyan.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
                         .padding(10.dp)
                 ) {
                     Column {
                         res.consoleLines.forEach { line ->
                             val clr = when {
-                                line.contains("BAHAYA") || line.contains("KRITIS") || line.contains("FAIL") || line.contains("ERROR") -> colors.crit
-                                line.contains("PASS") || line.contains("SAFE") || line.contains("OK") || line.contains("AMAN") -> colors.emerald
-                                else -> colors.textPrimary
+                                line.contains("BAHAYA") || line.contains("KRITIS") || line.contains("FAIL") || line.contains("ERROR") -> DarkCyberPalette.crit
+                                line.contains("PASS") || line.contains("SAFE") || line.contains("OK") || line.contains("AMAN") -> DarkCyberPalette.emerald
+                                else -> DarkCyberPalette.textPrimary
                             }
                             Text(
                                 text = "> $line",

@@ -441,8 +441,8 @@ fun CopyableMonoBlock(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
-            .background(colors.codeBg)
-            .border(1.dp, colors.border.copy(alpha = 0.7f), MaterialTheme.shapes.small)
+            .background(colors.terminalBg)
+            .border(1.dp, colors.terminalCyan.copy(alpha = 0.35f), MaterialTheme.shapes.small)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Row(
@@ -453,7 +453,7 @@ fun CopyableMonoBlock(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = colors.cyan,
+                color = colors.terminalCyan,
                 fontWeight = FontWeight.SemiBold
             )
             IconButton(
@@ -468,7 +468,7 @@ fun CopyableMonoBlock(
                 Icon(
                     imageVector = CyberIcons.ContentCopy,
                     contentDescription = "Salin $label",
-                    tint = colors.textSecondary,
+                    tint = colors.terminalText.copy(alpha = 0.8f),
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -477,7 +477,7 @@ fun CopyableMonoBlock(
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,
-            color = colors.textPrimary,
+            color = colors.terminalText,
             maxLines = 5,
             overflow = TextOverflow.Ellipsis
         )

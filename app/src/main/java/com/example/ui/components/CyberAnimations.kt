@@ -274,8 +274,8 @@ fun LiveTelemetryTerminal(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(colors.codeBg)
-            .border(1.dp, colors.border.copy(alpha = 0.85f), MaterialTheme.shapes.medium)
+            .background(colors.terminalBg)
+            .border(1.dp, colors.terminalCyan.copy(alpha = 0.35f), MaterialTheme.shapes.medium)
             .padding(12.dp)
     ) {
         Row(
@@ -284,29 +284,29 @@ fun LiveTelemetryTerminal(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PulsingTelemetryDot(color = if (isScanning) colors.emerald else colors.cyan)
+                PulsingTelemetryDot(color = if (isScanning) colors.terminalGreen else colors.terminalCyan)
                 Spacer(modifier = Modifier.width(7.dp))
                 Text(
                     text = "QWER // LIVE TELEMETRY STREAM",
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.cyan,
+                    color = colors.terminalCyan,
                     fontWeight = FontWeight.Bold
                 )
             }
             Text(
                 text = if (isScanning) "RUNNING" else "READY",
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isScanning) colors.emerald else colors.textMuted
+                color = if (isScanning) colors.terminalGreen else colors.terminalText.copy(alpha = 0.65f)
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
         val visibleLogs = logs.takeLast(6)
         visibleLogs.forEachIndexed { idx, line ->
             val lineColor = when {
-                line.contains("ERR") || line.contains("FAIL") -> colors.crit
-                line.contains("WARN") || line.contains("REVOKED") -> colors.med
-                line.contains("COMPLETE") || line.contains("VERIFIED") || line.contains("DONE") || line.contains("_OK") -> colors.emerald
-                else -> colors.textPrimary.copy(alpha = 0.9f)
+                line.contains("ERR") || line.contains("FAIL") -> Color(0xFFFF6B81)
+                line.contains("WARN") || line.contains("REVOKED") -> Color(0xFFFBBF24)
+                line.contains("COMPLETE") || line.contains("VERIFIED") || line.contains("DONE") || line.contains("_OK") -> colors.terminalGreen
+                else -> colors.terminalText.copy(alpha = 0.92f)
             }
             val isLast = idx == visibleLogs.lastIndex
             Text(
@@ -320,7 +320,7 @@ fun LiveTelemetryTerminal(
             Text(
                 text = "> Initializing telemetry pipeline" + if (cursorAlpha > 0.5f) " █" else "",
                 style = MaterialTheme.typography.labelSmall,
-                color = colors.emerald
+                color = colors.terminalGreen
             )
         }
     }

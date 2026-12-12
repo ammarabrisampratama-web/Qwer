@@ -266,12 +266,145 @@ fun EducationLevelCard(
 }
 
 @Composable
+fun ThemeModeShowcaseCard(
+    isDarkTheme: Boolean,
+    onSelectTheme: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = CyberTheme.colors
+
+    CyberCard(
+        modifier = modifier,
+        highlightColor = if (isDarkTheme) colors.cyan.copy(alpha = 0.5f) else colors.emerald.copy(alpha = 0.5f)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Tampilan Layar Hitam & Layar Putih",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = if (isDarkTheme) {
+                        "Layar Hitam SOC aktif — nyaman di ruang redup dengan aksen terminal neon."
+                    } else {
+                        "Layar Putih aktif — kartu baca cerah dipadu terminal hitam agar mudah dipahami."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ThemePreviewOption(
+                title = "Layar Hitam",
+                subtitle = "Dark SOC Terminal",
+                previewBg = androidx.compose.ui.graphics.Color(0xFF070C14),
+                previewBorder = androidx.compose.ui.graphics.Color(0xFF00E5A3),
+                previewTitleColor = androidx.compose.ui.graphics.Color(0xFFF1F5F9),
+                previewAccentColor = androidx.compose.ui.graphics.Color(0xFF00E5A3),
+                icon = CyberIcons.DarkMode,
+                selected = isDarkTheme,
+                onClick = { onSelectTheme(true) },
+                tag = "home_theme_dark",
+                modifier = Modifier.weight(1f)
+            )
+            ThemePreviewOption(
+                title = "Layar Putih",
+                subtitle = "Paper + Terminal",
+                previewBg = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                previewBorder = androidx.compose.ui.graphics.Color(0xFF0369A1),
+                previewTitleColor = androidx.compose.ui.graphics.Color(0xFF0B1324),
+                previewAccentColor = androidx.compose.ui.graphics.Color(0xFF0369A1),
+                icon = CyberIcons.LightMode,
+                selected = !isDarkTheme,
+                onClick = { onSelectTheme(false) },
+                tag = "home_theme_light",
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemePreviewOption(
+    title: String,
+    subtitle: String,
+    previewBg: androidx.compose.ui.graphics.Color,
+    previewBorder: androidx.compose.ui.graphics.Color,
+    previewTitleColor: androidx.compose.ui.graphics.Color,
+    previewAccentColor: androidx.compose.ui.graphics.Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = CyberTheme.colors
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = previewBg,
+        border = androidx.compose.foundation.BorderStroke(
+            width = if (selected) 2.dp else 1.dp,
+            color = if (selected) previewBorder else colors.border
+        ),
+        modifier = modifier.testTag(tag)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = previewAccentColor,
+                    modifier = Modifier.size(18.dp)
+                )
+                if (selected) {
+                    Text(
+                        text = "AKTIF",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = previewAccentColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = previewTitleColor,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = previewAccentColor
+            )
+        }
+    }
+}
+
+@Composable
 fun CyberConceptGuideCard(
     guide: CyberConceptGuide
 ) {
     val colors = CyberTheme.colors
 
-    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.35f)) {
+    CyberCard(highlightColor = colors.emerald.copy(alpha = 0.38f)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -301,13 +434,12 @@ fun CyberConceptGuideCard(
         }
         Spacer(modifier = Modifier.height(10.dp))
 
-        Text(
-            text = "Analogi Dunia Nyata",
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.cyan,
-            fontWeight = FontWeight.Bold
+        GuideSectionPill(
+            label = "ANALOGI MUDAH",
+            badgeColor = colors.cyan,
+            badgeBg = colors.cyanDim
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = guide.simpleAnalogy,
             style = MaterialTheme.typography.bodyMedium,
@@ -315,13 +447,12 @@ fun CyberConceptGuideCard(
         )
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = "Kenapa Berbahaya",
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.high,
-            fontWeight = FontWeight.Bold
+        GuideSectionPill(
+            label = "KENAPA BERBAHAYA",
+            badgeColor = colors.high,
+            badgeBg = colors.high.copy(alpha = 0.14f)
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = guide.whyDangerous,
             style = MaterialTheme.typography.bodyMedium,
@@ -329,35 +460,62 @@ fun CyberConceptGuideCard(
         )
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = "Cara Melindungi",
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.emerald,
-            fontWeight = FontWeight.Bold
+        GuideSectionPill(
+            label = "CARA MELINDUNGI",
+            badgeColor = colors.emerald,
+            badgeBg = colors.emeraldDim
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = guide.howToProtect,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textPrimary
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
-        Box(
+        Spacer(modifier = Modifier.height(12.dp))
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(colors.codeBg)
-                .border(1.dp, colors.border.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp)
+                .background(colors.terminalBg)
+                .border(1.dp, colors.terminalCyan.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Text(
-                text = "Contoh: ${guide.quickExample}",
+                text = "TERMINAL CONTOH",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.terminalGreen,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "$ ${guide.quickExample}",
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = FontFamily.Monospace,
-                color = colors.cyan
+                color = colors.terminalText
             )
         }
+    }
+}
+
+@Composable
+private fun GuideSectionPill(
+    label: String,
+    badgeColor: androidx.compose.ui.graphics.Color,
+    badgeBg: androidx.compose.ui.graphics.Color
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(badgeBg)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = badgeColor,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

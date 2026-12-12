@@ -63,6 +63,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.ApiProbeResult
+import com.example.domain.model.CyberConceptGuide
+import com.example.domain.model.EducationLevel
+import com.example.domain.model.EducationModule
 import com.example.domain.model.HeaderCheckResult
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.Severity
@@ -70,6 +73,7 @@ import com.example.domain.model.WebAuditResult
 import com.example.ui.components.AcademyQuickLaunchBanner
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
+import com.example.ui.components.CyberConceptGuideCard
 import com.example.ui.components.CyberIcons
 import com.example.ui.components.LiveTelemetryTerminal
 import com.example.ui.components.PulsingTelemetryDot
@@ -79,6 +83,7 @@ import com.example.ui.components.SecurityScoreRing
 import com.example.ui.components.SeverityBadge
 import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.components.TacticalRadarSweep
+import com.example.ui.components.ThemeModeShowcaseCard
 import com.example.ui.theme.CyberTheme
 
 @Composable
@@ -103,6 +108,12 @@ fun AuditScreen(
     onRunApiProbe: () -> Unit,
     academyXp: Int,
     rankTitle: String,
+    isDarkTheme: Boolean = true,
+    onSelectTheme: (Boolean) -> Unit = {},
+    selectedLevel: EducationLevel = EducationLevel.SMA_SMK,
+    educationModule: EducationModule? = null,
+    coreConceptGuides: List<CyberConceptGuide> = emptyList(),
+    onSelectLevel: (EducationLevel) -> Unit = {},
     onOpenAcademy: () -> Unit,
     onOpenItServer: () -> Unit = onOpenAcademy,
     onOpenApex: () -> Unit = onOpenAcademy,
@@ -128,6 +139,13 @@ fun AuditScreen(
         }
 
         item {
+            ThemeModeShowcaseCard(
+                isDarkTheme = isDarkTheme,
+                onSelectTheme = onSelectTheme
+            )
+        }
+
+        item {
             AcademyQuickLaunchBanner(
                 academyXp = academyXp,
                 rankTitle = rankTitle,
@@ -137,6 +155,18 @@ fun AuditScreen(
                 onOpenAi = onOpenQwerAi,
                 onOpenForum = onOpenForum
             )
+        }
+
+        if (educationModule != null || coreConceptGuides.isNotEmpty()) {
+            item {
+                HomeCyberLearningSection(
+                    selectedLevel = selectedLevel,
+                    educationModule = educationModule,
+                    coreConceptGuides = coreConceptGuides.take(3),
+                    onSelectLevel = onSelectLevel,
+                    onOpenAcademy = onOpenAcademy
+                )
+            }
         }
 
         item {
@@ -894,5 +924,128 @@ private fun KeyValueRow(label: String, value: String) {
             color = colors.textPrimary,
             modifier = Modifier.weight(0.62f)
         )
+    }
+}
+
+@Composable
+private fun HomeCyberLearningSection(
+    selectedLevel: EducationLevel,
+    educationModule: EducationModule?,
+    coreConceptGuides: List<CyberConceptGuide>,
+    onSelectLevel: (EducationLevel) -> Unit,
+    onOpenAcademy: () -> Unit
+) {
+    val colors = CyberTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CyberCard(highlightColor = colors.emerald.copy(alpha = 0.5f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(CyberIcons.MenuBook, contentDescription = null, tint = colors.emerald)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = "Materi Cyber Security (Mudah Dipahami)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Pilih jenjang belajar untuk penjelasan ringkas & analogi nyata",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.cyan
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                EducationLevel.entries.forEach { level ->
+                    val isSelected = level == selectedLevel
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { onSelectLevel(level) },
+                        label = {
+                            Text(
+                                text = level.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = colors.emeraldDim,
+                            selectedLabelColor = colors.emerald,
+                            containerColor = colors.elevated,
+                            labelColor = colors.textSecondary
+                        ),
+                        modifier = Modifier.testTag("home_edu_level_${level.name.lowercase()}")
+                    )
+                }
+            }
+            if (educationModule != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = educationModule.headline,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.emerald,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    educationModule.points.forEachIndexed { idx, point ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.elevated)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                text = "${idx + 1}.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.emerald,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = point,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onOpenAcademy,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("home_open_all_materials")
+            ) {
+                Icon(CyberIcons.School, contentDescription = null, tint = colors.emerald, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Buka Semua 6 Materi, CTF & Lab Coding",
+                    color = colors.emerald,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        coreConceptGuides.forEach { guide ->
+            CyberConceptGuideCard(guide = guide)
+        }
     }
 }

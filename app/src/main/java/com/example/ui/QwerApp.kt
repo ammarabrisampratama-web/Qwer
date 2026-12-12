@@ -410,26 +410,32 @@ fun QwerApp(
                                 onApiMethodSelected = viewModel::selectApiMethod,
                                 onRunApiProbe = viewModel::runApiProbe,
                                 academyXp = academyXp,
-                                rankTitle = viewModel.rankForXp(academyXp),
-                                onOpenAcademy = {
-                                    viewModel.selectAcademySubTab(0)
-                                    navigateTo(ROUTE_ACADEMY)
-                                },
-                                onOpenItServer = {
-                                    viewModel.selectAcademySubTab(2)
-                                    navigateTo(ROUTE_ACADEMY)
-                                },
-                                onOpenApex = {
-                                    viewModel.selectAcademySubTab(4)
-                                    navigateTo(ROUTE_ACADEMY)
-                                },
-                                onOpenQwerAi = {
-                                    navigateTo(ROUTE_AI)
-                                },
-                                onOpenForum = {
-                                    navigateTo(ROUTE_FORUM)
-                                },
-                                onCopied = viewModel::notifyCopied
+                                 rankTitle = viewModel.rankForXp(academyXp),
+                                 isDarkTheme = isDarkTheme,
+                                 onSelectTheme = viewModel::setThemeMode,
+                                 selectedLevel = selectedEducationLevel,
+                                 educationModule = educationModule,
+                                 coreConceptGuides = viewModel.coreConceptGuides,
+                                 onSelectLevel = viewModel::selectEducationLevel,
+                                 onOpenAcademy = {
+                                     viewModel.selectAcademySubTab(0)
+                                     navigateTo(ROUTE_ACADEMY)
+                                 },
+                                 onOpenItServer = {
+                                     viewModel.selectAcademySubTab(2)
+                                     navigateTo(ROUTE_ACADEMY)
+                                 },
+                                 onOpenApex = {
+                                     viewModel.selectAcademySubTab(4)
+                                     navigateTo(ROUTE_ACADEMY)
+                                 },
+                                 onOpenQwerAi = {
+                                     navigateTo(ROUTE_AI)
+                                 },
+                                 onOpenForum = {
+                                     navigateTo(ROUTE_FORUM)
+                                 },
+                                 onCopied = viewModel::notifyCopied
                             )
                         }
                         composable(ROUTE_FORUM) {
@@ -756,7 +762,7 @@ private fun ThemeSegmentButton(
             .clip(CircleShape)
             .background(if (selected) colors.emerald else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -765,14 +771,16 @@ private fun ThemeSegmentButton(
             imageVector = icon,
             contentDescription = "Mode $label",
             tint = if (selected) colors.onAccent else colors.textSecondary,
-            modifier = Modifier.size(15.dp)
+            modifier = Modifier.size(14.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = if (selected) colors.onAccent else colors.textSecondary,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
